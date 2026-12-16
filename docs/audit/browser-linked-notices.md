@@ -24,6 +24,10 @@ The downloaded registry originals match their Cargo.lock checksums. For packages
 
 A crate's SPDX declaration, or a notice for a sibling crate, does not by itself establish the applicable original text. The [Debian review of rust-parcel-sourcemap](https://dfsg-new-queue.debian.org/reviews/rust-parcel-sourcemap) is independent evidence for the matching upstream version, not an original upstream file. Source archives and notices for linked native crates still need to be completed and checked against the exact distribution outputs.
 
+### Additional upstream declarations and canonical text
+
+The VSIX stages [exact upstream declaration pointers](../../web/licenses/rust-linked-notices.md) for typedmap, rolldown-notify-napi, parcel_sourcemap, and serde-detach. The canonical Apache-2.0 and MPL-2.0 texts are kept in the indexed notice directory and are not described as standalone license files found in the crate archives. The existing exact seahash permission text remains unchanged. Missing upstream attribution, applicable copied-source notices, and the complete release source and instructions still require review. See the [first-release source directions draft](first-release-source-draft.md).
+
 ## Remaining publication checks
 
 Before public release, confirm notice coverage for the linked Rust, JS and WebAssembly components, and the source and build recipe for each redistributed component, including the Debian image, Alpine BusyBox, patched Linux, virgl and the shader compiler. Then assemble the two corresponding-source archives, verify all three exact artifact hashes, and include final links and unpack/build instructions in `release/CORRESPONDING-SOURCE.md` on the reviewed source commit. See the [release checklist](../distribution.md). This audit adds neither those final instructions nor a redistribution approval.
