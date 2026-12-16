@@ -250,8 +250,55 @@ export function activate(context: v.ExtensionContext) {
     )
       term.dispose();
   }
+  let browserStart: Promise<{ url: string; dispose(): void }> | undefined;
+  let disposed = false;
+
+  async function openBrowserWorkspace() {
+    if (v.env.remoteName || v.env.uiKind !== v.UIKind.Desktop) {
+      void v.window.showErrorMessage(
+        "このコマンドはローカルのデスクトップ版 VS Code 用です。",
+      );
+      return;
+    }
+    browserStart ??= import("./browser-workspace.mjs").then(
+      ({ startBrowserWorkspace }) =>
+        startBrowserWorkspace(context.extensionPath, {
+          allow: process.env.WLC_RELAY_ALLOW,
+          lan: process.env.WLC_RELAY_LAN,
+        }),
+    );
+    const pending = browserStart;
+    try {
+      const server = await pending;
+      if (!disposed && !(await v.env.openExternal(v.Uri.parse(server.url)))) {
+        void v.window.showErrorMessage(
+          "ブラウザを開けませんでした。対応 Chromium で " +
+            server.url +
+            " を開いてください。",
+        );
+      }
+    } catch (error) {
+      if (browserStart === pending) browserStart = undefined;
+      const detail = error instanceof Error ? error.message : String(error);
+      log.appendLine("Browser Workspace: " + detail);
+      void v.window.showErrorMessage(
+        "ブラウザワークスペースを起動できませんでした: " + detail,
+      );
+    }
+  }
+
   context.subscriptions.push(
+    {
+      dispose() {
+        disposed = true;
+        void browserStart?.then(
+          (server) => server.dispose(),
+          () => {},
+        );
+      },
+    },
     log,
+    register("openBrowserWorkspace", openBrowserWorkspace),
     register("start", () => start("default")),
     register("startWithOptions", () => start("options")),
     register("startDocker", () => start("docker")),

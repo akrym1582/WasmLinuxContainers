@@ -4,7 +4,15 @@
 
 ブラウザ版がこのプロジェクトのメインです。エディタ、Debian 13 ARM64 ターミナル、プレビューを1画面にまとめています。Linux はサーバーではなく、ブラウザの Web Worker 内で動きます。通常の起動に WSL、Hyper-V、Docker Desktop や VS Code は不要です。
 
-これは独立した Web アプリです。既存の VSIX や `vscode.dev` 向け拡張ではありません。
+通常の VS Code では、ブラウザワークスペース同梱版の VSIX から起動できます。開発画面は対応する外部ブラウザで開き、Debian はそのブラウザ内で動きます。VS Code 内の Webview や `vscode.dev` へのインストールには対応していません。ソースから Web アプリだけを起動することもできます。
+
+## VSIX からブラウザワークスペースを使う
+
+1. 通常の VS Code で **VSIX からのインストール** を選び、`wasm-linux-containers-browser.vsix` をインストールします。
+2. コマンドパレットで **Wasm Linux Containers: Open Browser Workspace** を実行します。VS Code が手元の PC だけに配信サーバーを起動し、`http://127.0.0.1:41724/` を開きます。既定ブラウザが対応していなければ、同じ URL を対応版 Chromium で開きます。
+3. **Start Debian** を押します。React/Vite は **Set up React/Vite** から使えます。開発画面で **Stop Debian** を押してから、起動した VS Code のウィンドウを閉じてください。
+
+同梱版は利用時に Node.js や Vite を別途起動する必要がありません。ブラウザの保存先は URL ごとに別なので、従来の `:5173` で保存したデータは自動では移りません。Docker の開発環境は、Docker 用素材も組み込んだ場合に利用できます。ローカル用 VSIX の作り方は [ブラウザ版ガイド](web/README.md#package-the-browser-workspace-as-a-vsix) を参照してください。
 
 ## ブラウザ版を試す
 

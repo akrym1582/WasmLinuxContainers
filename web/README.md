@@ -1,6 +1,24 @@
 # Wasm Linux Containers: browser workspace
 
-This browser workspace is the project's main entry point. It runs Debian 13 ARM64 in a Web Worker: all Linux processes run inside the tab. The standard workspace needs only a static file server, not a guest network relay, host Docker, or WSL. The local Vite server can provide the optional outbound relay described below. This is a separate web app, not an installable `vscode.dev` extension.
+This browser workspace is the project's main entry point. It runs Debian 13 ARM64 in a Web Worker: all Linux processes run inside the tab. The standard workspace needs only a static file server, not a guest network relay, host Docker, or WSL. The local Vite server can provide the optional outbound relay described below. The desktop VSIX can launch the workspace in a compatible external browser, or you can run the web app directly. The VSIX does not install into `vscode.dev` or embed the workspace in a VS Code Webview.
+
+## Package the browser workspace as a VSIX
+
+On a build machine with Node.js 24.20+ and network access, run from the repository root:
+
+```sh
+npm ci --ignore-scripts
+npm ci --ignore-scripts --prefix web
+npm run prepare:assets --prefix web
+npm run prepare:react --prefix web
+# Optional, on Linux: npm run prepare:devcontainer --prefix web
+npm run build --prefix web
+npm run package:browser
+```
+
+Install `wasm-linux-containers-browser.vsix` in desktop VS Code and run **Wasm Linux Containers: Open Browser Workspace**. It starts a loopback server on `http://127.0.0.1:41724/` and opens the external browser. The VSIX includes the built browser workspace, Debian image and React/Vite starter; it does not need a separately running Vite server. The native desktop commands are still included. Use a compatible Chromium browser. Stop Debian before closing the VS Code window that launched it. Close any other VS Code window already hosting the workspace if port 41724 is occupied; changing origin would make existing browser data appear missing.
+
+The same local-only outbound relay is available when explicitly enabled before boot. Configuration with `WLC_RELAY_ALLOW` and `WLC_RELAY_LAN` is read from the environment of VS Code when starting its workspace server. The Docker sample requires the optional assets above. Use a trusted project and do not expose the loopback relay publicly. This build bundles additional third-party artifacts; it is for local testing, not publication or redistribution. Use the normal desktop VSIX if you only need the terminal workflow.
 
 ## Run locally
 
@@ -50,7 +68,7 @@ Set `WLC_RELAY_ALLOW` to a comma-separated list of exact domains to **replace** 
 
 The same checkbox also enables TCP connections to **literal private LAN IPv4 addresses** (RFC1918: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) on any TCP port. For example, `curl http://192.168.1.20:8080` from Debian works if the local machine can already reach that server. This includes your own machine's LAN-addressed listeners, not its `127.0.0.1`. Start the server with `WLC_RELAY_LAN=0 npm run dev` to keep access to the public allowlist but disable LAN access. Only enable the relay with workspace code you trust. The default app boot is still offline.
 
-- The relay is available on the local Vite dev or preview server only. It refuses non-loopback binding and requires the page's exact origin and an unguessable per-launch endpoint. Static hosting remains offline; do not expose this local service through a public reverse proxy.
+- The relay is available only on a local Vite dev or preview server or the packaged workspace’s loopback server. It refuses non-loopback binding and requires the page's exact origin and an unguessable per-launch endpoint. Static hosting remains offline; do not expose this local service through a public reverse proxy.
 - Public DNS names remain limited to TCP port 80 or 443. Names resolving to any private, link-local or other special-use IP are refused even with `*`. The LAN exception is for RFC1918 IPv4 literals only. Public IP literals, IPv6, loopback, link-local (including cloud metadata), carrier-grade NAT, UDP, and other special-use destinations remain blocked. The server checks the allowlist and resolves each connection, then dials the checked IP. It does not terminate guest TLS. HTTP is not encrypted; use HTTPS for tokens or private data. The relay does not inspect encrypted URLs or limit what content an allowed site serves.
 - Registry redirects need their own allowed domains. The Docker Hub probe below only covers an anonymous pull of an official ARM64 image. Authenticated registries and a remote shared relay are not part of this change. Do not assume every tool or registry will work. No connection payloads or credentials are written to relay logs.
 
@@ -81,7 +99,7 @@ The optional artifacts are for local verification only, not for redistribution. 
 
 ## Older Docker proof of concept
 
-The [browser Docker probe](probes/browser-docker/README.md) runs a fixed React/Vite fixture inside Docker in the browser's Debian VM. It is for local verification only; it does not install or enable Docker in the normal browser workspace. Use the separate opt-in workflow above to test the shared Dev Container. An optional public-registry pull probe is separate from the offline proof and is not a general container networking guarantee. Dev Containers support is a next goal, not a shipped browser feature.
+The [browser Docker probe](probes/browser-docker/README.md) runs a fixed React/Vite fixture inside Docker in the browser's Debian VM. It is for local verification only; it does not install or enable Docker in the normal browser workspace. Use the separate opt-in workflow above to test the shared Dev Container. An optional public-registry pull probe is separate from the offline proof and is not a general container networking guarantee. This legacy probe does not demonstrate support for arbitrary Dev Containers.
 
 ## Static hosting and limits
 
