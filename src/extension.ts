@@ -141,11 +141,7 @@ export function activate(context: v.ExtensionContext) {
         stage = "共有パスまたは保存先を確認してください";
         await storageOutsideShare(base, root);
       }
-      // Docker and Dev Containers use a separate launcher.
-      const bundled =
-        !offline && !override && !docker
-          ? await bundledRuntime(context.extensionPath)
-          : undefined;
+      let bundled: Awaited<ReturnType<typeof bundledRuntime>> | undefined;
       let nodePath = override;
       let source = "nodePath";
       let offlineDistro: string | undefined;
@@ -159,9 +155,12 @@ export function activate(context: v.ExtensionContext) {
         nodePath = assets.node;
         offlineDistro = assets.distro;
         source = "オフライン同梱";
-      } else if (bundled) {
+      } else if (!override && !docker) {
+        stage =
+          "Start Linux には JSPI が動作する VS Code 内蔵 Node.js 24.20 以上が必要です。VS Code を更新してください。";
+        bundled = await bundledRuntime(context.extensionPath);
         source = "VS Code 内蔵";
-      } else if (!override) {
+      } else if (!override && docker) {
         stage = "専用 Node.js を準備できませんでした";
         const asset = assetFor(process.platform, process.arch);
         const managed = await v.window.withProgress(

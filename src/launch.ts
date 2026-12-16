@@ -77,24 +77,19 @@ export function launchArgs(
 // Probe the same executable and Node mode the integrated terminal will use.
 // unkernel exercises an actual Wasm suspend/resume, not just API presence.
 export async function bundledRuntime(cwd: string) {
-  if (!process.versions.electron) return undefined;
+  if (!process.versions.electron) throw Error("Electron unavailable");
   const env = { ELECTRON_RUN_AS_NODE: "1" };
-  try {
-    const node = await probeRuntime(
-      process.execPath,
-      cwd,
-      [
-        "--input-type=module",
-        "-e",
-        'import { checkSupport } from "unkernel"; if ((await checkSupport()).ok) console.log(process.versions.node);',
-      ],
-      env,
-    );
-    return { ...node, env };
-  } catch {
-    // An older Electron or a disabled RunAsNode fuse can fail this probe.
-    return undefined;
-  }
+  const node = await probeRuntime(
+    process.execPath,
+    cwd,
+    [
+      "--input-type=module",
+      "-e",
+      'import { checkSupport } from "unkernel"; if ((await checkSupport()).ok) console.log(process.versions.node);',
+    ],
+    env,
+  );
+  return { ...node, env };
 }
 
 export async function runtime(path: string, cwd: string) {

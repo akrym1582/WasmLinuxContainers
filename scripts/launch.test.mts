@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { createServer } from "node:net";
 import { test } from "node:test";
 import {
+  bundledRuntime,
   checkPort,
   launchArgs,
   ports,
@@ -90,6 +91,10 @@ test("loopback port check rejects a busy port and succeeds after release", async
     );
   }
   await checkPort(forward);
+});
+
+test("a standalone Node process cannot supply the VS Code runtime", async () => {
+  await assert.rejects(bundledRuntime(process.cwd()), /Electron unavailable/);
 });
 
 test("standalone runtime checks JSPI without requiring an installed unkernel package", async () => {
