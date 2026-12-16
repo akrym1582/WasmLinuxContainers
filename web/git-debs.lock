@@ -1,0 +1,11 @@
+git	1:2.47.3-0+deb13u1	arm64	8c6b1e96b226211260d7814472215a8a1ed38ee37400c421d454391c1807cb5a	pool/main/g/git/git_2.47.3-0+deb13u1_arm64.deb
+git-man	1:2.47.3-0+deb13u1	all	b58306b60e1dff920e1e18bc7e1e499f2ef75184190ab3d98657b165969bf7c9	pool/main/g/git/git-man_2.47.3-0+deb13u1_all.deb
+libcurl3t64-gnutls	8.14.1-2+deb13u7	arm64	313b1cc327ea0233b15e601f267c13a4922839fed8758eb0283553d335e4a0aa	pool/main/c/curl/libcurl3t64-gnutls_8.14.1-2+deb13u7_arm64.deb
+liberror-perl	0.17030-1	all	06110a972bdc52f6c6d6615dddbe97f836c61d0e36c685ef4107c2eaa81f871f	pool/main/libe/liberror-perl/liberror-perl_0.17030-1_all.deb
+libgdbm-compat4t64	1.24-2	arm64	266b9a9e8d1ecc4393ebd29bec7e7c0fe1505b1d8755033af9e15df161316627	pool/main/g/gdbm/libgdbm-compat4t64_1.24-2_arm64.deb
+libgdbm6t64	1.24-2	arm64	329efe726e24a413b9933e298ce24d255973ec111eea0ca721157968fd24156a	pool/main/g/gdbm/libgdbm6t64_1.24-2_arm64.deb
+libngtcp2-16	1.11.0-1+deb13u1	arm64	1ced2874229e4a503060c244730baf75e61b1d5444472b10e5022f1594f4ab88	pool/main/n/ngtcp2/libngtcp2-16_1.11.0-1+deb13u1_arm64.deb
+libngtcp2-crypto-gnutls8	1.11.0-1+deb13u1	arm64	4a220245385ec7222f4a20e444532808b90139b70ea9c7eeab179c927a27b37f	pool/main/n/ngtcp2/libngtcp2-crypto-gnutls8_1.11.0-1+deb13u1_arm64.deb
+libperl5.40	5.40.1-6+deb13u1	arm64	b3cf688efb6096b2f3d95e96ad5b216602146ad11f792c1f3b2f66b5556241d9	pool/main/p/perl/libperl5.40_5.40.1-6+deb13u1_arm64.deb
+perl	5.40.1-6+deb13u1	arm64	7f15c34267346a0da41b9fe36d509d70dfb8d39561d275c4f4c53d429290f6d2	pool/main/p/perl/perl_5.40.1-6+deb13u1_arm64.deb
+perl-modules-5.40	5.40.1-6+deb13u1	all	4c46cdd8f3135aa1c95f07e817f8e5d9be590687441ac1c27e3a8c49400f35ce	pool/main/p/perl/perl-modules-5.40_5.40.1-6+deb13u1_all.deb

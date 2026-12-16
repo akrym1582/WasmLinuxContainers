@@ -47,6 +47,7 @@ jobs:
       - run: npm run test:relay
       - run: node --test unit/*.test.mjs
       - run: npm run prepare:assets
+      - run: npm run prepare:git
       - run: npm run prepare:react
       - run: npm run prepare:devcontainer
       - run: npm run build
@@ -67,7 +68,7 @@ jobs:
         env:
           WLC_RELAY_ALLOW: ""
         run: npm run test:e2e
-      - name: Verify default restricted egress against npm
+      - name: Verify default restricted egress against npm, GitHub, and Azure Repos
         env:
           WLC_TEST_EGRESS: "1"
         run: npm run test:e2e -- test/egress.spec.mjs
@@ -90,6 +91,12 @@ jobs:
         run: |
           export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
           npm run test:e2e -- test/devcontainer-browser.spec.mjs
+      - name: Clone, commit, and push through the packaged browser runtime
+        run: |
+          sudo ip addr add 192.168.253.19/32 dev lo
+          trap 'sudo ip addr del 192.168.253.19/32 dev lo' EXIT
+          export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
+          WLC_TEST_GIT=1 npm run test:e2e -- test/git-runtime.spec.mjs
   standard-devcontainer:
     name: Shared sample with the standard Dev Containers CLI
     runs-on: ubuntu-24.04
