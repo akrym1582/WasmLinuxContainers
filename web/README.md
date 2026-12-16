@@ -18,7 +18,7 @@ npm run package:browser
 
 Install `wasm-linux-containers-browser.vsix` in desktop VS Code and run **Wasm Linux Containers: Open Browser Workspace**. It starts a loopback server on `http://127.0.0.1:41724/` and opens the external browser. The VSIX includes the built browser workspace, Debian image, React/Vite starter and Docker Engine assets; it does not need a separately running Vite server. The native desktop commands are still included. Use a compatible Chromium browser. Stop Debian before closing the VS Code window that launched it. Close any other VS Code window already hosting the workspace if port 41724 is occupied; changing origin would make existing browser data appear missing.
 
-The restricted local-only relay is enabled by default, just as with the local Vite server. Uncheck it before boot to keep Debian offline. Configuration with `WLC_RELAY_ALLOW` and `WLC_RELAY_LAN` is read from the environment of VS Code when starting its workspace server. Click **Start Debian + React Dev Container** to boot straight into the Docker workflow; the pinned image and lockfile dependencies still download during setup. Use a trusted project and do not expose the loopback relay publicly. This build bundles additional third-party artifacts; it is for local testing, not publication or redistribution. Use the normal desktop VSIX if you only need the terminal workflow.
+The restricted local-only relay is enabled by default, just as with the local Vite server. Uncheck it before boot to keep Debian offline. Configuration with `WLC_RELAY_ALLOW` and `WLC_RELAY_LAN` is read from the environment of VS Code when starting its workspace server. Click **Start Debian + React Dev Container** to boot straight into the Docker workflow; the pinned image and lockfile dependencies still download during setup. Use a trusted project and do not expose the loopback relay publicly. This build bundles additional third-party artifacts; it is for local testing, not publication or redistribution. The combined VSIX is the only planned distribution package; desktop-only and offline builds are development or local-testing tools.
 
 ## Run locally
 
@@ -32,7 +32,7 @@ npm run prepare:react  # optional: include the React/Vite starter
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. **Start Debian** opens a Linux shell and a persistent workspace. The first start downloads only ranges of the Debian filesystem as needed. Distro and kernel build inputs are pinned; asset preparation verifies the Debian image's size and SHA-256. If you already downloaded the pinned official image, set `WLC_DEBIAN_IMAGE` to its absolute path. The same checks apply. Generated assets stay out of Git and the desktop VSIX.
+Open the localhost URL printed by Vite. **Start Debian** opens a Linux shell and a persistent workspace. The first start downloads only ranges of the Debian filesystem as needed. Distro and kernel build inputs are pinned; asset preparation verifies the Debian image's size and SHA-256. If you already downloaded the pinned official image, set `WLC_DEBIAN_IMAGE` to its absolute path. The same checks apply. Generated assets stay out of Git. Only the combined browser VSIX build stages them for packaging.
 
 1. Edit and **Save file** to write `~/workspace/index.html` onto the guest disk.
 2. Click **Start sample server**, which runs a Perl HTTP server inside Debian. It binds only to guest loopback. Click **Refresh preview** after making another change.

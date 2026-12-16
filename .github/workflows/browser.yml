@@ -5,6 +5,11 @@ on:
     paths:
       - "web/**"
       - ".github/workflows/browser.yml"
+      - ".github/workflows/publish-extension.yml"
+      - "scripts/package-browser.mts"
+      - "scripts/verify-browser-vsix.py"
+      - "package*.json"
+      - ".vscodeignore"
   workflow_dispatch:
 
 permissions:
@@ -59,6 +64,7 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run package:browser
+          python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix
           unzip -q wasm-linux-containers-browser.vsix -d "$RUNNER_TEMP/wlc-browser-vsix"
       - name: Boot, edit and restart Chromium through the packaged extension server
         env:

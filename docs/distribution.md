@@ -1,18 +1,14 @@
 # 外部配布チェックリスト
 
-**未確認。いまの VSIX はローカル検証用です。** CI でビルドできることと、外部へ再配布できることは別です。
-
-- VSIX に含まれる依存とバイナリを、そのバージョン、起源、ライセンス、必要な表示とともに確認します。[unkernel の固定版の第三者表示](https://github.com/pithings/unkernel/blob/v0.3.0-261211-8c60aa6/THIRD-PARTY.md) と [ライセンス](https://github.com/pithings/unkernel/blob/v0.3.0-261211-8c60aa6/LICENSE) から始め、WASM 内の Linux、初期 RAM ディスク、データディスクのテンプレート、追加ランタイムを含めます。初回ダウンロードする Debian、Node.js と同梱物を区別してください。
-- 拡張自身のライセンス、第三者表示、公開対象バイナリと対応するソースの版・入手経路・構築手順・提供方法をレビューします。外部配布が認められる状態になるまで、公開用に必要なファイルが揃ったとみなしません。
-- 確認完了後のレビュー済み変更で `LICENSE`、`THIRD-PARTY-NOTICES.md`、`release/CORRESPONDING-SOURCE.md` と、これらの SHA-256 および本番依存の lock ダイジェストを記載した `release/redistribution.json` を追加します。記録形式と照合は [ゲートの実装](../scripts/release-gate.mjs) にあります。記録は確認結果を固定するためのものです。入力だけでは公開できません。初回公開前に実際の配布物と手順も確認してください。
+**公開候補はブラウザワークスペース同梱版 VSIX の1本です。まだ公開できません。** 同じ拡張に **Start Linux** と **Open Browser Workspace** の両方が入ります。端末専用の標準ビルドやオフラインビルドはローカル検証専用で、配布候補ではありません。
 
 ## 公開せずにビルドを確認する
 
-GitHub Actions の **Prepare or publish VS Code extension** を `main` で実行し、`publish_github` と `publish_marketplace` は両方オフ、`retry_tag` は空欄にします。標準版 VSIX のビルドと内容・チェックサムの確認だけを実行します。VSIX のアップロード、バージョンコミット、タグ作成、公開は行いません。ローカルでインストール用のファイルが必要な場合は `npm ci --ignore-scripts` → `npm run package` を実行してください。
+GitHub Actions の **Verify browser VSIX candidate** を実行すると、Linux のランナー上で `wasm-linux-containers-browser.vsix` を作り、両方の起動コマンドと必要な同梱物を確認します。実行に公開フラグやタグ指定はありません。結果と SHA-256 は実行の概要に表示します。ファイルはアップロードせず、バージョンコミット・タグ・GitHub Release・Marketplace 公開も作成しません。手元にインストールするには [ローカルビルド手順](../web/README.md#package-the-browser-workspace-as-a-vsix)を使ってください。
 
-公開を選んだ場合、対象コミット（再試行では対象タグ）に `release/redistribution.json` がない、または記録とファイルや実行時依存関係が一致しないと、ビルド前に停止します。レビューが完了していない場合は、記録を仮作成せずに上記のビルド確認を使ってください。
+## 公開を再開する前に
 
-## 確認する VSIX の範囲
-
-- 公開ワークフローが対象とするのは `npm run package` で作る**標準版**のみです。同じ拡張 ID を使う**ブラウザ同梱版**（`npm run package:browser`）と**オフライン版**（`npm run package:offline`）には別のバイナリやイメージが含まれるため、標準版のレビューを流用して配布しないでください。
-- 標準版の確認では、実際の VSIX を展開し、収録物と本番依存を照合します。固定版 unkernel の第三者表示では、WASM 内の Linux 7.3 と unkernel のパッチ、および組み込みの Alpine BusyBox 1.37.0 が確認の出発点です。これらは配布条件の確認完了や対応ソースの提供を示すものではありません。
+- 実際の同梱版 VSIX を展開して、拡張自身、ルートと Web の本番依存、バンドルされたブラウザコード、unkernel のバイナリ、Debian イメージ、React/Vite スターター内の依存・ゲスト Node.js、Docker Engine 素材の版・出所・ライセンス・必要な表示を確認します。固定版 unkernel の [第三者表示](https://github.com/pithings/unkernel/blob/v0.3.0-261211-8c60aa6/THIRD-PARTY.md) と [ライセンス](https://github.com/pithings/unkernel/blob/v0.3.0-261211-8c60aa6/LICENSE) は出発点です。
+- Docker 用のアーカイブには [Debian パッケージの固定一覧](../web/probes/browser-docker/debs.lock)がありますが、[現行の作成処理](../web/probes/browser-docker/prepare-assets.sh)は実行ファイルやライブラリだけを詰め、各パッケージの `/usr/share/doc/*/copyright` を同梱しません。必要な通知と対応ソースの版・入手経路・構築手順・提供方法を確認し、配布用の実物で検証してください。
+- 端末専用版向けの旧 `release/redistribution.json` やルートの lockfile のハッシュだけでは、同梱版を承認できません。再開前にブラウザ版専用の配布記録とパッケージの照合を実装・レビューしてください。旧公開ワークフローの再実行や旧タグの流用はしないでください。
+- 同梱するアーカイブの再現性、または最初に検証した同一の成果物を再試行で使用する方法を確認してください。外側の VSIX だけを正規化しても、内側のアーカイブが異なれば同一にはなりません。Marketplace のサイズ上限と実際の配布手順も公開前に確認してください。
