@@ -13,7 +13,8 @@ assert_stock_ssh_off() {
 
 case ${1:-} in
   restart)
-    test -e /etc/ssh/sshd_not_to_be_run
+    test ! -e /etc/init.d/ssh
+    test -x /etc/ssh/wlc-disabled-ssh-init
     assert_stock_ssh_off
     if pgrep -x sshd >/dev/null; then exit 1; fi
     echo "WLC passed ssh-restart"
@@ -34,37 +35,28 @@ echo "WLC stage openssh"
 sudo apt-get -o APT::Update::Error-Mode=any update
 sudo -n bash -se <<'INSTALL'
 set -euo pipefail
-# Do not replace an administrator's OpenSSH installation or service policy.
-if dpkg-query -W openssh-server >/dev/null 2>&1 ||
-   [[ -e /etc/ssh/sshd_config || -e /etc/ssh/sshd_not_to_be_run ||
-      -L /etc/ssh/sshd_config || -L /etc/ssh/sshd_not_to_be_run ||
-      -e /usr/sbin/policy-rc.d || -L /usr/sbin/policy-rc.d ]]; then
-  echo 'SSH is only set up in a fresh test guest; existing configuration was not replaced.' >&2
+# Only this Debian SysV fixture is supported. Do not reconfigure an existing
+# SSH daemon or modify an administrator's service-start policy.
+if [[ -d /run/systemd/system ]]; then
+  echo 'This test requires the Debian SysV guest, not systemd.' >&2
   exit 1
 fi
+for existing in /usr/sbin/sshd /etc/init.d/ssh /etc/ssh/sshd_config \
+  /etc/ssh/wlc-disabled-ssh-init; do
+  if [[ -e "$existing" || -L "$existing" ]]; then
+    echo "Existing SSH file left untouched: $existing" >&2
+    exit 1
+  fi
+done
 install -d -m 755 /etc/ssh
-# Debian's SysV SSH script honors this marker; leave it for the disposable
-# guest's lifetime, including if package installation is interrupted.
-( set -o noclobber; : > /etc/ssh/sshd_not_to_be_run )
-(
-  umask 022
-  set -o noclobber
-  cat > /usr/sbin/policy-rc.d <<'POLICY'
-#!/bin/sh
-case "$1" in
-  ssh|sshd|ssh.service|sshd.service|ssh.socket) exit 101 ;;
-esac
-exit 0
-POLICY
-)
-cleanup() {
-  # On a partial package install, keep the persistent SSH startup mask.
-  rm -f /usr/sbin/policy-rc.d
-}
-trap cleanup EXIT
-chmod 755 /usr/sbin/policy-rc.d
+# The package postinstall only registers/starts the SysV service if its
+# init script is executable at /etc/init.d/ssh. Divert it before apt runs,
+# so the fixture never installs the default boot entry or starts port 22.
+dpkg-divert --local --add --rename \
+  --divert /etc/ssh/wlc-disabled-ssh-init /etc/init.d/ssh
 DEBIAN_FRONTEND=noninteractive apt-get install -y openssh-server
-update-rc.d ssh disable
+test ! -e /etc/init.d/ssh
+test -x /etc/ssh/wlc-disabled-ssh-init
 INSTALL
 assert_stock_ssh_off
 
