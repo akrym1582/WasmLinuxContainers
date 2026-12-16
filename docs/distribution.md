@@ -16,3 +16,9 @@ GitHub Actions の **Verify browser VSIX candidate** を実行すると、Linux 
 ## Debian の対応ソースを確認する
 
 [Debian の対応ソース一覧と再生成手順](audit/debian-sources.md)では、固定イメージと Docker Engine に対応する Debian ソースの版・URL・SHA-256 を確認できます。Debian 外の同梱物はこの一覧の範囲外です。一覧の作成だけで公開承認とはなりません。
+
+## 公開前に同一の成果物を検証する
+
+**Verify reviewed browser release payload** は `main` でのみ、レビュー済みのブラウザ版専用記録 `release/browser-redistribution.json` がある場合に検証を進めます（記録は未作成）。その記録が指定するソースを取り出し、VSIX と Debian／その他の対応ソースの2アーカイブを再構築し、事前にレビューしたサイズ・SHA-256 と照合します。旧標準版の配布記録は使えません。このワークフローにアップロード、タグ作成、公開権限はありません。
+
+[ブラウザ版の公開検証設計](audit/browser-release-design.md)に記録形式と残条件を説明しています。[unkernel のバイナリと対応ソースの監査](audit/unkernel-sources.md)も参照してください。

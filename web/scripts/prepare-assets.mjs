@@ -61,6 +61,17 @@ await cp(join(packageDir, "dist"), runtime, {
 for (const file of ["LICENSE", "LICENSE-MIT", "THIRD-PARTY.md"]) {
   await copyFile(join(packageDir, file), join(runtime, file));
 }
+const npmNotices = join(publicDir, "licenses");
+await mkdir(npmNotices, { recursive: true });
+for (const [name, file] of [
+  ["@xterm/xterm", "xterm.txt"],
+  ["@xterm/addon-fit", "xterm-addon-fit.txt"],
+]) {
+  const license = fileURLToPath(
+    new URL(`../node_modules/${name}/LICENSE`, import.meta.url),
+  );
+  await copyFile(license, join(npmNotices, file));
+}
 console.log(
   `Prepared unkernel ${version} and verified Debian image in web/public/.`,
 );

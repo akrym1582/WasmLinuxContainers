@@ -39,11 +39,13 @@ jobs:
       - name: Verify the candidate without publishing
         run: |
           package=wasm-linux-containers-browser.vsix
+          python3 scripts/normalize-vsix.py "$package"
           python3 scripts/verify-browser-vsix.py "$package"
           {
             echo '### Combined browser VSIX verified'
             echo 'Both Start Linux and Open Browser Workspace are included.'
             echo 'Preparation only: no artifacts uploaded, no version commit, no tags, no publication.'
             echo 'See docs/distribution.md for the remaining release requirements.'
+            printf 'Source commit: %s\n' "$GITHUB_SHA"
             sha256sum "$package"
           } >> "$GITHUB_STEP_SUMMARY"

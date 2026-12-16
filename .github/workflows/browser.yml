@@ -8,6 +8,8 @@ on:
       - ".github/workflows/publish-extension.yml"
       - "scripts/package-browser.mts"
       - "scripts/verify-browser-vsix.py"
+      - "scripts/browser-release-gate*.py"
+      - ".github/workflows/review-browser-release.yml"
       - "package*.json"
       - ".vscodeignore"
       - "LICENSE"
@@ -34,6 +36,9 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --ignore-scripts
+      - name: Test the reviewed browser release gate
+        working-directory: .
+        run: python3 scripts/browser-release-gate.test.py
       - run: npm run test:relay
       - run: node --test unit/*.test.mjs
       - run: npm run prepare:assets
