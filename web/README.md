@@ -38,6 +38,10 @@ The editor handles UTF-8 source files up to 512 KiB each. Other workspace files 
 
 The terminal build writes a regular `dist/` directory inside Debian. The in-page preview instead uses a bounded JavaScript/CSS bundle built with `vite.preview.mjs`. It doesn't run a Vite development server, proxy arbitrary HTTP, or support HMR, server-side apps, or external resources. Only run code you trust: a preview executes the project's scripts in a sandboxed frame, not in the workspace page, and isn't a security boundary for importing unknown projects. Neither Node nor npm needs to be installed on the end user's device.
 
+## Optional Docker experiment
+
+The [browser Docker probe](probes/browser-docker/README.md) runs a fixed React/Vite fixture inside Docker in the browser's Debian VM. It is for local verification only; it does not install or enable Docker in the normal browser workspace.
+
 ## Static hosting and limits
 
 Run `npm run build` after preparing assets to assemble `dist/`. Serve it on HTTPS (or localhost for local tests), including support for byte ranges on `debian.erofs` and correct MIME types for JavaScript modules and `.wasm`. The local dev and preview servers set COOP/COEP; a static host can set the same headers. Serve application code, the disk image and the optional React archive from the same origin. Serve `react-starter.tgz` as gzip (or generic binary); it is already compressed. You must resolve redistribution requirements for the generated payload before hosting it for others; see [distribution notes](../docs/distribution.md). This project does not auto-deploy the browser workspace.
