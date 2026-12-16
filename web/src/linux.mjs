@@ -37,7 +37,7 @@ export function lockWorkspace() {
   });
 }
 
-export async function bootLinux(onProgress, signal, relay) {
+export async function bootLinux(onProgress, signal, relay, memoryMiB = 768) {
   const url = asset("debian.erofs");
   const check = await fetch(url, {
     headers: { Range: "bytes=0-1" },
@@ -54,7 +54,7 @@ export async function bootLinux(onProgress, signal, relay) {
   return sdk.createKernel({
     worker: true,
     cpus: 1,
-    memoryMiB: 768,
+    memoryMiB,
     distro: url.href,
     disks: [
       {
@@ -111,6 +111,9 @@ export const editableFiles = [
   "react/src/App.jsx",
   "react/src/main.jsx",
   "react/src/style.css",
+  "devcontainer/src/App.jsx",
+  "devcontainer/src/main.jsx",
+  "devcontainer/src/style.css",
 ];
 
 function checkFile(file) {

@@ -13,7 +13,7 @@ permissions:
 jobs:
   chromium:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: web
@@ -31,6 +31,7 @@ jobs:
       - run: node --test unit/*.test.mjs
       - run: npm run prepare:assets
       - run: npm run prepare:react
+      - run: npm run prepare:devcontainer
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Pull and run official Docker Hub ARM64 image inside Chromium Debian
@@ -43,6 +44,10 @@ jobs:
         env:
           WLC_TEST_EGRESS: "1"
         run: npm run test:e2e -- test/egress.spec.mjs
+      - name: Start, edit and reopen the shared React workspace inside the browser Dev Container
+        env:
+          WLC_TEST_DEVCONTAINER: "1"
+        run: npm run test:e2e -- test/devcontainer-browser.spec.mjs
   standard-devcontainer:
     name: Shared sample with the standard Dev Containers CLI
     runs-on: ubuntu-24.04

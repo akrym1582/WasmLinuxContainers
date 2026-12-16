@@ -20,6 +20,15 @@ import {
   setupReact,
 } from "./react.mjs";
 
+import {
+  DEVCONTAINER_MEMORY,
+  buildDevContainer,
+  devcontainerFilesReady,
+  openContainerShell,
+  openDevContainer,
+  stopDevContainer,
+} from "./devcontainer-runtime.mjs";
+
 const get = (id) => document.getElementById(id);
 const {
   start,
@@ -56,6 +65,11 @@ const unsupported = browserPrerequisite();
 const networkEnable = get("network-enable");
 const networkOptions = get("network-options");
 const networkPill = get("network-pill");
+const devcontainerEnable = get("devcontainer-enable");
+const startContainer = get("start-devcontainer");
+const cancelContainer = get("cancel-devcontainer");
+const buildContainer = get("build-devcontainer");
+const containerShell = get("container-shell");
 let relayConfig = null;
 
 async function detectRelay() {
@@ -125,6 +139,8 @@ function setStatus(text, error = false) {
 function renderControls() {
   const running = state.phase === "running";
   networkEnable.disabled = state.phase !== "idle";
+  devcontainerEnable.disabled =
+    state.phase !== "idle" || !networkEnable.checked;
   const s = state.session;
   start.disabled = !!unsupported || state.phase !== "idle";
   stop.disabled =
@@ -134,11 +150,18 @@ function renderControls() {
   reload.disabled = !running || state.fileBusy;
   save.disabled = !running || state.fileBusy || !state.dirty;
   shell.disabled = !running || !!s?.opening;
-  serve.disabled = !running || state.fileBusy || !!s?.server || !!s?.serving;
+  serve.disabled =
+    !running ||
+    state.fileBusy ||
+    !!s?.server ||
+    !!s?.serving ||
+    !!s?.devRunning;
   refresh.disabled = !running || state.fileBusy || !!s?.previewAbort;
   filePicker.disabled = !running || state.fileBusy;
   for (const option of filePicker.options)
-    option.disabled = option.value !== "index.html" && !s?.react;
+    option.disabled = option.value.startsWith("devcontainer/")
+      ? !s?.devFiles
+      : option.value !== "index.html" && !s?.react;
   setupButton.disabled =
     !running ||
     !!s?.previewAbort ||
@@ -147,6 +170,18 @@ function renderControls() {
     state.dirty;
   buildButton.disabled =
     !running || !!s?.previewAbort || state.fileBusy || !s?.react || state.dirty;
+  const containerBusy =
+    !running || state.fileBusy || state.dirty || !!s?.previewAbort;
+  startContainer.disabled =
+    containerBusy ||
+    !s?.devAllowed ||
+    !!s?.devRunning ||
+    !!s?.server ||
+    !!s?.serving;
+  buildContainer.disabled = containerBusy || !s?.devRunning;
+  cancelContainer.disabled = !s?.devSetup || s.devSetup.signal.aborted;
+  containerShell.disabled =
+    !running || !s?.devRunning || !!s?.opening || state.fileBusy;
   term.options.disableStdin = !running || !s?.pty;
 }
 
@@ -164,6 +199,7 @@ function cleanPreview(s) {
 
 function finish(s, result) {
   if (state.session !== s) return;
+  s.devSetup?.abort();
   s.release?.();
   cleanPreview(s);
   state.session = null;
@@ -193,7 +229,7 @@ function drain(pty, write) {
   });
 }
 
-async function replaceShell(s) {
+async function replaceShell(s, target = "debian") {
   if (s.opening) return;
   s.opening = true;
   renderControls();
@@ -202,7 +238,12 @@ async function replaceShell(s) {
   try {
     if (previous) await previous.close();
     fit.fit();
-    const pty = await openShell(s.vm, term.cols, term.rows);
+    const pty = await (target === "container" ? openContainerShell : openShell)(
+      s.vm,
+      term.cols,
+      term.rows,
+    );
+    if (target === "container") term.writeln("\r\n[Dev Container shell]");
     if (
       state.session !== s ||
       s.controller.signal.aborted ||
@@ -247,11 +288,14 @@ async function startSession() {
     )
   )
     return;
+  const devAllowed = !!selectedRelay && devcontainerEnable.checked;
   networkEnable.checked = false;
+  devcontainerEnable.checked = false;
   const s = {
     controller: new AbortController(),
     input: Promise.resolve(),
     relay: selectedRelay,
+    devAllowed,
   };
   state.session = s;
   state.phase = "starting";
@@ -271,6 +315,7 @@ async function startSession() {
       },
       signal,
       s.relay,
+      s.devAllowed ? DEVCONTAINER_MEMORY : undefined,
     );
     void s.vm.exited.then(
       (result) => finish(s, result),
@@ -283,6 +328,7 @@ async function startSession() {
     const arch = await initializeWorkspace(s.vm);
     s.controller.signal.throwIfAborted();
     s.react = await reactReady(s.vm);
+    s.devFiles = await devcontainerFilesReady(s.vm);
     const saved = await readSource(s.vm);
     s.controller.signal.throwIfAborted();
     if (state.session !== s) return;
@@ -326,6 +372,7 @@ async function stopSession() {
   renderControls();
   cleanPreview(s);
   try {
+    if (s.dev) await stopDevContainer(s.vm, s.dev);
     if (!(await s.vm.sync({ timeout: 4_000 })))
       s.failure = "The guest disk flush did not complete before shutdown.";
     s.vm.write("sudo poweroff\n");
@@ -509,6 +556,99 @@ async function reactAction(kind) {
     }
   }
 }
+
+async function containerAction(kind) {
+  const s = state.session;
+  if (!s || !active(s) || state.fileBusy || state.dirty || s.previewAbort)
+    return;
+  if (
+    kind === "setup" &&
+    (!s.devAllowed || s.devRunning || s.server || s.serving)
+  )
+    return;
+  if (kind === "build" && !s.devRunning) return;
+  state.fileBusy = true;
+  const controller = new AbortController();
+  if (kind === "setup") {
+    s.dev = {};
+    s.devSetup = controller;
+  }
+  renderControls();
+  const message = (text) => {
+    if (active(s)) previewStatus.textContent = text;
+  };
+  try {
+    if (kind === "setup") {
+      await openDevContainer(s.vm, s.dev, message, controller.signal);
+      controller.signal.throwIfAborted();
+      if (!active(s)) return;
+      s.devRunning = true;
+      s.devFiles = true;
+      const file = "devcontainer/src/App.jsx";
+      const saved = await readSource(s.vm, file);
+      if (!active(s)) return;
+      showFile(file, saved);
+      setStatus(
+        "React Dev Container is running (Linux ARM64, guest port 5173).",
+      );
+    }
+    message("Building React with Vite inside the Dev Container…");
+    const bundle = await buildDevContainer(s.vm, controller.signal);
+    if (!active(s)) return;
+    preview.removeAttribute("srcdoc");
+    preview.setAttribute("sandbox", "allow-scripts");
+    preview.srcdoc = makeReactPreview(bundle);
+    message(
+      "Container build loaded. Save changes and build again to update the preview.",
+    );
+  } catch (error) {
+    if (kind === "setup" && active(s)) {
+      await stopDevContainer(s.vm, s.dev);
+      s.devRunning = false;
+      s.devFiles = await devcontainerFilesReady(s.vm).catch(() => false);
+    }
+    message(
+      controller.signal.aborted
+        ? "Dev Container setup cancelled."
+        : `Dev Container ${kind} failed: ${failureMessage(error)}`,
+    );
+  } finally {
+    if (active(s)) {
+      s.devSetup = null;
+      state.fileBusy = false;
+      renderControls();
+    }
+  }
+}
+
+networkEnable.addEventListener("change", () => {
+  if (!networkEnable.checked) devcontainerEnable.checked = false;
+  renderControls();
+});
+startContainer.addEventListener("click", () => void containerAction("setup"));
+cancelContainer.addEventListener("click", () => {
+  state.session?.devSetup?.abort();
+  renderControls();
+});
+buildContainer.addEventListener("click", () => void containerAction("build"));
+containerShell.addEventListener("click", () => {
+  const s = state.session;
+  if (
+    s &&
+    active(s) &&
+    s.devRunning &&
+    (!s.pty ||
+      confirm(
+        "Replace the current terminal with a shell in the Dev Container?",
+      ))
+  ) {
+    void replaceShell(s, "container")
+      .then(() => term.focus())
+      .catch((error) => {
+        if (active(s)) setStatus(failureMessage(error), true);
+      });
+  }
+});
 
 start.addEventListener("click", () => void startSession());
 stop.addEventListener("click", () => void stopSession());

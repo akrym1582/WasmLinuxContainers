@@ -39,6 +39,13 @@
         this boot</label
       >
       <span id="network-scope"></span>
+      <p>
+        <label
+          ><input id="devcontainer-enable" type="checkbox" disabled /> Enable
+          the experimental React Dev Container for this boot</label
+        >
+        <span>(2 GiB, requires the relay above)</span>
+      </p>
     </div>
     <main>
       <section class="pane editor" aria-labelledby="editor-heading">
@@ -56,6 +63,15 @@
               </option>
               <option value="react/src/style.css" disabled>
                 react/src/style.css
+              </option>
+              <option value="devcontainer/src/App.jsx" disabled>
+                devcontainer/src/App.jsx
+              </option>
+              <option value="devcontainer/src/main.jsx" disabled>
+                devcontainer/src/main.jsx
+              </option>
+              <option value="devcontainer/src/style.css" disabled>
+                devcontainer/src/style.css
               </option>
             </select>
           </div>
@@ -83,7 +99,10 @@
             <h2 id="terminal-heading">Linux terminal</h2>
             <code>~/workspace</code>
           </div>
-          <button id="shell" disabled>New shell</button>
+          <div class="toolbar">
+            <button id="shell" disabled>New shell</button>
+            <button id="container-shell" disabled>Open container shell</button>
+          </div>
         </div>
         <div id="terminal" aria-label="Debian terminal"></div>
         <p class="note">
@@ -103,6 +122,17 @@
             <button id="setup-react" disabled>Set up React/Vite</button>
             <button id="build-react" disabled>Build React preview</button>
           </div>
+        </div>
+        <div class="toolbar">
+          <button id="start-devcontainer" disabled>
+            Start React Dev Container
+          </button>
+          <button id="cancel-devcontainer" disabled>
+            Cancel container setup
+          </button>
+          <button id="build-devcontainer" disabled>
+            Build container preview
+          </button>
         </div>
         <iframe
           id="preview"
