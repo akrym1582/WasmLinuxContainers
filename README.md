@@ -1,12 +1,12 @@
 # Wasm Linux Containers
 
-Windows 11 x64 / Linux のデスクトップ版 VS Code から unkernel で Debian 13 ARM64 を起動する非公式の試作版です。WSL、Hyper-V、Docker Desktop は不要です。ホストで編集してゲストの端末で実行します。言語サーバーやデバッガーはホスト側のままです。
+Windows 11 x64 / Linux x64 のデスクトップ版 VS Code から unkernel で Debian 13 ARM64 を起動する非公式の試作版です。WSL、Hyper-V、Docker Desktop は不要です。ホストで編集してゲストの端末で実行します。言語サーバーやデバッガーはホスト側のままです。
 
 ## Windows で始める
 
-1. Node.js 24.20 以上（JSPI 必須）と VS Code 1.96 以上をインストールし、VS Code を再起動します。初回は GitHub Releases から Debian を取得します。承認されたネットワークで利用してください。
-2. 拡張機能ビューの「…」から「VSIX からのインストール」を選び、本体の .vsix を指定します。
-3. 信頼できるローカルフォルダーを1つ開き、Ctrl+Shift+P → **Wasm Linux Containers: Start**。共有方法と保存方法を選びます。まず「読み取り専用」「一時利用」を推奨します。
+1. VS Code 1.96 以上で、拡張機能ビューの「…」から「VSIX からのインストール」を選び、本体の .vsix を指定します。
+2. 信頼できるローカルフォルダーを1つ開き、Ctrl+Shift+P → **Wasm Linux Containers: Start Linux**。読み取り専用・一時利用で、追加の選択なしに起動します。読み書きや永続化を使う場合は **Wasm Linux Containers: Start Linux (Choose Options)** を選びます。
+3. 初回は nodejs.org から専用 Node.js、GitHub Releases から Debian を取得します。2回目以降はキャッシュを再利用します。承認されたネットワークで利用してください。
 4. Debian のプロンプトが出たら次を実行します。
 
 ```sh
@@ -17,7 +17,9 @@ ls -la
 
 5. 終了時は端末で **sudo poweroff** を実行し、端末の終了を待ちます。Stop は終了方法を表示します。強制終了は破損の危険があります。Show Log は起動段階と終了状況を表示します。
 
-Linux も同じ手順です。Node が見つからない場合はユーザー設定 wasmLinuxContainers.nodePath に node.exe または node の絶対パスを指定します。転送は起動前にユーザー設定に追加します。
+Linux x64 も同じ手順です。専用 Node.js は SHA-256 を検証して拡張用の globalStorage に保存します。システムへのインストールや PATH の変更はありません。承認済みの Node.js を使う場合は、ユーザー設定 `wasmLinuxContainers.nodePath` に JSPI が有効な Node.js 24.20 以上の絶対パスを指定してください。その場合は Node.js を自動取得しません。未取得の環境でオフライン起動するには、Node.js と Debian イメージを事前に用意する必要があります。
+
+転送は起動前にユーザー設定に追加します。
 
 ```json
 { "wasmLinuxContainers.forwards": ["18081:8080"] }

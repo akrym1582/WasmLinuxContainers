@@ -1,6 +1,5 @@
 import { createServer } from "node:net";
-import { delimiter, isAbsolute, join } from "node:path";
-import { existsSync } from "node:fs";
+import { isAbsolute } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
@@ -50,16 +49,8 @@ export function launchArgs(
   ];
 }
 
-export async function runtime(setting: string, cwd: string) {
-  const exe = process.platform === "win32" ? "node.exe" : "node";
-  const path =
-    setting ||
-    (process.env.PATH ?? "")
-      .split(delimiter)
-      .filter(isAbsolute)
-      .map((dir) => join(dir, exe))
-      .find(existsSync);
-  if (!path || !isAbsolute(path)) throw Error("node");
+export async function runtime(path: string, cwd: string) {
+  if (!isAbsolute(path)) throw Error("node");
   const { stdout } = await promisify(execFile)(
     path,
     [
