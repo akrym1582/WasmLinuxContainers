@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zipfile import ZipFile
 
+REPOSITORY = "akrym1582/WasmLinuxContainers"
 EVIDENCE = {
     "LICENSE", "THIRD-PARTY-NOTICES.md", "release/CORRESPONDING-SOURCE.md",
     "release/browser-source-inputs.json", "docs/audit/debian-sources.json",
@@ -97,6 +98,23 @@ def record_data(path):
     return data
 
 
+def expected_download(version, name):
+    return f"https://github.com/{REPOSITORY}/releases/download/v{version}/{name}"
+
+
+def verify_source_instructions(record, source):
+    relative = "release/CORRESPONDING-SOURCE.md"
+    instructions = (source / relative).read_text(encoding="utf-8")
+    version = record["version"]
+    for name in asset_names(version):
+        if name.endswith(".tar.gz"):
+            url = expected_download(version, name)
+            require(
+                f"]({url})" in instructions,
+                f"{relative} must link to the exact public source asset: {url}",
+            )
+
+
 def verify_evidence(record, source):
     revision = subprocess.check_output(
         ["git", "-C", str(source), "rev-parse", "HEAD"], text=True,
@@ -112,6 +130,7 @@ def verify_evidence(record, source):
         )
     manifest = read_json(source / "package.json")
     require(manifest.get("version") == record["version"], "Candidate package version does not match approval")
+    verify_source_instructions(record, source)
 
 
 def source_inputs(path):

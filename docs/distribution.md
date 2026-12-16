@@ -24,3 +24,7 @@ GitHub Actions の **Verify browser VSIX candidate** を実行すると、Linux 
 [ブラウザ版の公開検証設計](audit/browser-release-design.md)に記録形式と残条件を説明しています。[unkernel のバイナリと対応ソースの監査](audit/unkernel-sources.md)も参照してください。
 
 [React/Vite の Node/npm とネイティブ依存の監査](audit/react-native-sources.md)と[非 Debian のソース候補一覧](https://github.com/akrym1582/WasmLinuxContainers/blob/main/docs/audit/browser-source-inputs-draft.json)は公開レビューの候補資料です。候補一覧は公開用レコードと別形式であり、確認済みの配布承認には使えません。
+
+## GitHub Releases への公開を実行する条件
+
+**Publish reviewed browser VSIX to GitHub Releases** は、レビュー済みブラウザ版専用記録、対応ソース2本への固定ダウンロードリンク、必要な承認者ルールを設定した `browser-release` 環境と、実行者が指定する一致したバージョンタグがすべて揃うまで進みません。承認記録がない場合は公開・アップロード・タグ作成をしません。準備と書き込みは別ジョブです。公開後は3つのダウンロード先を認証なしで確認します。Marketplace には公開しません。
