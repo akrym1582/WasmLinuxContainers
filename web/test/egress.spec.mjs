@@ -47,7 +47,9 @@ test("Chromium Debian: egress requires opt-in and only the allowed registry work
     "Debian is running (aarch64).",
     { timeout: 45_000 },
   );
-  await expect(page.locator("#network-pill")).toHaveText("Relay: allowlist");
+  await expect(page.locator("#network-pill")).toHaveText(
+    "Relay: allowlist + LAN",
+  );
 
   const pty = page.locator("#terminal .xterm-helper-textarea");
   const terminal = page.locator("#terminal");

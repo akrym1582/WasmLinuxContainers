@@ -1,7 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { createConnection } from "node:net";
 import { WebSocketServer } from "ws";
-import { canonicalHost, destination, parseAllowList } from "./policy.mjs";
+import {
+  canonicalHost,
+  destination,
+  isLanAddress,
+  lanEnabled,
+  parseAllowList,
+} from "./policy.mjs";
 
 const CONNECT = 1,
   DATA = 2,
@@ -87,7 +93,10 @@ function serveClient(ws, policy, onDenied) {
     }
     if (streams.get(id) !== s) return;
     if (!address) {
-      onDenied?.(canonicalHost(host), port);
+      onDenied?.(
+        canonicalHost(host) ?? (isLanAddress(host) ? host : null),
+        port,
+      );
       finish(id, 0x48);
       return;
     }
@@ -170,8 +179,11 @@ function serveClient(ws, policy, onDenied) {
   send(CONTINUE, 0, credits(CREDIT));
 }
 
-export function relayPlugin(value, { onDenied } = {}) {
-  const policy = parseAllowList(value);
+export function relayPlugin(value, { onDenied, lan } = {}) {
+  const publicPolicy = parseAllowList(value);
+  const policy = publicPolicy
+    ? { ...publicPolicy, lan: lanEnabled(lan) }
+    : null;
   const path = `${prefix}${randomBytes(24).toString("hex")}/`;
   function install(server, host) {
     if (!policy) return;
