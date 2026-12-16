@@ -282,14 +282,14 @@ function renderControls() {
 const forwardPanel = document.createElement("section");
 forwardPanel.hidden = true;
 forwardPanel.innerHTML = `<label>Guest port <input aria-label="Guest port" type="number" min="1" max="65535" value="5173"></label>
-  <button type="button">Forward guest port</button> <a target="_blank" rel="noopener noreferrer" hidden>Open forwarded app</a>
-  <span role="status"></span>`;
+  <button type="button">Forward guest port</button>
+  <span role="status"></span><ul aria-label="Forwarded guest ports"></ul>`;
 document.querySelector("#terminal").before(forwardPanel);
-const [forwardPort, forwardButton, forwardLink, forwardStatus] = [
+const [forwardPort, forwardButton, forwardStatus, forwardList] = [
   "input",
   "button",
-  "a",
   "span",
+  "ul",
 ].map((selector) => forwardPanel.querySelector(selector));
 let inboundEnabled = false;
 void fetch(new URL("/__wlc/inbound-enabled", location.href), {
@@ -300,34 +300,68 @@ void fetch(new URL("/__wlc/inbound-enabled", location.href), {
     renderControls();
   })
   .catch(() => {});
+
+function closeForwardedPorts(s) {
+  for (const entry of s?.forwards?.values() ?? []) {
+    entry.row.remove();
+    entry.close();
+  }
+  s?.forwards?.clear();
+}
+
 forwardButton.addEventListener("click", () => {
   const s = state.session;
   if (!s || !active(s)) return;
-  if (s.forward) {
-    s.forward();
-    s.forward = null;
-    return;
-  }
   const port = forwardPort.valueAsNumber;
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     forwardStatus.textContent = "Enter a guest port from 1 to 65535.";
     return;
   }
-  forwardButton.textContent = "Stop forwarding";
-  forwardStatus.textContent = "Opening local forward…";
-  s.forward = forwardGuestPort(s.vm, port, (url) => {
-    forwardLink.hidden = !url;
-    if (url) forwardLink.href = url;
-    else {
-      forwardLink.removeAttribute("href");
-      s.forward = null;
-      forwardButton.textContent = "Forward guest port";
-    }
-    forwardStatus.textContent = url
-      ? "Open the running app in a separate local origin."
-      : "Forward closed.";
+  const forwards = (s.forwards ??= new Map());
+  if (forwards.has(port)) {
+    forwardStatus.textContent = `Guest port ${port} is already forwarded.`;
+    return;
+  }
+  if (forwards.size >= 4) {
+    forwardStatus.textContent = "Stop a forward before opening a fifth.";
+    return;
+  }
+  const row = document.createElement("li");
+  row.dataset.guestPort = String(port);
+  row.append(`Guest port ${port}: `);
+  const link = document.createElement("a");
+  link.hidden = true;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Open forwarded app";
+  const stop = document.createElement("button");
+  stop.type = "button";
+  stop.textContent = "Stop forwarding";
+  stop.setAttribute("aria-label", `Stop forwarding guest port ${port}`);
+  row.append(link, stop);
+  forwardList.append(row);
+  forwardStatus.textContent = `Opening guest port ${port}…`;
+  const entry = { row, close: null };
+  forwards.set(port, entry);
+  const remove = () => {
+    if (forwards.get(port) !== entry) return;
+    forwards.delete(port);
+    row.remove();
+    forwardStatus.textContent = `Forward for guest port ${port} closed.`;
+  };
+  entry.close = forwardGuestPort(s.vm, port, (url) => {
+    if (!url) return remove();
+    if (forwards.get(port) !== entry) return;
+    link.href = url;
+    link.hidden = false;
+    forwardStatus.textContent = `Guest port ${port} is available on this PC.`;
+  });
+  stop.addEventListener("click", () => {
+    remove();
+    entry.close();
   });
 });
+addEventListener("pagehide", () => closeForwardedPorts(state.session));
 
 function active(s) {
   return state.session === s && state.phase === "running";
@@ -345,7 +379,7 @@ function finish(s, result) {
   if (state.session !== s) return;
   s.devSetup?.abort();
   dropProjectOptions();
-  s.forward?.();
+  closeForwardedPorts(s);
   s.release?.();
   cleanPreview(s);
   state.session = null;
@@ -525,7 +559,7 @@ async function stopSession() {
     return;
   }
   state.phase = "stopping";
-  s.forward?.();
+  closeForwardedPorts(s);
   setStatus("Flushing the guest disk and stopping Debian…");
   renderControls();
   cleanPreview(s);
