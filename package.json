@@ -1,0 +1,85 @@
+{
+  "name": "wasm-linux-containers",
+  "version": "0.0.1",
+  "private": true,
+  "engines": {
+    "node": ">=24.20.0",
+    "vscode": "^1.96.0"
+  },
+  "scripts": {
+    "probe": "node scripts/probe.mts",
+    "test": "tsc && node --test --test-isolation=none --test-reporter=spec \"scripts/*.test.mts\"",
+    "package": "npm test && vsce package --allow-missing-repository --skip-license",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm test",
+    "probe:tcp": "node scripts/tcp.mts"
+  },
+  "dependencies": {
+    "unkernel": "0.3.0-261211-8c60aa6"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "@types/vscode": "1.96.0",
+    "@vscode/vsce": "4.1.1",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "displayName": "Wasm Linux Containers",
+  "description": "WSL なしでローカルの Debian ARM64 端末を起動する非公式 unkernel 統合",
+  "publisher": "local-preview",
+  "repository": "https://github.com/akrym1582/WasmLinuxContainers",
+  "main": "./out/extension.js",
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "title": "Start",
+        "command": "wasmLinuxContainers.start"
+      },
+      {
+        "title": "Stop",
+        "command": "wasmLinuxContainers.stop"
+      },
+      {
+        "title": "Show Log",
+        "command": "wasmLinuxContainers.showLog"
+      }
+    ],
+    "configuration": {
+      "properties": {
+        "wasmLinuxContainers.nodePath": {
+          "scope": "machine",
+          "type": "string",
+          "default": "",
+          "description": "Node.js の絶対パス。空欄なら PATH を検索。"
+        },
+        "wasmLinuxContainers.forwards": {
+          "scope": "machine",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "127.0.0.1 の転送。例 18081:8080"
+        }
+      }
+    }
+  }
+}

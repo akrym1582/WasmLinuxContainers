@@ -1,0 +1,50 @@
+name: Extension CI
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      boot:
+        description: Run Debian and TCP probes on both hosts
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.22.3"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm run lint
+      - name: Compile, run tests and build VSIX
+        run: npm run package
+      - name: Verify packaged runtime
+        shell: pwsh
+        run: |
+          $file = Get-Item *.vsix
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($file.FullName)
+          try {
+            foreach ($item in 'out/extension.js','node_modules/unkernel/dist/cli.mjs','node_modules/unkernel/dist/unkernel.wasm') {
+              if (!$zip.GetEntry("extension/$item").Length) { throw "Missing $item" }
+            }
+          } finally { $zip.Dispose() }
+      - name: Boot Debian twice and verify shared files
+        if: inputs.boot
+        run: npm run probe
+      - name: Check loopback forwarding with the minimal guest
+        if: inputs.boot
+        run: npm run probe:tcp
