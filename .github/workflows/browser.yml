@@ -10,6 +10,8 @@ on:
       - "scripts/verify-browser-vsix.py"
       - "package*.json"
       - ".vscodeignore"
+      - "LICENSE"
+      - "THIRD-PARTY-NOTICES.md"
   workflow_dispatch:
 
 permissions:

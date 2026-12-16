@@ -94,3 +94,7 @@ Linux の準備マシンで [同梱版のビルド手順](web/README.md#package-
 
 - [デスクトップ拡張の利用ガイド](docs/usage.md)：CPU・メモリ、Vite/.NET のファイル監視、永続化、ポート転送、Remote - SSH と Dev Containers の試験手順。
 - [検証記録](docs/verification.md)：Windows・Linux で確認した内容と未検証の項目。通常起動では言語サーバーとデバッガーはホスト側のままです。
+
+## ライセンス
+
+本プロジェクトの自作コードは [MIT](LICENSE) です。同梱する第三者のソフトウェアは各自のライセンスに従います。[第三者の素材一覧](THIRD-PARTY-NOTICES.md)と[配布チェックリスト](docs/distribution.md)を参照してください。

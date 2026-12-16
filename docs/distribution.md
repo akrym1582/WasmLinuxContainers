@@ -9,6 +9,6 @@ GitHub Actions の **Verify browser VSIX candidate** を実行すると、Linux 
 ## 公開を再開する前に
 
 - 実際の同梱版 VSIX を展開して、拡張自身、ルートと Web の本番依存、バンドルされたブラウザコード、unkernel のバイナリ、Debian イメージ、React/Vite スターター内の依存・ゲスト Node.js、Docker Engine 素材の版・出所・ライセンス・必要な表示を確認します。固定版 unkernel の [第三者表示](https://github.com/pithings/unkernel/blob/v0.3.0-261211-8c60aa6/THIRD-PARTY.md) と [ライセンス](https://github.com/pithings/unkernel/blob/v0.3.0-261211-8c60aa6/LICENSE) は出発点です。
-- Docker 用のアーカイブには [Debian パッケージの固定一覧](../web/probes/browser-docker/debs.lock)がありますが、[現行の作成処理](../web/probes/browser-docker/prepare-assets.sh)は実行ファイルやライブラリだけを詰め、各パッケージの `/usr/share/doc/*/copyright` を同梱しません。必要な通知と対応ソースの版・入手経路・構築手順・提供方法を確認し、配布用の実物で検証してください。
+- Docker 用のアーカイブには [Debian パッケージの固定一覧](../web/probes/browser-docker/debs.lock)がありますが、[現行の作成処理](../web/probes/browser-docker/prepare-assets.sh)は実行ファイルやライブラリだけを詰め、元の Debian パッケージから実物の著作権・ライセンス表示を取り出し、ソースパッケージ名と版とともに `out/browser-web/devcontainer/notices/` に同梱します。必要な通知の範囲と対応ソースの入手・構築・提供方法は別途確認してください。
 - 端末専用版向けの旧 `release/redistribution.json` やルートの lockfile のハッシュだけでは、同梱版を承認できません。再開前にブラウザ版専用の配布記録とパッケージの照合を実装・レビューしてください。旧公開ワークフローの再実行や旧タグの流用はしないでください。
-- 同梱するアーカイブの再現性、または最初に検証した同一の成果物を再試行で使用する方法を確認してください。外側の VSIX だけを正規化しても、内側のアーカイブが異なれば同一にはなりません。Marketplace のサイズ上限と実際の配布手順も公開前に確認してください。
+- 同梱する Docker と React の TAR は Linux 上で順序・時刻・所有者を正規化します。VSIX 内の資産と入力 lockfile の SHA-256 は `out/browser-provenance.json` で追跡します。これは配布の承認記録ではありません。再試行は、最初に検証したものと同一の VSIX を使用できるように設計・検証してください。外側の VSIX だけを正規化しても、内側のアーカイブが異なれば同一にはなりません。Marketplace のサイズ上限と実際の配布手順も公開前に確認してください。
