@@ -6,9 +6,14 @@ echo "WLC stage dns"
 getent hosts deb.debian.org >/dev/null
 echo "WLC stage apt"
 sudo apt-get -o APT::Update::Error-Mode=any update
-sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends docker.io docker-cli crun
+echo "WLC stage setup"
+docker version >/dev/null 2>&1 || test -x /usr/sbin/dockerd
 echo "WLC stage daemon"
-test -n "$(docker version --format '{{.Server.Version}}')"
+for attempt in {1..10}; do
+  if docker version --format '{{.Server.Version}}' | grep -Eq '^[0-9]'; then break; fi
+  sleep 2
+done
+docker version --format '{{.Server.Version}}' | grep -Eq '^[0-9]'
 echo "WLC stage busybox-pull"
 docker pull busybox
 echo "WLC stage busybox-run"
