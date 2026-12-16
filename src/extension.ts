@@ -6,6 +6,7 @@ import { checkPort, launchArgs, ports, resources, runtime } from "./launch";
 import { reserve, storageOutsideShare } from "./storage";
 import { assetFor, ensureManagedNode } from "./managed-node";
 import { dockerLaunchArgs } from "./docker";
+import { offlineAssets } from "./offline";
 
 export function activate(context: v.ExtensionContext) {
   const key = "wasmLinuxContainers";
@@ -42,6 +43,15 @@ export function activate(context: v.ExtensionContext) {
       const original = folder();
       const root = await realpath(original);
       const config = v.workspace.getConfiguration(key);
+      const offlineTarget: unknown =
+        context.extension.packageJSON.wlcOfflineTarget;
+      const offline = offlineTarget !== undefined;
+      if (offline && docker) {
+        void v.window.showInformationMessage(
+          "オフライン版は Docker の初回セットアップに対応しません。",
+        );
+        return;
+      }
       stage =
         "CPU またはメモリの設定を確認してください。cpus は 1〜8、memoryMiB は 512〜4096（256 MiB 刻み）です";
       const allocation = resources(
@@ -89,7 +99,18 @@ export function activate(context: v.ExtensionContext) {
       const override = config.get<string>("nodePath", "");
       let nodePath = override;
       let source = "nodePath";
-      if (!override) {
+      let offlineDistro: string | undefined;
+      if (offline) {
+        stage = "オフライン版の同梱ファイルを検証できませんでした";
+        await storageOutsideShare(context.extensionPath, root);
+        const assets = await offlineAssets(
+          context.extensionPath,
+          offlineTarget,
+        );
+        nodePath = assets.node;
+        offlineDistro = assets.distro;
+        source = "オフライン同梱";
+      } else if (!override) {
         stage = "専用 Node.js を準備できませんでした";
         const base = context.globalStorageUri.fsPath;
         await storageOutsideShare(base, root);
@@ -153,6 +174,7 @@ export function activate(context: v.ExtensionContext) {
               list,
               lease?.disk,
               allocation,
+              offlineDistro,
             );
       const term = v.window.createTerminal({
         name: docker
@@ -194,7 +216,8 @@ export function activate(context: v.ExtensionContext) {
     } catch (error) {
       if (!state.terminal) await lease?.release().catch(() => {});
       const detail =
-        stage === "専用 Node.js を準備できませんでした" &&
+        (stage === "専用 Node.js を準備できませんでした" ||
+          stage === "オフライン版の同梱ファイルを検証できませんでした") &&
         error instanceof Error
           ? ": " + error.message
           : "";

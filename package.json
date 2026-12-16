@@ -9,6 +9,7 @@
   "scripts": {
     "probe": "node scripts/probe.mts",
     "test": "tsc && node --test --test-isolation=none --test-reporter=spec \"scripts/*.test.mts\"",
+    "package:offline": "npm test && node scripts/package-offline.mts",
     "package": "npm test && vsce package --skip-license",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
