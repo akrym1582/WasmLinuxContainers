@@ -178,7 +178,14 @@ def verify_assets(record, source, directory):
             "Missing or changed exact release asset: " + name,
         )
     with ZipFile(directory / f"wasm-linux-containers-browser-{record['version']}.vsix") as vsix:
-        require(len(vsix.namelist()) == len(set(vsix.namelist())), "Duplicate VSIX archive entries")
+        names = vsix.namelist()
+        require(len(names) == len(set(names)), "Duplicate VSIX archive entries")
+        require(
+            not {"extension/release/" + name for name in (
+                "redistribution.json", "browser-redistribution.json", "browser-source-inputs.json",
+            )}.intersection(names),
+            "The VSIX must not embed release review controls",
+        )
         manifest = json.loads(vsix.read("extension/package.json"), object_pairs_hook=no_duplicates)
         require(
             manifest.get("name") == "wasm-linux-containers"

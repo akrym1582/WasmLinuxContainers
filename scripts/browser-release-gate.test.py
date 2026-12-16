@@ -90,6 +90,20 @@ class TestBrowserReleaseGate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "changed reviewed browser evidence"):
             gate.verify_evidence(self.record, source)
 
+    def test_payload_rejects_embedded_review_control_even_if_digest_matches(self):
+        out = self.root / "payload"
+        out.mkdir()
+        for name in self.record["assets"]:
+            asset = out / name
+            if name == self.vsix:
+                with ZipFile(asset, "w") as z:
+                    z.writestr("extension/release/browser-redistribution.json", "{}")
+            else:
+                asset.write_bytes(b"synthetic source")
+            self.record["assets"][name] = {"size": asset.stat().st_size, "sha256": gate.digest(asset)}
+        with self.assertRaisesRegex(ValueError, "must not embed release review controls"):
+            gate.verify_assets(self.record, self.root, out)
+
     def test_checks_exact_payload_and_embedded_corresponding_source(self):
         out = self.root / "payload"
         out.mkdir()
