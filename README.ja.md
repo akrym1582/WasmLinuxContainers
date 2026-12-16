@@ -32,7 +32,7 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 
 1. デスクトップ版 VS Code から **Wasm Linux Containers: Open Browser Workspace** を開きます。Dev Container を使うなら **Enable Dev Containers for this boot** を選んでから **Start Debian** を押します。
 2. Debian ターミナルで `git clone <HTTPS のリポジトリ URL>` を実行します。[ARM64 イメージ方式の Dev Container](web/README.md#start-a-dev-container-for-your-own-project)なら、取得したフォルダー名を入れて **Start Project Dev Container** を押します。
-3. **Workspace file** でファイルを選んで編集し、**Save file** で保存します。ターミナルからアプリを起動し、**Forward guest port** → **Open forwarded app** で動作を確認できます。変更は Git でコミット・push します。
+3. プロジェクトの Dev Container を起動したら、**Workspace file** でファイルを選び、**Save file** で保存します。Dev Container を使わないプロジェクトはターミナルで編集します。ターミナルからアプリを起動し、**Forward guest port** → **Open forwarded app** で動作を確認できます。変更は Git でコミット・push します。
 
 ## ブラウザで React/Vite を試す
 
