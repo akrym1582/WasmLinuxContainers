@@ -2,20 +2,28 @@
 
 [日本語で読む](README.ja.md)
 
-**Run Debian 13 ARM64 from desktop VS Code, or develop in a browser workspace. One VSIX gives you both.** No WSL, Hyper-V, or Docker Desktop required.
+Run Debian 13 ARM64 without WSL, Hyper-V, or Docker Desktop. Install one VSIX in desktop VS Code, then choose where to work: your existing VS Code folder, or a separate workspace in a Chromium browser.
 
-## Install and choose how to work
+## Install
 
-1. Build `wasm-linux-containers-browser.vsix` on Linux using the [build guide](web/README.md#package-the-browser-workspace-as-a-vsix). The build needs Node.js 24.20+ and internet access. There is no published VSIX yet.
-2. In desktop VS Code 1.96+, open Extensions → **…** → **Install from VSIX…** and select the file.
-3. Open a trusted local folder and use the Command Palette to choose a workflow:
+1. Download the combined `wasm-linux-containers-browser-*.vsix` from [GitHub Releases](https://github.com/akrym1582/WasmLinuxContainers/releases). If no VSIX is listed yet, you can [build it locally](web/README.md#package-the-browser-workspace-as-a-vsix).
+2. In desktop VS Code 1.96 or later, open **Extensions** → **…** → **Install from VSIX…** and select the file.
+3. Open a trusted local folder. Use the Command Palette to choose one of the commands below.
 
-| Command                                           | What opens                                                                                           | Where your files live                                                                                                                   |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Start Linux**                                   | A Debian shell in the VS Code integrated terminal                                                    | Your local folder is shared with Debian at `/work`. You continue editing on the host in VS Code.                                        |
-| **Wasm Linux Containers: Open Browser Workspace** | An editor, Debian terminal, and preview in an external Chromium browser at `http://127.0.0.1:41724/` | Files saved in the browser live in that browser profile and origin. They do not automatically sync with `/work` or your VS Code folder. |
+The desktop Linux workflow is documented for Windows 11 x64 and Linux x64. The browser workspace also requires a [compatible Chromium browser](web/README.md#static-hosting-and-limits). You do not need to install Node.js or start a Vite server on your computer.
 
-The browser workspace runs Linux in a Web Worker on your device. It is not a VS Code Webview or a `vscode.dev` extension. You can also [run the workspace directly from source](web/README.md#run-locally) without VS Code. Using the bundled VSIX does not require installing Node.js on your system or starting Vite separately.
+## Which command should I use?
+
+- **Start Linux: keep working in VS Code.** Your open folder appears in Debian at `/work`. Keep editing it in VS Code while running Linux commands in the integrated terminal. Debian sees it as read-only by default; use **Start Linux (Choose Options)** if Debian tools need to write back. Writes to a writable `/work` change the files on your computer.
+- **Wasm Linux Containers: Open Browser Workspace: try a separate Linux workspace.** A browser tab opens at `http://127.0.0.1:41724/` with its own editor, Debian terminal, and preview. Click **Start Debian** or **Start Debian + React Dev Container**. Linux runs locally in that tab. Opening the workspace does not copy your VS Code folder into it.
+
+### What to expect in the browser workspace
+
+- **Files:** Click **Save file** and finish with **Stop Debian**. Reopen the same URL in the same browser profile to resume. Files are not synced to VS Code or `/work`. A different port or browser profile opens separate storage. Clearing site data can delete your work, so keep a copy of important files elsewhere.
+- **Editing:** The built-in editor handles UTF-8 files up to 512 KiB each. Work on other files from the Debian terminal. For your usual VS Code extensions, language tools, and debugger, use desktop VS Code.
+- **Web apps:** You can edit and rebuild the included React/Vite sample and interact with the result in the preview. It does not refresh automatically on save (HMR), forward a backend's HTTP port, or give you a URL to share. For a local frontend and backend you need to test over HTTP, use [desktop port forwarding](#desktop-vs-code-share-files-run-docker-or-forward-a-port).
+- **Docker:** The browser flow runs the included ARM64 React/Vite Dev Container sample. It does not import your own project, Dockerfile, or Compose configuration. The sample source persists, but Docker's images and installed dependencies are prepared again after reboot.
+- **Where it opens:** The workspace runs in a separate browser tab launched by desktop VS Code. It does not open in a VS Code editor tab, and this VSIX cannot be installed in `vscode.dev`. Developers can [run the workspace directly from source](web/README.md#run-locally) without VS Code.
 
 ## Browser: try React/Vite in Docker
 
@@ -25,8 +33,6 @@ The browser workspace runs Linux in a Web Worker on your device. It is not a VS 
 
 Local builds enable a restricted outbound relay by default, including npm and Docker Hub. Uncheck it before boot to go offline. Static hosting has no relay. Run only trusted workspace code. See the [relay policy](web/README.md#optional-outbound-relay-for-local-development) and [shared sample guide](web/README.md#try-the-shared-react-dev-container-local-only).
 
-The browser Docker workflow is for the supplied sample, not arbitrary project import or Compose. The preview rebuilds on demand: it does not provide HMR, proxy arbitrary HTTP backends, or expose a local app publicly.
-
 ## Desktop VS Code: share files, run Docker, or forward a port
 
 ![Illustration of the VS Code command palette and Debian terminal showing the shared /work folder](docs/media/start-linux.png)
@@ -35,7 +41,7 @@ _Illustration of the desktop workflow, not a screenshot._
 
 - **Start Linux** runs a temporary Debian guest with read-only `/work`. On first use it downloads and caches a managed Node.js runtime and Debian without changing your system PATH. Run `uname -m` (expect `aarch64`) and `ls /work` to check the guest. Stop it with `sudo poweroff`.
 - **Start Linux (Choose Options)** lets you make `/work` writable or keep guest data after a reboot. These are separate choices; writes to a writable `/work` go straight to the host folder.
-- **Wasm Linux Containers: Start Linux with Docker** installs Docker Engine inside Debian on first use and reuses a per-folder persistent disk. The native path is documented for Windows 11 x64 and Linux x64. See [desktop usage](docs/usage.md#docker-を使う).
+- **Start Linux with Docker** installs Docker Engine inside Debian on first use and reuses a per-folder persistent disk. The native path is documented for Windows 11 x64 and Linux x64. See [desktop usage](docs/usage.md#docker-を使う).
 
 To open a containerized HTTP service on the host, configure forwarding before boot:
 
@@ -58,7 +64,7 @@ With the ordinary native terminal commands, the VS Code language server and debu
 - [Browser workspace guide](web/README.md): compatible browsers, persistent storage, preview behavior, and relay controls.
 - [Desktop guide](docs/usage.md): CPU/memory, file watchers, offline local builds, and Remote - SSH experiments.
 - [Verification record](docs/verification.md): what's been tested on Windows and Linux and what's still unverified.
-- [Distribution checklist](docs/distribution.md): the combined VSIX is the only release candidate. Verification builds it without uploading it; GitHub Releases and Marketplace publication are not yet available.
+- [Distribution checklist](docs/distribution.md): building and publishing the combined VSIX.
 
 ## License
 
