@@ -2,7 +2,8 @@ import * as v from "vscode";
 import { realpath } from "node:fs/promises";
 import { allowed, Session } from "./session";
 import { checkPort, launchArgs, ports, runtime } from "./launch";
-import { reserve } from "./storage";
+import { reserve, storageOutsideShare } from "./storage";
+import { assetFor, ensureManagedNode } from "./managed-node";
 
 export function activate(context: v.ExtensionContext) {
   const key = "wasmLinuxContainers";
@@ -23,7 +24,7 @@ export function activate(context: v.ExtensionContext) {
     return roots[0].uri.fsPath;
   };
 
-  async function start() {
+  async function start(chooseOptions: boolean) {
     if (!state.begin()) {
       state.terminal?.show();
       return;
@@ -34,40 +35,84 @@ export function activate(context: v.ExtensionContext) {
       const original = folder();
       const root = await realpath(original);
       const config = v.workspace.getConfiguration(key);
-      stage =
-        "Node.js 24.20 以上と JSPI を確認してください。設定 nodePath で絶対パスを指定できます";
-      const node = await runtime(
-        config.get<string>("nodePath", ""),
-        context.extensionPath,
-      );
-      log.appendLine(
-        "Node " + node.version + " / unkernel 0.3.0-261211-8c60aa6",
-      );
       stage = "forwards の形式、重複、ポート使用状況を確認してください";
       const list = ports(config.get("forwards", []));
       for (const pair of list) await checkPort(pair);
-      const mode = await v.window.showQuickPick(["読み取り専用", "読み書き"], {
-        title: "/work — " + root,
-      });
-      if (!mode) return;
-      const write = mode === "読み書き";
-      if (
-        write &&
-        (await v.window.showWarningMessage(
-          "ゲストがファイルを変更・削除できます。",
-          { modal: true, detail: root },
-          "書き込みを許可",
-        )) !== "書き込みを許可"
-      )
-        return;
-      const storage = await v.window.showQuickPick(
-        ["一時利用（終了時にゲストの変更を破棄）", "永続化（実験的・4 GiB）"],
-        { title: "Debian の保存方法（共有ファイルは対象外）" },
+      let write = false;
+      let persistent = false;
+      if (chooseOptions) {
+        const mode = await v.window.showQuickPick(
+          ["読み取り専用", "読み書き"],
+          {
+            title: "/work — " + root,
+          },
+        );
+        if (!mode) return;
+        write = mode === "読み書き";
+        if (
+          write &&
+          (await v.window.showWarningMessage(
+            "ゲストがファイルを変更・削除できます。",
+            { modal: true, detail: root },
+            "書き込みを許可",
+          )) !== "書き込みを許可"
+        )
+          return;
+        const storage = await v.window.showQuickPick(
+          ["一時利用（終了時にゲストの変更を破棄）", "永続化（実験的・4 GiB）"],
+          { title: "Debian の保存方法（共有ファイルは対象外）" },
+        );
+        if (!storage) return;
+        persistent = storage.startsWith("永続");
+      }
+      const override = config.get<string>("nodePath", "");
+      let nodePath = override;
+      let source = "nodePath";
+      if (!override) {
+        stage = "専用 Node.js を準備できませんでした";
+        const base = context.globalStorageUri.fsPath;
+        await storageOutsideShare(base, root);
+        const asset = assetFor(process.platform, process.arch);
+        const managed = await v.window.withProgress(
+          {
+            location: v.ProgressLocation.Notification,
+            title:
+              "Wasm Linux Containers: Node.js を準備中（初回は nodejs.org から取得）",
+            cancellable: true,
+          },
+          async (_progress, token) => {
+            const cancel = new AbortController();
+            const subscription = token.onCancellationRequested(() =>
+              cancel.abort(),
+            );
+            if (token.isCancellationRequested) cancel.abort();
+            try {
+              return await ensureManagedNode(base, asset, cancel.signal);
+            } catch (error) {
+              if (cancel.signal.aborted) return undefined;
+              throw error;
+            } finally {
+              subscription.dispose();
+            }
+          },
+        );
+        if (!managed) return;
+        nodePath = managed.path;
+        source = managed.cached ? "専用・キャッシュ" : "専用・初回取得";
+      }
+      stage =
+        "Node.js 24.20 以上と JSPI を確認してください。設定 nodePath で絶対パスを指定できます";
+      const node = await runtime(nodePath, context.extensionPath);
+      log.appendLine(
+        "Node " +
+          node.version +
+          " (" +
+          source +
+          ") / unkernel 0.3.0-261211-8c60aa6",
       );
-      if (!storage) return;
       stage =
         "共有パスまたは保存先を確認してください。永続ディスクが使用中または終了状態不明の場合は再利用できません";
-      if (storage.startsWith("永続"))
+      if (persistent)
         lease = await reserve(context.globalStorageUri.fsPath, root);
       if (folder() !== original || (await realpath(original)) !== root)
         throw Error("changed");
@@ -79,7 +124,7 @@ export function activate(context: v.ExtensionContext) {
         lease?.disk,
       );
       const term = v.window.createTerminal({
-        name: "Debian ARM64 · " + mode,
+        name: "Debian ARM64 · " + (write ? "読み書き" : "読み取り専用"),
         shellPath: node.path,
         shellArgs: args,
         cwd: lease?.dir ?? context.extensionPath,
@@ -113,10 +158,15 @@ export function activate(context: v.ExtensionContext) {
       context.subscriptions.push(close);
       log.appendLine("端末を作成。Debian のプロンプトを確認してください");
       term.show();
-    } catch {
+    } catch (error) {
       if (!state.terminal) await lease?.release().catch(() => {});
-      log.appendLine(stage);
-      void v.window.showErrorMessage(stage);
+      const detail =
+        stage === "専用 Node.js を準備できませんでした" &&
+        error instanceof Error
+          ? ": " + error.message
+          : "";
+      log.appendLine(stage + detail);
+      void v.window.showErrorMessage(stage + detail);
     } finally {
       state.starting = false;
     }
@@ -146,7 +196,8 @@ export function activate(context: v.ExtensionContext) {
   }
   context.subscriptions.push(
     log,
-    register("start", start),
+    register("start", () => start(false)),
+    register("startWithOptions", () => start(true)),
     register("stop", stop),
     register("showLog", () => log.show()),
   );
