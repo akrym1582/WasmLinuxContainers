@@ -141,5 +141,10 @@ exposure. The image registry must be reachable through the configured
 relay. Start app commands yourself in the terminal; there is no automatic
 dependency install, lifecycle execution, Compose, Dockerfile build,
 arbitrary mount, or privileged setting. Container image layers and the
-container's own temporary files are not saved. The small in-page sample
-editor and rebuild preview do not open this checkout; use its terminal.
+container's own temporary files are not saved. Use **Workspace file** to open and save supported project text files (up to
+512 KiB) in the browser editor. Use **Refresh project files** to update the
+list; Git-tracked files are preferred when Git is available. The editor
+does not follow links or show hidden files, dependency/build directories, or
+arbitrary binary files. If the terminal or container changes a file since
+you opened it, copy your unsaved edits and reload before saving. The sample
+rebuild preview does not run this checkout; start your app in its terminal.

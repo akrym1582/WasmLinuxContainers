@@ -69,10 +69,27 @@ test("a non-bundled Debian checkout runs and remains writable in its ARM64 proje
     timeout: 240_000,
   });
   await expect(terminal).toContainText("[Dev Container shell]");
+  const picker = page.getByLabel("Workspace file");
+  await expect(picker.locator('option[value="project:mine.txt"]')).toHaveCount(
+    1,
+  );
+  await picker.selectOption("project:mine.txt");
+  const editor = page.getByRole("textbox", { name: "mine.txt source" });
+  await expect(editor).toHaveValue("seed");
+  await editor.fill("browser edit");
+  await page.getByRole("button", { name: "Save file", exact: true }).click();
+  await expect(page.locator("#status")).toContainText("Saved project:mine.txt");
   await send(
-    '[ "$(id -u)" = 1000 ] && [ "$PWD" = /workspaces/own-code ] && [ "$(cat mine.txt)" = seed ] && printf "saved" > mine.txt && printf "PROJECT_%s\\n" WRITTEN',
+    '[ "$(id -u)" = 1000 ] && [ "$PWD" = /workspaces/own-code ] && [ "$(cat mine.txt)" = "browser edit" ] && printf "saved" > mine.txt && printf "PROJECT_%s\\n" WRITTEN',
   );
   await expect(terminal).toContainText("PROJECT_WRITTEN");
+  await editor.fill("must not overwrite a concurrent edit");
+  await page.getByRole("button", { name: "Save file", exact: true }).click();
+  await expect(page.locator("#status")).toContainText(
+    "Project file changed on disk",
+  );
+  await page.getByRole("button", { name: /Reload file/ }).click();
+  await expect(editor).toHaveValue("saved");
   await stop();
   await expect(page.locator("#status")).toContainText(
     "Saved files stay in this browser.",

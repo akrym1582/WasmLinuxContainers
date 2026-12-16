@@ -1,3 +1,8 @@
+import {
+  listProjectFiles,
+  readProjectFile,
+  saveProjectFile,
+} from "./project-editor.mjs";
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
@@ -164,6 +169,53 @@ document.querySelector("#terminal").before(projectPanel);
 const projectInput = projectPanel.querySelector("input");
 const projectButton = projectPanel.querySelector("button");
 const projectStatus = projectPanel.querySelector("span");
+const refreshProject = document.createElement("button");
+refreshProject.type = "button";
+refreshProject.textContent = "Refresh project files";
+refreshProject.hidden = true;
+projectPanel.append(refreshProject);
+
+function dropProjectOptions() {
+  for (const option of Array.from(filePicker.options))
+    if (option.value.startsWith("project:")) option.remove();
+}
+
+async function loadProjectOptions(s) {
+  const paths = await listProjectFiles(s.vm, s.dev.project);
+  if (!active(s)) return;
+  dropProjectOptions();
+  for (const file of paths) {
+    const option = document.createElement("option");
+    option.value = "project:" + file;
+    option.textContent = s.dev.project.directory + "/" + file;
+    filePicker.append(option);
+  }
+  filePicker.value = state.file;
+  projectStatus.textContent = paths.length
+    ? paths.length + " project text files available in Workspace file."
+    : "No supported project text files found. Use the terminal for other files.";
+}
+
+refreshProject.addEventListener("click", async () => {
+  const s = state.session;
+  if (!s?.dev?.project || !active(s) || state.fileBusy || state.dirty) return;
+  state.fileBusy = true;
+  renderControls();
+  try {
+    await loadProjectOptions(s);
+    if (active(s) && state.file.startsWith("project:") && !filePicker.value) {
+      showFile("index.html", await readSource(s.vm, "index.html"));
+      s.projectRevision = null;
+    }
+  } catch (error) {
+    if (active(s)) projectStatus.textContent = failureMessage(error);
+  } finally {
+    if (active(s)) {
+      state.fileBusy = false;
+      renderControls();
+    }
+  }
+});
 
 function renderControls() {
   const running = state.phase === "running";
@@ -191,9 +243,11 @@ function renderControls() {
   refresh.disabled = !running || state.fileBusy || !!s?.previewAbort;
   filePicker.disabled = !running || state.fileBusy;
   for (const option of filePicker.options)
-    option.disabled = option.value.startsWith("devcontainer/")
-      ? !s?.devFiles
-      : option.value !== "index.html" && !s?.react;
+    option.disabled = option.value.startsWith("project:")
+      ? !s?.dev?.project
+      : option.value.startsWith("devcontainer/")
+        ? !s?.devFiles
+        : option.value !== "index.html" && !s?.react;
   setupButton.disabled =
     !running ||
     !!s?.previewAbort ||
@@ -205,6 +259,8 @@ function renderControls() {
   const containerBusy =
     !running || state.fileBusy || state.dirty || !!s?.previewAbort;
   projectPanel.hidden = !running || !s?.devAllowed;
+  refreshProject.hidden = !s?.dev?.project;
+  refreshProject.disabled = !running || state.fileBusy || state.dirty;
   projectButton.disabled =
     containerBusy || !!s?.devRunning || !!s?.server || !!s?.serving;
   startContainer.disabled =
@@ -235,6 +291,7 @@ function cleanPreview(s) {
 function finish(s, result) {
   if (state.session !== s) return;
   s.devSetup?.abort();
+  dropProjectOptions();
   s.release?.();
   cleanPreview(s);
   state.session = null;
@@ -439,7 +496,10 @@ async function stopSession() {
 function showFile(file, value) {
   state.file = file;
   filePicker.value = file;
-  source.setAttribute("aria-label", `${file} source`);
+  source.setAttribute(
+    "aria-label",
+    `${file.startsWith("project:") ? file.slice(8) : file} source`,
+  );
   source.value = value;
 }
 
@@ -458,11 +518,33 @@ async function fileAction(kind, next = state.file) {
   renderControls();
   try {
     if (kind === "save") {
-      await saveSource(s.vm, source.value, state.file);
+      if (state.file.startsWith("project:")) {
+        if (!s.projectRevision)
+          throw new Error("Reload the project file before saving.");
+        s.projectRevision = await saveProjectFile(
+          s.vm,
+          s.dev.project,
+          state.file.slice(8),
+          source.value,
+          s.projectRevision,
+        );
+      } else await saveSource(s.vm, source.value, state.file);
     } else {
-      const saved = await readSource(s.vm, next);
-      if (!active(s)) return;
-      showFile(next, saved);
+      if (next.startsWith("project:")) {
+        const opened = await readProjectFile(
+          s.vm,
+          s.dev.project,
+          next.slice(8),
+        );
+        if (!active(s)) return;
+        s.projectRevision = opened;
+        showFile(next, opened.value);
+      } else {
+        const saved = await readSource(s.vm, next);
+        if (!active(s)) return;
+        s.projectRevision = null;
+        showFile(next, saved);
+      }
     }
     if (!active(s)) return;
     state.dirty = false;
@@ -696,12 +778,18 @@ projectButton.addEventListener("click", async () => {
     );
     if (!active(s)) return;
     s.devRunning = true;
-    projectStatus.textContent =
+    setStatus(
       "Project Dev Container is running. Use the terminal to start your app." +
-      (config.forwardPorts.length
-        ? ` Project guest port: ${config.forwardPorts[0]} (not forwarded automatically).`
-        : "");
+        (config.forwardPorts.length
+          ? ` Project guest port: ${config.forwardPorts[0]} (not forwarded automatically).`
+          : ""),
+    );
     await replaceShell(s, "container");
+    try {
+      await loadProjectOptions(s);
+    } catch (error) {
+      if (active(s)) projectStatus.textContent = failureMessage(error);
+    }
   } catch (error) {
     await stopDevContainer(s.vm, s.dev);
     s.devRunning = false;

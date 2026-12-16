@@ -549,7 +549,7 @@ export async function openProjectContainer(
     signal,
   );
   void id;
-  session.project = config;
+  session.project = { ...config, directory };
   return config;
 }
 
