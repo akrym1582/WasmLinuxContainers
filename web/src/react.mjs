@@ -15,16 +15,20 @@ async function download(signal) {
     redirect: "error",
     credentials: "same-origin",
   });
+  const mediaType = response.headers.get("content-type")?.trim();
   if (
     !response.ok ||
     !response.body ||
-    !/^(?:application\/(?:gzip|x-gzip|x-compressed-tar|octet-stream))(?:;|$)/iu.test(
-      response.headers.get("content-type") ?? "",
-    )
-  )
+    (mediaType &&
+      !/^application\/(?:gzip|x-gzip|x-compressed-tar|x-tar|octet-stream)(?:;|$)/iu.test(
+        mediaType,
+      ))
+  ) {
+    await response.body?.cancel().catch(() => {});
     throw new Error(
       "React starter is unavailable. Run npm run prepare:react before building the web site.",
     );
+  }
   const size = Number(response.headers.get("content-length"));
   if (!Number.isSafeInteger(size) || size <= 0 || size > maxArchive)
     throw new Error(
