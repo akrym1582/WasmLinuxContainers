@@ -14,7 +14,7 @@ package = parser.parse_args().vsix
 
 required = {
     "extension/package.json",
-    "extension/LICENSE",
+    "extension/LICENSE.txt",
     "extension/THIRD-PARTY-NOTICES.md",
     "extension/out/browser-provenance.json",
     "extension/out/browser-web/devcontainer/notices/packages.tsv",
@@ -55,6 +55,13 @@ with ZipFile(package) as archive:
     missing = sorted(path for path in required if not entries.get(path))
     if missing:
         raise SystemExit("Missing or empty combined VSIX entries: " + ", ".join(missing))
+    # vsce normalizes the root LICENSE filename to LICENSE.txt in the archive.
+    for source, packaged in (
+        ("LICENSE", "extension/LICENSE.txt"),
+        ("THIRD-PARTY-NOTICES.md", "extension/THIRD-PARTY-NOTICES.md"),
+    ):
+        if archive.read(packaged) != (root / source).read_bytes():
+            raise SystemExit("Combined VSIX license or notice differs from source: " + source)
     if any(path.startswith("extension/offline-assets/") for path in entries):
         raise SystemExit("Offline-only assets must not be in the combined VSIX")
     if archive.testzip() is not None:
