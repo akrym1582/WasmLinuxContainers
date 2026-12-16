@@ -84,15 +84,27 @@ async function verifyBrowser(profile) {
         (target) => target.type === "page" && target.url === url,
       );
       if (page) {
-        const result = await cdp(
-          page.webSocketDebuggerUrl,
-          "Runtime.evaluate",
-          {
-            expression: 'document.querySelector("#start")?.textContent?.trim()',
-            returnByValue: true,
-          },
-        );
-        if (result.result?.value === "Start Debian") return;
+        try {
+          const result = await cdp(
+            page.webSocketDebuggerUrl,
+            "Runtime.evaluate",
+            {
+              expression:
+                'document.readyState !== "loading" && document.querySelector("#start:not([disabled])")?.textContent?.trim()',
+              returnByValue: true,
+            },
+          );
+          if (result.result?.value === "Start Debian") return;
+        } catch (error) {
+          // Chromium lists the navigation target before its default JavaScript
+          // context exists. Retry this startup transition, not CDP failures.
+          if (
+            !/^(Cannot find default execution context|Execution context was destroyed[.]?|Cannot find context with specified id)$/u.test(
+              error.message,
+            )
+          )
+            throw error;
+        }
       }
       await delay(250);
     }

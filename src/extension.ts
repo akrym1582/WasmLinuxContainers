@@ -27,8 +27,9 @@ export function activate(context: v.ExtensionContext) {
     return roots[0].uri.fsPath;
   };
 
-  async function start(mode: "default" | "options" | "docker") {
-    const docker = mode === "docker";
+  async function start(mode: "default" | "options" | "docker" | "project") {
+    const projectMode = mode === "project";
+    const docker = mode === "docker" || projectMode;
     if (!state.begin()) {
       state.terminal?.show();
       if (docker)
@@ -67,10 +68,41 @@ export function activate(context: v.ExtensionContext) {
           "ホストで利用できる論理 CPU より多くの vCPU を指定しています。処理が遅くなることがあります",
         );
       stage = "forwards の形式、重複、ポート使用状況を確認してください";
-      const list = ports(config.get("forwards", []));
+      const list = projectMode ? [] : ports(config.get("forwards", []));
       for (const pair of list) await checkPort(pair);
       let write = false;
       let persistent = docker;
+      let project: { config: string; write: boolean } | undefined;
+      if (projectMode) {
+        stage = "Dev Container: ワークスペース設定を確認できませんでした";
+        await storageOutsideShare(context.extensionPath, root);
+        const { readProjectPlan } = await import("./project-plan.mjs");
+        const plan = await readProjectPlan(root);
+        const readOnly = "読み取り専用で起動";
+        const readWrite = "読み書きを許可して起動";
+        const choice = await v.window.showWarningMessage(
+          "このプロジェクトのコンテナイメージを取得して実行しますか？",
+          {
+            modal: true,
+            detail:
+              "イメージ: " +
+              plan.image +
+              "\n共有元: " +
+              root +
+              "\n作業フォルダー: " +
+              plan.workspaceFolder +
+              (plan.forwardPorts.length
+                ? "\nローカル転送: " + plan.forwardPorts[0]
+                : "") +
+              "\n信頼できるプロジェクトとイメージにだけ許可してください。",
+          },
+          readOnly,
+          readWrite,
+        );
+        if (!choice) return;
+        write = choice === readWrite;
+        project = { config: JSON.stringify(plan), write };
+      }
       if (mode === "options") {
         const mode = await v.window.showQuickPick(
           ["読み取り専用", "読み書き"],
@@ -166,6 +198,7 @@ export function activate(context: v.ExtensionContext) {
               lease.disk,
               list,
               allocation,
+              project,
             )
           : launchArgs(
               context.asAbsolutePath("node_modules/unkernel/dist/cli.mjs"),
@@ -177,9 +210,11 @@ export function activate(context: v.ExtensionContext) {
               offlineDistro,
             );
       const term = v.window.createTerminal({
-        name: docker
-          ? "Debian ARM64 · Docker"
-          : "Debian ARM64 · " + (write ? "読み書き" : "読み取り専用"),
+        name: projectMode
+          ? "Debian ARM64 · Dev Container"
+          : docker
+            ? "Debian ARM64 · Docker"
+            : "Debian ARM64 · " + (write ? "読み書き" : "読み取り専用"),
         shellPath: node.path,
         shellArgs: args,
         cwd: lease?.dir ?? context.extensionPath,
@@ -217,7 +252,8 @@ export function activate(context: v.ExtensionContext) {
       if (!state.terminal) await lease?.release().catch(() => {});
       const detail =
         (stage === "専用 Node.js を準備できませんでした" ||
-          stage === "オフライン版の同梱ファイルを検証できませんでした") &&
+          stage === "オフライン版の同梱ファイルを検証できませんでした" ||
+          stage.startsWith("Dev Container:")) &&
         error instanceof Error
           ? ": " + error.message
           : "";
@@ -302,6 +338,7 @@ export function activate(context: v.ExtensionContext) {
     register("start", () => start("default")),
     register("startWithOptions", () => start("options")),
     register("startDocker", () => start("docker")),
+    register("startDevContainer", () => start("project")),
     register("stop", stop),
     register("showLog", () => log.show()),
   );

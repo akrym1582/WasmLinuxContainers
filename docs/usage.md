@@ -41,6 +41,14 @@ npm run package:offline -- ./wasm-linux-containers-offline.vsix
 - ブラウザ同梱版 VSIX では、同じ同梱 Git を **Start Linux with Docker** の Debian にオフラインでセットアップします。ホストの Git や資格情報は自動では共有しません。リポジトリはゲスト内の `~/` などにクローンしてください。ネイティブ端末のネットワークはブラウザ版の許可リスト付き中継とは別です。通常の **Start Linux** にはこのセットアップはありません。
 - DNS・パッケージ取得・エンジン起動に失敗しても Debian 端末は使えます。端末の理由を確認し、許可されたネットワークに切り替えるなどしてから `sudo poweroff`、再度 **Start Linux with Docker** を実行してください。Docker API のポートは追加・公開しません。Compose・Buildx・Dev Containers 連携は対象外です。
 
+## 自分のプロジェクトを Dev Container で開く
+
+ブラウザ同梱版 VSIX を入れたデスクトップ VS Code で、信頼できるローカルフォルダーを一つ開き、**Wasm Linux Containers: Start Linux with Dev Container** を実行します。起動確認では実行するイメージと共有先を確かめ、まず読み取り専用を選びます。コンテナから依存関係のインストールや編集が必要なら、読み書きを選んだ場合だけホストの作業コピーに変更が反映されます。秘密情報を含むフォルダーは共有しないでください。
+
+設定はルートの `.devcontainer/devcontainer.json` の `image`、`workspaceFolder`（既定 `/work`）、`remoteUser`（UID/GID は 1000）、`forwardPorts`（省略または1ポート）、`name` に限ります。Linux ARM64 イメージのみで、Dockerfile、Compose、Features、ライフサイクルコマンドや資格情報の自動引き継ぎはありません。通常の Dev Containers 拡張のリモートホスト機能ではありません。
+
+Debian ターミナルに表示される `docker exec` コマンドでコンテナのシェルに入れます。Git は Debian 側で利用できます。アプリをコンテナ内の指定ポート（`0.0.0.0`）で起動すると、ターミナルに表示されたホスト側の `127.0.0.1` URL で確認できます。相手に公開する URL ではありません。終了時はコンテナから抜け、Debian で `sudo poweroff` を実行してください。
+
 ## 開発時の性能とファイル変更の検知
 
 vCPU とメモリの変更は、ユーザー設定に次を追加してからゲストを再起動します。

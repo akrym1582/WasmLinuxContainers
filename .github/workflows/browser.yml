@@ -6,6 +6,8 @@ on:
       - "web/**"
       - ".github/workflows/browser.yml"
       - ".github/workflows/publish-extension.yml"
+      - "src/project-*.mts"
+      - "scripts/project-*.mts"
       - "src/bundled-git.mts"
       - "src/docker-terminal.mts"
       - "scripts/bundled-git.test.mts"
@@ -87,6 +89,9 @@ jobs:
       - name: Verify bundled Git in the packaged desktop Docker launcher
         working-directory: .
         run: node scripts/docker-probe.mts "$RUNNER_TEMP/wlc-browser-vsix/extension/out/docker-terminal.mjs" --git
+      - name: Start a real project in the packaged desktop Dev Container launcher
+        working-directory: .
+        run: node scripts/project-container-probe.mts "$RUNNER_TEMP/wlc-browser-vsix/extension"
       - name: Boot, edit and restart Chromium through the packaged extension server
         env:
           WLC_RELAY_ALLOW: ""

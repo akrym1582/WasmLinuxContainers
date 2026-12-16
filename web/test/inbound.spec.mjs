@@ -22,6 +22,7 @@ test("packaged Chromium Debian independently forwards Vite and an API with outbo
   ).toBeEnabled({ timeout: 120_000 });
   const shell = page.locator("#terminal .xterm-helper-textarea");
   const run = async (cmd) => {
+    await page.bringToFront();
     await shell.focus();
     await page.keyboard.type(cmd);
     await page.keyboard.press("Enter");
@@ -78,6 +79,20 @@ test("packaged Chromium Debian independently forwards Vite and an API with outbo
   await expect
     .poll(async () => (await request.get(url)).status(), { timeout: 30_000 })
     .toBe(200);
+  const forwardedHost = new URL(url).host;
+  const hmrFrames = [];
+  context.on("page", (target) => {
+    target.on("websocket", (socket) => {
+      if (new URL(socket.url()).host !== forwardedHost) return;
+      socket.on("framereceived", ({ payload }) => {
+        try {
+          hmrFrames.push(JSON.parse(payload.toString()));
+        } catch {
+          // Ignore non-JSON frames; only Vite's typed packets count.
+        }
+      });
+    });
+  });
   const popup = context.waitForEvent("page");
   await link.click();
   const app = await popup;
@@ -85,12 +100,35 @@ test("packaged Chromium Debian independently forwards Vite and an API with outbo
   await expect(app.getByRole("heading")).toHaveText(
     "React runs inside browser Debian",
   );
+  // HTTP and first paint can finish before Vite's asynchronous WebSocket
+  // handshake. An edit before "connected" may not reach that browser.
+  await expect
+    .poll(() => hmrFrames.some((frame) => frame?.type === "connected"), {
+      timeout: 30_000,
+      message: "the forwarded app receives Vite's WebSocket handshake",
+    })
+    .toBe(true);
   await app.evaluate(() => {
     window.wlcHmrSentinel = "same document";
   });
   await run(
-    "printf '\\nbody { background: rgb(2, 97, 43) !important; }\\n' >> ~/workspace/react/src/style.css",
+    "printf '\\nbody { background: rgb(2, 97, 43) !important; }\\n' >> ~/workspace/react/src/style.css && printf 'WLC_%s\\n' CSS_WRITTEN",
   );
+  await expect(page.locator("#terminal")).toContainText("WLC_CSS_WRITTEN");
+  await expect
+    .poll(
+      () =>
+        hmrFrames.some(
+          (frame) =>
+            frame?.type === "update" &&
+            frame.updates?.some(
+              ({ path, acceptedPath }) =>
+                path === "/src/style.css" || acceptedPath === "/src/style.css",
+            ),
+        ),
+      { timeout: 30_000, message: "Vite broadcasts the updated CSS module" },
+    )
+    .toBe(true);
   await expect
     .poll(
       () =>
