@@ -7,7 +7,19 @@ import {
   parseAllowList,
 } from "./policy.mjs";
 
-test("opt-in grammar: no default, exact domains, descendants, and explicit public mode", () => {
+test("opt-in grammar: limited default, exact domains, descendants, and explicit public mode", () => {
+  const defaults = parseAllowList();
+  assert.equal(defaults.mode, "restricted");
+  assert.deepEqual(defaults.entries, [
+    "registry.npmjs.org",
+    "registry-1.docker.io",
+    "auth.docker.io",
+    "production.cloudfront.docker.com",
+    "docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com",
+  ]);
+  assert.ok(!hostAllowed(defaults, "hub.docker.com"));
+  assert.ok(!hostAllowed(defaults, "example.org"));
+  assert.equal(parseAllowList(""), null);
   assert.equal(parseAllowList(" "), null);
   const policy = parseAllowList("Registry.NPMJS.Org.,*.example.org");
   assert.ok(hostAllowed(policy, "registry.npmjs.org"));

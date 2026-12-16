@@ -49,7 +49,19 @@ export function canonicalHost(raw) {
   return host;
 }
 
+// Public npm registry and the official Docker Hub pull endpoints. Keep the
+// production blob delivery hostname exact, not a wildcard CDN allowance.
+export const DEFAULT_RELAY_HOSTS = Object.freeze([
+  "registry.npmjs.org",
+  "registry-1.docker.io",
+  "auth.docker.io",
+  "production.cloudfront.docker.com",
+  "docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com",
+]);
+
 export function parseAllowList(value) {
+  if (value === undefined)
+    return { mode: "restricted", entries: [...DEFAULT_RELAY_HOSTS] };
   if (!value?.trim()) return null;
   const inputs = value.split(",").map((x) => x.trim());
   if (inputs.length === 1 && inputs[0] === "*")

@@ -40,13 +40,13 @@ The terminal build writes a regular `dist/` directory inside Debian. The in-page
 
 ## Optional outbound relay for local development
 
-The guest stays offline unless you start a local relay **and** select **Enable outbound relay for this boot** before starting Debian. Use `http://127.0.0.1:5173` (not the hostname `localhost`) after preparing the assets:
+The guest stays offline until you select **Enable outbound relay for this boot** before starting Debian. Start the local dev server with `npm run dev` and open `http://127.0.0.1:5173` (not the hostname `localhost`). When enabled, the default allowlist permits the public npm registry and the [Docker Hub registry, token and image layer delivery endpoints](https://docs.docker.com/desktop/enterprise/allow-list/#domain-urls-to-allow).
 
 ```sh
 WLC_RELAY_ALLOW='registry.npmjs.org' npm run dev
 ```
 
-Use a comma-separated list of exact domains. An entry such as `*.example.org` allows subdomains but not `example.org`; specify both if needed. To let a trusted project reach any public domain, pass `WLC_RELAY_ALLOW='*'` on its own and confirm at boot. The setting is per boot; the checkbox resets. Restart the local server to change its allowlist.
+Set `WLC_RELAY_ALLOW` to a comma-separated list of exact domains to **replace** the defaults, as above, or set it to an empty string to disable the relay server entirely. An entry such as `*.example.org` allows subdomains but not `example.org`; specify both if needed. To let a trusted project reach any public domain, pass `WLC_RELAY_ALLOW='*'` on its own and confirm at boot. The setting is per boot; the checkbox resets. Restart the local server to change its allowlist.
 
 - The relay is available on the local Vite dev or preview server only. It refuses non-loopback binding and requires the page's exact origin and an unguessable per-launch endpoint. Static hosting remains offline; do not expose this local service through a public reverse proxy.
 - Public DNS names over TCP port 80 or 443 only. IP literals, private/link-local/internal/special-use IPs, mixed public/private DNS answers, UDP and other ports are refused even with `*`. The server checks the allowlist and resolves each connection, then dials the checked IP. It does not terminate guest TLS. HTTP is not encrypted; use HTTPS for tokens or private data. The relay does not inspect encrypted URLs or limit what content an allowed site serves.
@@ -55,7 +55,7 @@ Use a comma-separated list of exact domains. An entry such as `*.example.org` al
 Tests: `npm run test:relay` runs deterministic policy tests. With prepared assets and a built site, run the opt-in browser test against the public npm registry:
 
 ```sh
-WLC_TEST_EGRESS=1 WLC_RELAY_ALLOW=registry.npmjs.org npm run test:e2e -- test/egress.spec.mjs
+WLC_TEST_EGRESS=1 npm run test:e2e -- test/egress.spec.mjs
 ```
 
 ## Optional Docker experiment

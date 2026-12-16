@@ -11,7 +11,13 @@ test("Chromium Debian: egress requires opt-in and only the allowed registry work
   );
   test.setTimeout(100_000);
   const config = await (await request.get("/__wlc/egress")).json();
-  expect(config.entries).toEqual(["registry.npmjs.org"]);
+  expect(config.entries).toEqual([
+    "registry.npmjs.org",
+    "registry-1.docker.io",
+    "auth.docker.io",
+    "production.cloudfront.docker.com",
+    "docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com",
+  ]);
   // The browser's origin must match the local relay. No public/open proxy.
   const rejected = await new Promise((resolve, reject) => {
     const socket = new WebSocket("ws://127.0.0.1:4173" + config.path, {

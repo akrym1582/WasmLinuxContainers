@@ -32,10 +32,11 @@ jobs:
       - run: npm run prepare:react
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Boot and exercise Debian in Chromium
+      - name: Boot and exercise Debian in Chromium with the relay disabled
+        env:
+          WLC_RELAY_ALLOW: ""
         run: npm run test:e2e
       - name: Verify opt-in egress against npm
         env:
           WLC_TEST_EGRESS: "1"
-          WLC_RELAY_ALLOW: registry.npmjs.org
         run: npm run test:e2e -- test/egress.spec.mjs
