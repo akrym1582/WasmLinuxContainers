@@ -1,0 +1,1188 @@
+{
+  "format": "wlc-browser-source-audit-draft-v1",
+  "note": "Engineering evidence only; not a reviewed source-input manifest or redistribution approval.",
+  "candidateSources": [
+    {
+      "component": "alpine-busybox",
+      "filename": "0001-awk-fix-handling-of-literal-backslashes-in-replaceme.patch",
+      "size": 2187,
+      "sha256": "522e48b25b320b854885419f3ee3a092bd58ad2ed111da87a57cafbc8420feae",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0001-awk-fix-handling-of-literal-backslashes-in-replaceme.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0001-blkdiscard-ship-link-to-sbin-instead-of-usr-bin.patch",
+      "size": 1100,
+      "sha256": "f490ce643412a33dfd3c92aaaeff501a10c0f78662172d1cf55e5d632b7f8033",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0001-blkdiscard-ship-link-to-sbin-instead-of-usr-bin.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0001-hexdump-fix-regression-with-n4-e-u.patch",
+      "size": 1619,
+      "sha256": "c289b3ed7096557846069f6814e063226b2552e6d26a959c9e35116469dddf35",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0001-hexdump-fix-regression-with-n4-e-u.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0001-init-add-support-for-separate-reboot-action.patch",
+      "size": 7263,
+      "sha256": "df5b272582ebf19de062341469ade926b1c747278871190855ac0d16c079f519",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0001-init-add-support-for-separate-reboot-action.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0001-mount-fix-parsing-proc-mounts-with-long-lines.patch",
+      "size": 2098,
+      "sha256": "5971026ad9e4b252370bf4be615f7da6ab146cccc58a7e5cb3f21b92c32ae50d",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0001-mount-fix-parsing-proc-mounts-with-long-lines.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0001-netstat-sanitize-process-names.patch",
+      "size": 970,
+      "sha256": "daf4282120acbc4eb1d90721565d2e01c9ddc3eeeabed4c5f5faa04fe3d33dd3",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0001-netstat-sanitize-process-names.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0001-tar-fix-16018-masking-of-potentially-malicious-tar-cpio-content.patch",
+      "size": 3442,
+      "sha256": "8b4262ffbaaa721d3c1d6a2b1deb84a794a99252b1b15e974ec76ccb9eb3c517",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0001-tar-fix-16018-masking-of-potentially-malicious-tar-cpio-content.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0001-tar-fix-TOCTOU-symlink-race-condition.patch",
+      "size": 1103,
+      "sha256": "1a65d0870075fc83d58d75e91a2e518d1bee1898083086fb950281eb79b7d3a8",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0001-tar-fix-TOCTOU-symlink-race-condition.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0001-tunctl-fix-segfault-on-ioctl-failure.patch",
+      "size": 1387,
+      "sha256": "d8488651d7af4450310dce234bc62cf5737a473478f67e298a1ad50c6205a78c",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0001-tunctl-fix-segfault-on-ioctl-failure.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0001-wget-add-header-Accept.patch",
+      "size": 3158,
+      "sha256": "0edc53c34e0b7f82efb4010ac417c42c182890088f83944f1fb557ba5826968b",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0001-wget-add-header-Accept.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0002-adduser-default-to-sbin-nologin-as-shell-for-system-.patch",
+      "size": 789,
+      "sha256": "1f7d95849b0cda0a75d608afca994d782f0a67fe0f1cb47578424ebadeb266c7",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0002-adduser-default-to-sbin-nologin-as-shell-for-system-.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0003-ash-add-built-in-BB_ASH_VERSION-variable.patch",
+      "size": 3423,
+      "sha256": "9059fe07e7a872ed16e66f9cb711dbfcf4d5d28308f20dd9a6c36956326911c9",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0003-ash-add-built-in-BB_ASH_VERSION-variable.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0004-Avoid-redefined-warnings-when-buiding-with-utmps.patch",
+      "size": 3226,
+      "sha256": "8ac54787fe6bfeb42a6c13e49b39ac7c61e839c4cea243d273c71ba10f1b4a2c",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0004-Avoid-redefined-warnings-when-buiding-with-utmps.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0005-libbb-sockaddr2str-ensure-only-printable-characters-.patch",
+      "size": 1313,
+      "sha256": "3d16e43c11fa3afeb441c64129071168ce9a7a9e584fc78ccc18bbae99feda87",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0005-libbb-sockaddr2str-ensure-only-printable-characters-.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0006-modinfo-add-k-option-for-kernel-version.patch",
+      "size": 4906,
+      "sha256": "6832669fa413d9a236a22bb4d0519e6cc89771a0ef24abd723afd99ce52e900f",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0006-modinfo-add-k-option-for-kernel-version.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0007-nologin-Install-applet-to-sbin-instead-of-usr-sbin.patch",
+      "size": 1064,
+      "sha256": "3bf06e5cdd1a0d4a0ad541c8a838004fd0c4e46e44ad3af6d146ad2f69967d3b",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0007-nologin-Install-applet-to-sbin-instead-of-usr-sbin.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0008-pgrep-add-support-for-matching-against-UID-and-RUID.patch",
+      "size": 4704,
+      "sha256": "c43b6ede059656adb473481aff2aa29239d232b998f735302e97a324650e77a3",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0008-pgrep-add-support-for-matching-against-UID-and-RUID.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0009-properly-fix-wget-https-support.patch",
+      "size": 2560,
+      "sha256": "4be0a9d28acaa4c117c694a4816fad4a2d3f78e224676dfc2d1407d3ad0dc17a",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0009-properly-fix-wget-https-support.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0010-fsck-resolve-LABEL-.-UUID-.-spec-to-device.patch",
+      "size": 1986,
+      "sha256": "f45615c7a985b30465da5d93a3535404636f45a83cbeefafbd0bcb6b0c86371f",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0010-fsck-resolve-LABEL-.-UUID-.-spec-to-device.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0011-nslookup-sanitize-all-printed-strings-with-printable.patch",
+      "size": 2412,
+      "sha256": "a1f28268047e9e268f9760f3f3c9bf53f41eb5a712e0922f105dd23b96c00dc7",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0011-nslookup-sanitize-all-printed-strings-with-printable.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0012-ash-exec-busybox.static.patch",
+      "size": 841,
+      "sha256": "813555bb69bc9b97ff3d7ec14569eb2763ec16bfd9650bba5f1f08ba5cd4226c",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0012-ash-exec-busybox.static.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0013-app-location-for-cpio-vi-and-lspci.patch",
+      "size": 1730,
+      "sha256": "7f083b5705dac1cfa80953e32e83aaa65e4234c41a59f1578bfc403a1abf4eed",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0013-app-location-for-cpio-vi-and-lspci.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0014-udhcpc-set-default-discover-retries-to-5.patch",
+      "size": 2459,
+      "sha256": "3e306b052a2df4134de61012de907893aebeb9cd107e9410e81770d60608c41d",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0014-udhcpc-set-default-discover-retries-to-5.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0015-ping-make-ping-work-without-root-privileges.patch",
+      "size": 6389,
+      "sha256": "802827589eb1c04f634ba8f69158cf0ba87e41061935ba5047ccc8322bf20f41",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0015-ping-make-ping-work-without-root-privileges.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0016-fbsplash-support-console-switching.patch",
+      "size": 5465,
+      "sha256": "4db1b0fe9178c1a04f8ea63a9915db86159120398e8bd619c0231afa303472d4",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0016-fbsplash-support-console-switching.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0017-fbsplash-support-image-and-bar-alignment-and-positio.patch",
+      "size": 5655,
+      "sha256": "d128fa633cfad0845d6bd5f0aee634ab9971b2edd6001ad91d99b3c1be8aee91",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0017-fbsplash-support-image-and-bar-alignment-and-positio.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0018-depmod-support-generating-kmod-binary-index-files.patch",
+      "size": 14161,
+      "sha256": "6817e14f68dae612a91aa7d75e76b1212a5bba8e9cfdff11336e606bdeed98eb",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0018-depmod-support-generating-kmod-binary-index-files.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0019-Add-flag-for-not-following-symlinks-when-recursing.patch",
+      "size": 2471,
+      "sha256": "a4f0e598874e0229071c6fe59380cd6c739d68ecbc74e1eef2de76e60ea49030",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0019-Add-flag-for-not-following-symlinks-when-recursing.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0020-udhcpc-Don-t-background-if-n-is-given.patch",
+      "size": 3578,
+      "sha256": "3cc2b21429514b57d75e66a48b6e4c2068c931f91e993e8625a8f22d04daad4b",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0020-udhcpc-Don-t-background-if-n-is-given.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0021-tests-fix-tarball-creation.patch",
+      "size": 1012,
+      "sha256": "dd4c10e0d2a1479d2367cf116e05bda09f0f2921636f65af99428d0cff542412",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0021-tests-fix-tarball-creation.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0022-tests-musl-doesn-t-seem-to-recognize-UTC0-as-a-timez.patch",
+      "size": 1258,
+      "sha256": "ab1f225416915acf048a2cce3571dbbe942ecd7b114492401b9e0634567e633a",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0022-tests-musl-doesn-t-seem-to-recognize-UTC0-as-a-timez.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0023-Hackfix-to-disable-HW-acceleration-for-MD5-SHA1-on-x.patch",
+      "size": 1731,
+      "sha256": "bb9858725f62c1aec9baeeace4a217a4a216ae8488a4a04e92fc225ef4f063c5",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0023-Hackfix-to-disable-HW-acceleration-for-MD5-SHA1-on-x.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0024-umount-Implement-O-option-to-unmount-by-mount-option.patch",
+      "size": 6560,
+      "sha256": "fe1b1ed4983c26960bf9d88062e52f6f1f2735a54d15234361d2b2c53eef14ce",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0024-umount-Implement-O-option-to-unmount-by-mount-option.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0025-find-fix-xdev-depth-and-delete.patch",
+      "size": 8172,
+      "sha256": "d88146dbec6996345b825805408a8c855e616decb4ad25555012b37d605c6b62",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0025-find-fix-xdev-depth-and-delete.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0026-awk.c-fix-CVE-2023-42366-bug-15874.patch",
+      "size": 926,
+      "sha256": "34a52455ba3866c43d53558047fa40edba5118218930a3f860d1d343dc7d09a8",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0026-awk.c-fix-CVE-2023-42366-bug-15874.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0027-awk-Mark-test-for-handling-of-start-of-word-pattern-.patch",
+      "size": 1572,
+      "sha256": "f478b2c38a12fad318b43839f4aa97c6116087d4c986ed6ce11320e19b8409c1",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0027-awk-Mark-test-for-handling-of-start-of-word-pattern-.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0028-od-Skip-od-B-on-big-endian.patch",
+      "size": 785,
+      "sha256": "83483a14589224a6f7e7c03883abd8b54d68dc46f00628be59a61ecc68d79067",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0028-od-Skip-od-B-on-big-endian.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0029-ash-reject-unknown-long-options.patch",
+      "size": 1500,
+      "sha256": "4ed1b9592b75abb740878804dc8cc48cffc5e6da6cd6d4319a8c35082b6b1a77",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0029-ash-reject-unknown-long-options.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0030-hexdump-Skip-a-single-test-on-big-endian-systems.patch",
+      "size": 1101,
+      "sha256": "a03e66c5768d4fa5acb2778943019c1ccc96c9f7f5b8b56206df917c9d28967c",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0030-hexdump-Skip-a-single-test-on-big-endian-systems.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0031-syslogd-fix-wrong-OPT_locallog-flag-detection.patch",
+      "size": 1225,
+      "sha256": "a4b8e95aefd53ac360bfc898f0f08ca7d86ef5178058a3499783a99e37247412",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0031-syslogd-fix-wrong-OPT_locallog-flag-detection.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0032-lineedit-fix-some-tab-completions-written-to-stdout.patch",
+      "size": 1551,
+      "sha256": "032a2e416980a21a6dca1b702543b29b675a8ef843998d9c24d31eacb7fc27cb",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0032-lineedit-fix-some-tab-completions-written-to-stdout.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0033-lineedit-use-stdout-for-shell-history-builtin.patch",
+      "size": 1499,
+      "sha256": "61265873d32d0d0b12c429a736de6c949f0dbcd434e1ead1765bf3fd19cfc084",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0033-lineedit-use-stdout-for-shell-history-builtin.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0034-adduser-remove-preconfigured-GECOS-full-name-field.patch",
+      "size": 1602,
+      "sha256": "b1b62318d5b4550c2a4ae6cad74330bbb9159dacdd8f0617759311d9d977dbbf",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0034-adduser-remove-preconfigured-GECOS-full-name-field.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "0035-cpio-map-F-to-file-long-option.patch",
+      "size": 998,
+      "sha256": "6a65af49b8497220eb8ef502167d76bf12a30f7cf1a12eb620041e1efd0747b5",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/0035-cpio-map-F-to-file-long-option.patch"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "APKBUILD",
+      "size": 24763,
+      "sha256": "c66636bf4e352f905fac121282cf75a02d96b21e6d47242702129bdcef954e9d",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/APKBUILD"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "acpid-poweroff.sh",
+      "size": 19,
+      "sha256": "745a5f25dd586f7574f5867fdb3d9b0f7cda97224cadc7a178fc72e26b51b7e7",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/acpid-poweroff.sh"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "acpid.initd",
+      "size": 267,
+      "sha256": "e9a57d04084733e20b57c4f17e94e8d277ef42f2836f33d96be1250e9672b2a8",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/acpid.initd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "acpid.logrotate",
+      "size": 140,
+      "sha256": "d608a3b7715886b5735def0cc50a6359fd364fac2e0e0a459c588c04be471031",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/acpid.logrotate"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "bbsuid.c",
+      "size": 2182,
+      "sha256": "99f6275a53a4005d8f03d87e5361699419b33a52b2b2e2fe1c45e90ab6d51f58",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/bbsuid.c"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "busybox-1.37.0.tar.bz2",
+      "size": 2565764,
+      "sha256": "3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4",
+      "url": "https://busybox.net/downloads/busybox-1.37.0.tar.bz2"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "busyboxconfig",
+      "size": 31637,
+      "sha256": "65b29f6085cd79ab5f032d7e4299534a86c3efad240e78c16186a19bf847fcca",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/busyboxconfig"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "busyboxconfig-extras",
+      "size": 37893,
+      "sha256": "1d539797a78b17e815acb6afb97e8883fe65d0c094801395c014ac5f7b3a7e98",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/busyboxconfig-extras"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "crond.confd",
+      "size": 54,
+      "sha256": "d058d9ed0824f877b4e88158fe25d71ad76fca4b71542c4c6d7991ee2ecd20f8",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/crond.confd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "crond.initd",
+      "size": 204,
+      "sha256": "9c7955d5227326ea4a1e55c225606e34d148a831cca3e05b23ad5c58f525c8e0",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/crond.initd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "dad.if-up",
+      "size": 285,
+      "sha256": "2fd20d1bc67d9ee711990002b24f156635a73f56b8935b2f76592938817fa4e7",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/dad.if-up"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "default.script",
+      "size": 4010,
+      "sha256": "c7b39bba4d7f1ce05dbdeba7d2fd97b96a8c3c0c1ebc0259f641fb8e1c3827d2",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/default.script"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "dnsd.initd",
+      "size": 198,
+      "sha256": "4a2b86475c9a3e06729265093cfc71711575089472b68671fe59158999f829c3",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/dnsd.initd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "httpd.confd",
+      "size": 347,
+      "sha256": "7dfc9491d4ce0c25aa12785932bd83fc4ceba8c9ed58a5b0f0c4579e84c676ea",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/httpd.confd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "httpd.initd",
+      "size": 278,
+      "sha256": "d29cd14891556fb491481f0e95721573b2ae30b3390b8076540b163c437a1b20",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/httpd.initd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "inetd.initd",
+      "size": 216,
+      "sha256": "bc35f55a9cb9930f5ffbde4cd93037b29a384b155a45a9bd1e1c7ea0a9139138",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/inetd.initd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "klogd.confd",
+      "size": 14,
+      "sha256": "f6cd63d6e5f384dcb01a4906c9a0b6c5923794380235dfe0d79b48a686b03c5d",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/klogd.confd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "klogd.initd",
+      "size": 280,
+      "sha256": "855bf399d4c689dcb8c67a1062e02f1f925297eb18e7ac6942219ab84330a547",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/klogd.initd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "loadkmap.confd",
+      "size": 111,
+      "sha256": "85de66e8a23c60061d8ddf20075ce89ae3cab368a4b995aa863a6e9ec552a0d0",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/loadkmap.confd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "loadkmap.initd",
+      "size": 293,
+      "sha256": "99f679902e7addf649a54a5cea0cf9aec63922aa886100419c11184339eed22d",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/loadkmap.initd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "mdev.initd",
+      "size": 745,
+      "sha256": "754d37775157f138ed8834e041765ee6aed3a14915a783be480d1f34a6d5783d",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/mdev.initd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "ntpd.confd",
+      "size": 106,
+      "sha256": "4224e5c6b5ffeb815c15f3e9f17ddaa169d4e6b7da169dbd0939fe06dbe8914d",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/ntpd.confd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "ntpd.initd",
+      "size": 305,
+      "sha256": "7c64ee24b972bee7397407955198d3d336c71deb83a784c7e2656709802c0040",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/ntpd.initd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "rdate.confd",
+      "size": 48,
+      "sha256": "521f5171e20a353e68155620ce7c847c53dcfb7c45ab02d7566efd99cff2dbf2",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/rdate.confd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "rdate.initd",
+      "size": 253,
+      "sha256": "0c6eb4dc269386472f475cf9c549ba53b73aa33f044fbfb3b6bc6dd2574bb341",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/rdate.initd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "securetty",
+      "size": 156,
+      "sha256": "713fcea5109728883b9147e822429133fcc8b5e253afd3c2a197b10cd0bc3b4d",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/securetty"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "ssl_client.c",
+      "size": 3418,
+      "sha256": "f36fb83637a12fe0706f828a3e9a4181ac6ed452b59d5d30fcf4dbe1884b8aed",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/ssl_client.c"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "syslog.confd",
+      "size": 18,
+      "sha256": "47b6e2ae625578903f8cf78410a981ab3103cb6de156a853034c57363bf39e0a",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/syslog.confd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "syslog.initd",
+      "size": 292,
+      "sha256": "f5e471c5bf96a706655b043516403f7aabe2c893f9597e345aa625b6a6375a7f",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/syslog.initd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "udhcpc.conf",
+      "size": 287,
+      "sha256": "5b372209e01cda07c87b8afa6d1ab3d7e8daf18a1f2332d744203a6dc289eb1a",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/udhcpc.conf"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "udhcpd.initd",
+      "size": 202,
+      "sha256": "5c2d05f2cb2a47847c345881ea41de15afe7d1c10f76f8e3cbbadeb0cba4dc50",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/udhcpd.initd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "watchdog.confd",
+      "size": 40,
+      "sha256": "77f6f9069afdbb477a7e822aa2c7265d64fd22fdd9338bb3beb0cee901d202ce",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/watchdog.confd"
+    },
+    {
+      "component": "alpine-busybox",
+      "filename": "watchdog.initd",
+      "size": 315,
+      "sha256": "8bf9f4caa14f2e0a1ded5f76130bfec07c325e89045e5ba6fc10f890270b5752",
+      "url": "https://raw.githubusercontent.com/alpinelinux/aports/b52cea3aa8201f39769a614bd1a3d422eafc8a1c/main/busybox/watchdog.initd"
+    },
+    {
+      "component": "emscripten-llvm",
+      "filename": "binaryen-emscripten.tar.gz",
+      "size": 7233337,
+      "sha256": "f18112c782f2ab4a596afcaf2208a22732a07983bb59d19d391bbb463149c1ca",
+      "url": "https://codeload.github.com/WebAssembly/binaryen/tar.gz/a631c1445ced72a905b3303b26f148fc706647dd"
+    },
+    {
+      "component": "emscripten-llvm",
+      "filename": "emscripten.tar.gz",
+      "size": 32863414,
+      "sha256": "4d1819e3b296f20204197bb42d79597941f06b195925333979550e4e3f8b084b",
+      "url": "https://codeload.github.com/emscripten-core/emscripten/tar.gz/5f63ff2e370da7e6fffd8f54379860bdd18118f9"
+    },
+    {
+      "component": "emscripten-llvm",
+      "filename": "llvm-emscripten.tar.gz",
+      "size": 321316315,
+      "sha256": "744178fda5dcae4154db63c4f90e81bf5613504e340b4f8dc81ee64e40c12d7a",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/5f47feeedda059f88c30ca6f11109faa5ce5428c"
+    },
+    {
+      "component": "guest-node-npm",
+      "filename": "node-v24.24.0.tar.xz",
+      "size": 57137784,
+      "sha256": "8ee4652b61182ed3770d20d2d2e3ac9cdab571328ebd3f0289359ae2392fbbdd",
+      "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.xz"
+    },
+    {
+      "component": "linux",
+      "filename": "linux-7.3.8.tar.xz",
+      "size": 162697748,
+      "sha256": "92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec",
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "arrayvec-0.7.8.crate",
+      "size": 33260,
+      "sha256": "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56",
+      "url": "https://static.crates.io/crates/arrayvec/arrayvec-0.7.8.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "autocfg-1.5.1.crate",
+      "size": 18911,
+      "sha256": "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53",
+      "url": "https://static.crates.io/crates/autocfg/autocfg-1.5.1.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "bit-set-0.10.0.crate",
+      "size": 20439,
+      "sha256": "09ec2f926cc3060f09db9ebc5b52823d85268d24bb917e472c0c4bea35780a7d",
+      "url": "https://static.crates.io/crates/bit-set/bit-set-0.10.0.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "bit-vec-0.9.1.crate",
+      "size": 29177,
+      "sha256": "b71798fca2c1fe1086445a7258a4bc81e6e49dcd24c8d0dd9a1e57395b603f51",
+      "url": "https://static.crates.io/crates/bit-vec/bit-vec-0.9.1.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "bitflags-2.13.2.crate",
+      "size": 51678,
+      "sha256": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06",
+      "url": "https://static.crates.io/crates/bitflags/bitflags-2.13.2.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "cfg-if-1.0.5.crate",
+      "size": 9578,
+      "sha256": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+      "url": "https://static.crates.io/crates/cfg-if/cfg-if-1.0.5.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "cfg_aliases-0.2.2.crate",
+      "size": 6527,
+      "sha256": "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527",
+      "url": "https://static.crates.io/crates/cfg_aliases/cfg_aliases-0.2.2.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "codespan-reporting-0.13.1.crate",
+      "size": 57424,
+      "sha256": "af491d569909a7e4dee0ad7db7f5341fef5c614d5b8ec8cf765732aba3cff681",
+      "url": "https://static.crates.io/crates/codespan-reporting/codespan-reporting-0.13.1.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "crunchy-0.2.4.crate",
+      "size": 3887,
+      "sha256": "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5",
+      "url": "https://static.crates.io/crates/crunchy/crunchy-0.2.4.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "equivalent-1.0.3.crate",
+      "size": 7495,
+      "sha256": "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826",
+      "url": "https://static.crates.io/crates/equivalent/equivalent-1.0.3.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "fixedbitset-0.5.9.crate",
+      "size": 28591,
+      "sha256": "5905ec755cc8386d7928353e4d356d2be3e89e81e5ca01fe630a1ca4d08dc175",
+      "url": "https://static.crates.io/crates/fixedbitset/fixedbitset-0.5.9.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "foldhash-0.1.5.crate",
+      "size": 21901,
+      "sha256": "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2",
+      "url": "https://static.crates.io/crates/foldhash/foldhash-0.1.5.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "foldhash-0.2.0.crate",
+      "size": 23329,
+      "sha256": "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb",
+      "url": "https://static.crates.io/crates/foldhash/foldhash-0.2.0.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "half-2.7.1.crate",
+      "size": 61040,
+      "sha256": "6ea2d84b969582b4b1864a92dc5d27cd2b77b622a8d79306834f1be5ba20d84b",
+      "url": "https://static.crates.io/crates/half/half-2.7.1.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "hashbrown-0.15.5.crate",
+      "size": 140908,
+      "sha256": "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1",
+      "url": "https://static.crates.io/crates/hashbrown/hashbrown-0.15.5.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "hashbrown-0.17.2.crate",
+      "size": 156299,
+      "sha256": "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc",
+      "url": "https://static.crates.io/crates/hashbrown/hashbrown-0.17.2.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "indexmap-2.14.2.crate",
+      "size": 103014,
+      "sha256": "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855",
+      "url": "https://static.crates.io/crates/indexmap/indexmap-2.14.2.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "libm-0.2.16.crate",
+      "size": 164243,
+      "sha256": "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981",
+      "url": "https://static.crates.io/crates/libm/libm-0.2.16.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "log-0.4.35.crate",
+      "size": 54093,
+      "sha256": "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c",
+      "url": "https://static.crates.io/crates/log/log-0.4.35.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "naga-30.0.2.crate",
+      "size": 871207,
+      "sha256": "fd0dd362bf26c0ffdd143df6da66a25d287e196eff482f117771010b207ad163",
+      "url": "https://static.crates.io/crates/naga/naga-30.0.2.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "naga-types-30.0.2.crate",
+      "size": 12025,
+      "sha256": "14474170feb673cfb18b3565111a9869797cc1d290fb9ec969c53f5e1e231c6d",
+      "url": "https://static.crates.io/crates/naga-types/naga-types-30.0.2.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "num-traits-0.2.19.crate",
+      "size": 51631,
+      "sha256": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841",
+      "url": "https://static.crates.io/crates/num-traits/num-traits-0.2.19.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "once_cell-1.21.4.crate",
+      "size": 35010,
+      "sha256": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+      "url": "https://static.crates.io/crates/once_cell/once_cell-1.21.4.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "petgraph-0.8.3.crate",
+      "size": 807555,
+      "sha256": "8701b58ea97060d5e5b155d383a69952a60943f0e6dfe30b04c287beb0b27455",
+      "url": "https://static.crates.io/crates/petgraph/petgraph-0.8.3.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "proc-macro2-1.0.107.crate",
+      "size": 59588,
+      "sha256": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "url": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.107.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "quote-1.0.47.crate",
+      "size": 31622,
+      "sha256": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "url": "https://static.crates.io/crates/quote/quote-1.0.47.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "rustc-hash-1.1.0.crate",
+      "size": 9331,
+      "sha256": "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2",
+      "url": "https://static.crates.io/crates/rustc-hash/rustc-hash-1.1.0.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "spirv-0.4.0+sdk-1.4.341.0.crate",
+      "size": 41285,
+      "sha256": "d9571ea910ebd84c86af4b3ed27f9dbdc6ad06f17c5f96146b2b671e2976744f",
+      "url": "https://static.crates.io/crates/spirv/spirv-0.4.0%2Bsdk-1.4.341.0.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "syn-2.0.119.crate",
+      "size": 307407,
+      "sha256": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+      "url": "https://static.crates.io/crates/syn/syn-2.0.119.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "syn-3.0.10.crate",
+      "size": 314214,
+      "sha256": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79",
+      "url": "https://static.crates.io/crates/syn/syn-3.0.10.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "thiserror-2.0.21.crate",
+      "size": 29021,
+      "sha256": "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e",
+      "url": "https://static.crates.io/crates/thiserror/thiserror-2.0.21.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "thiserror-impl-2.0.21.crate",
+      "size": 21637,
+      "sha256": "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524",
+      "url": "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.21.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "unicode-ident-1.0.27.crate",
+      "size": 48807,
+      "sha256": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "url": "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.27.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "unicode-width-0.2.3.crate",
+      "size": 209503,
+      "sha256": "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557",
+      "url": "https://static.crates.io/crates/unicode-width/unicode-width-0.2.3.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "zerocopy-0.8.64.crate",
+      "size": 338655,
+      "sha256": "ed43f3060383c64b000f3c630550aebdfa9d3b76d48de32390483dd2cc7e0865",
+      "url": "https://static.crates.io/crates/zerocopy/zerocopy-0.8.64.crate"
+    },
+    {
+      "component": "naga-crates",
+      "filename": "zerocopy-derive-0.8.64.crate",
+      "size": 136813,
+      "sha256": "a5cbd820fe3e35fb38c83b6dc7e6b1618bc46e0cd10073ae94e8d52dc468d8b9",
+      "url": "https://static.crates.io/crates/zerocopy-derive/zerocopy-derive-0.8.64.crate"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "7rulnik-source-map-js-5fef0c21dba03277e97d5bf22fc9e18d77342c5b.tar.gz",
+      "size": 282860,
+      "sha256": "0c45c35648f41a0364fa5fc5f10342d95be88ce0c2b28beae5ea1926bc33e2c9",
+      "url": "https://codeload.github.com/7rulnik/source-map-js/tar.gz/5fef0c21dba03277e97d5bf22fc9e18d77342c5b",
+      "auditNote": "source-map-js@1.3.0"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "SuperchupuDev-tinyglobby-f80cb8448dc5058f38bc25642375c1934112c7ba.tar.gz",
+      "size": 32355,
+      "sha256": "797125f2993a54016d69a995e3571b675aa7f89469d07e3f683c2cfa3b692d84",
+      "url": "https://codeload.github.com/SuperchupuDev/tinyglobby/tar.gz/f80cb8448dc5058f38bc25642375c1934112c7ba",
+      "auditNote": "tinyglobby@0.2.17"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "ai-nanoid-d76f633e0201c1299d735a6544c4c4a05c882f0b.tar.gz",
+      "size": 64420,
+      "sha256": "b6b07c351b005a4b81b115d24bfa0f0917c9e9e77b107a10a849b2ab621a0923",
+      "url": "https://codeload.github.com/ai/nanoid/tar.gz/d76f633e0201c1299d735a6544c4c4a05c882f0b",
+      "auditNote": "nanoid@3.3.20"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "alexeyraspopov-picocolors-6f0a4638348ed20633d623ee973f9c9a96f65104.tar.gz",
+      "size": 9432,
+      "sha256": "87646ed7f9b372d94da80ec298ef4ec6fc0c2a56bb60e0b325a9705037408c7c",
+      "url": "https://codeload.github.com/alexeyraspopov/picocolors/tar.gz/6f0a4638348ed20633d623ee973f9c9a96f65104",
+      "auditNote": "picocolors@1.1.1"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "lovell-detect-libc-98928b7d26bd5c50dee12af0e433b47825d84df0.tar.gz",
+      "size": 14754,
+      "sha256": "5fa5e2ae847a7d33a3bd67f0335ec5a733b1abaf705a94abc84b5cacc2a53eca",
+      "url": "https://codeload.github.com/lovell/detect-libc/tar.gz/98928b7d26bd5c50dee12af0e433b47825d84df0",
+      "auditNote": "detect-libc@2.1.2"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "micromatch-picomatch-6bb40679c218cefba5d4e9662408c5fdf699a8bb.tar.gz",
+      "size": 105897,
+      "sha256": "e279e77320873e51b444f121081e717444732250a8ab316ff7545017ce15813a",
+      "url": "https://codeload.github.com/micromatch/picomatch/tar.gz/6bb40679c218cefba5d4e9662408c5fdf699a8bb",
+      "auditNote": "picomatch@4.0.7"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "oxc-project-oxc-574b02ecbd6084c438b4b07d73afa7cae43c514c.tar.gz",
+      "size": 13443430,
+      "sha256": "e076a00c369259792d11031cf159ec6317f0d7ebff72331cf936bfa420a01e86",
+      "url": "https://codeload.github.com/oxc-project/oxc/tar.gz/574b02ecbd6084c438b4b07d73afa7cae43c514c",
+      "auditNote": "@oxc-project/types@0.162.0"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "parcel-bundler-lightningcss-1d680fa14e9a089c92dc0929f869d6757ae91c30.tar.gz",
+      "size": 7575823,
+      "sha256": "ab377f42f5aa2f7f85058408ab45dbd03caa65fe6c00f4fdc32b9611c4e51bb4",
+      "url": "https://codeload.github.com/parcel-bundler/lightningcss/tar.gz/1d680fa14e9a089c92dc0929f869d6757ae91c30",
+      "auditNote": "lightningcss-linux-arm64-gnu@1.33.0, lightningcss@1.33.0"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "postcss-postcss-7c6320aa2e0b538be78d7a10e1c0668d167df1b8.tar.gz",
+      "size": 192836,
+      "sha256": "6a7bd10857416f083cd30a17df5fddd887d83323362894217265c2e196a6db4d",
+      "url": "https://codeload.github.com/postcss/postcss/tar.gz/7c6320aa2e0b538be78d7a10e1c0668d167df1b8",
+      "auditNote": "postcss@8.5.35"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "react-react-1d34f91dfde6bba84d08b683aaba164c7194dacb.tar.gz",
+      "size": 10252630,
+      "sha256": "ef34c2ad2fe4af769cdc8a067d827fbba8fde677d83f5befaa8a8cc5c3a8c6be",
+      "url": "https://codeload.github.com/react/react/tar.gz/1d34f91dfde6bba84d08b683aaba164c7194dacb",
+      "auditNote": "scheduler@0.28.0"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "react-react-61aa00df822d0eb76d0362eb8b6fdd3527693efe.tar.gz",
+      "size": 10260909,
+      "sha256": "df6b860384f0be8bf6e3ca6ce970226c6be70be2f2cf1cb5ed0c7567b8e4dede",
+      "url": "https://codeload.github.com/react/react/tar.gz/61aa00df822d0eb76d0362eb8b6fdd3527693efe",
+      "auditNote": "react-dom@19.3.1, react@19.3.1"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "rolldown-plugins-90079138069f9a35e4f8024202ad64ca7d6c3b33.tar.gz",
+      "size": 227952,
+      "sha256": "74badd5abae0b2778d424b1d7e918efbdc0dc66ec56e7dfbd280b4df031c59e4",
+      "url": "https://codeload.github.com/rolldown/plugins/tar.gz/90079138069f9a35e4f8024202ad64ca7d6c3b33",
+      "auditNote": "@rolldown/pluginutils@1.1.2"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "rolldown-rolldown-8f03933d7466b036ff7894d4a1aab8052a5677dd.tar.gz",
+      "size": 8119244,
+      "sha256": "6d585864eb4ae0832544474aea77495dc40d80ddffa35c12c3401de34e6d9c22",
+      "url": "https://codeload.github.com/rolldown/rolldown/tar.gz/8f03933d7466b036ff7894d4a1aab8052a5677dd",
+      "auditNote": "@rolldown/binding-linux-arm64-gnu@1.5.0, rolldown@1.5.0"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "thecodrr-fdir-14c678e70e714f32e511cdf24c8d2392ac25ba0f.tar.gz",
+      "size": 640886,
+      "sha256": "9ff834405493b3442e883cebb943efb65b25484f72fac991cf754c8cf2d3048a",
+      "url": "https://codeload.github.com/thecodrr/fdir/tar.gz/14c678e70e714f32e511cdf24c8d2392ac25ba0f",
+      "auditNote": "fdir@6.5.0"
+    },
+    {
+      "component": "react-starter-npm",
+      "filename": "vitejs-vite-c88b7c42d606c79af71a43bb9275f72fdd1145ab.tar.gz",
+      "size": 13317603,
+      "sha256": "41ddf421e117208af4a18f3066353ec29a7f9a2b37baf13df83285b281e38578",
+      "url": "https://codeload.github.com/vitejs/vite/tar.gz/c88b7c42d606c79af71a43bb9275f72fdd1145ab",
+      "auditNote": "vite@8.4.4"
+    },
+    {
+      "component": "unkernel",
+      "filename": "unkernel-source.tgz",
+      "size": 5213019,
+      "sha256": "8d0d3b0d4c99b50426000e5c684a026f51ae2f63dc9c68ea5def907d467f6409",
+      "url": "https://codeload.github.com/pithings/unkernel/tar.gz/refs/tags/v0.3.0-261211-8c60aa6"
+    },
+    {
+      "component": "virgl",
+      "filename": "virgl-source.tgz",
+      "size": 1256765,
+      "sha256": "e7c512469a207444103ead88a8992a7077173e21771623845d4567f8128b5dc1",
+      "url": "https://gitlab.freedesktop.org/virgl/virglrenderer/-/archive/ca50e008863837e094747a69974dde3ae148aeaa/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa.tar.gz"
+    },
+    {
+      "component": "wland",
+      "filename": "wland-source.tar.gz",
+      "size": 1242667,
+      "sha256": "d8045697a23f8daa6819349cc14520fb39ae12d7c8e78be2bef9bf04c4c7030a",
+      "url": "https://codeload.github.com/pithings/wland/tar.gz/refs/tags/v0.1.0-261208-e72f4c9"
+    },
+    {
+      "component": "xwayland-satellite",
+      "filename": "xwayland-satellite-0.8.3-1.fc43.src.rpm",
+      "size": 8310049,
+      "sha256": "f3c094b87e8d6b802c02a11b62252eb9fd52a85cd05aba8dcc9476d7adf631f3",
+      "url": "https://kojipkgs.fedoraproject.org/packages/xwayland-satellite/0.8.3/1.fc43/src/xwayland-satellite-0.8.3-1.fc43.src.rpm"
+    }
+  ],
+  "npmArchiveAudit": [
+    {
+      "name": "@oxc-project/types",
+      "version": "0.162.0",
+      "registrySha512Integrity": "sha512-SVukuGasuFVkkizEZzNKauDslMfxkN7zxH/62XF81EBwOutSbuiR+ZfhUNB5ub3qPou2Wdr0Pho2Q5fGal2hLQ==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "95ced5ecf1133fbf41d409b5555c86c344f83f3b019926057ddbc07cfdcc27b3"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "574b02ecbd6084c438b4b07d73afa7cae43c514c",
+      "hasRegistryProvenance": true
+    },
+    {
+      "name": "@rolldown/binding-linux-arm64-gnu",
+      "version": "1.5.0",
+      "registrySha512Integrity": "sha512-pzi7JtsrlMqIX0n4QJkU5hkJbAGhr3LXkrZB6RmUvKdTZ7YS7Wwg7A/SC/fa7Frz/1iofd1RPl2U/u2SaoiPzw==",
+      "installedNoticeFileSha256": {},
+      "nativeFileSha256": {
+        "package/rolldown-binding.linux-arm64-gnu.node": "99886fe619fbed47f3ce5e0fe767c2925d73c595c04e4d443bdf66d8dd3eebbe"
+      },
+      "sourceCommit": "8f03933d7466b036ff7894d4a1aab8052a5677dd",
+      "hasRegistryProvenance": true
+    },
+    {
+      "name": "@rolldown/pluginutils",
+      "version": "1.1.2",
+      "registrySha512Integrity": "sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "e1919b3b98b8bf6c1b99fcc60a0ed46027c97ac947432e1278446c9606f50161"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "90079138069f9a35e4f8024202ad64ca7d6c3b33",
+      "hasRegistryProvenance": true
+    },
+    {
+      "name": "detect-libc",
+      "version": "2.1.2",
+      "registrySha512Integrity": "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "98928b7d26bd5c50dee12af0e433b47825d84df0",
+      "hasRegistryProvenance": true
+    },
+    {
+      "name": "fdir",
+      "version": "6.5.0",
+      "registrySha512Integrity": "sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "9a39f2aadab11a3697edd668ff2d8ad885b649737b7ab4d3bf12b34e5ada0c86"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "14c678e70e714f32e511cdf24c8d2392ac25ba0f",
+      "hasRegistryProvenance": false
+    },
+    {
+      "name": "lightningcss",
+      "version": "1.33.0",
+      "registrySha512Integrity": "sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "1d680fa14e9a089c92dc0929f869d6757ae91c30",
+      "hasRegistryProvenance": false
+    },
+    {
+      "name": "lightningcss-linux-arm64-gnu",
+      "version": "1.33.0",
+      "registrySha512Integrity": "sha512-j2v/itmy4HlNxlc6voKXYgBqNi0Ng2LShg4z7GufpEgs05P+2suBVyi9I6YHq5uoVFx9ETin3eCEhLVyXGQnKg==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
+      },
+      "nativeFileSha256": {
+        "package/lightningcss.linux-arm64-gnu.node": "630753f910bd6235aad7d702a984c109aa723563342b8057b88f34306702b626"
+      },
+      "sourceCommit": "1d680fa14e9a089c92dc0929f869d6757ae91c30",
+      "hasRegistryProvenance": false
+    },
+    {
+      "name": "nanoid",
+      "version": "3.3.20",
+      "registrySha512Integrity": "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "da4db1480d9beea3483a2eda5c53b22238d0827d57da162b48f122e04d2d9987"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "d76f633e0201c1299d735a6544c4c4a05c882f0b",
+      "hasRegistryProvenance": true
+    },
+    {
+      "name": "picocolors",
+      "version": "1.1.1",
+      "registrySha512Integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "6582629e2979466878f6014313dcc2f3756c9616148682227ce3063dde310750"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "6f0a4638348ed20633d623ee973f9c9a96f65104",
+      "hasRegistryProvenance": false
+    },
+    {
+      "name": "picomatch",
+      "version": "4.0.7",
+      "registrySha512Integrity": "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "6bb40679c218cefba5d4e9662408c5fdf699a8bb",
+      "hasRegistryProvenance": false
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.35",
+      "registrySha512Integrity": "sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "5be1f3465bba68a626777f984878814aaf35e7ef8e9fd314d469bcf887050fb8"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "7c6320aa2e0b538be78d7a10e1c0668d167df1b8",
+      "hasRegistryProvenance": true
+    },
+    {
+      "name": "react",
+      "version": "19.3.1",
+      "registrySha512Integrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "61aa00df822d0eb76d0362eb8b6fdd3527693efe",
+      "hasRegistryProvenance": true
+    },
+    {
+      "name": "react-dom",
+      "version": "19.3.1",
+      "registrySha512Integrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "61aa00df822d0eb76d0362eb8b6fdd3527693efe",
+      "hasRegistryProvenance": true
+    },
+    {
+      "name": "rolldown",
+      "version": "1.5.0",
+      "registrySha512Integrity": "sha512-ez64VGV/ITbPaqBH6naHc571LGSRDXsEneQjnN1UrA/9JUjQloQCw6M4HVgfUsfI7pcTwwrOmfoIna9zdzBAPw==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "8f03933d7466b036ff7894d4a1aab8052a5677dd",
+      "hasRegistryProvenance": true
+    },
+    {
+      "name": "scheduler",
+      "version": "0.28.0",
+      "registrySha512Integrity": "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "1d34f91dfde6bba84d08b683aaba164c7194dacb",
+      "hasRegistryProvenance": true
+    },
+    {
+      "name": "source-map-js",
+      "version": "1.3.0",
+      "registrySha512Integrity": "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "5fef0c21dba03277e97d5bf22fc9e18d77342c5b",
+      "hasRegistryProvenance": false
+    },
+    {
+      "name": "tinyglobby",
+      "version": "0.2.17",
+      "registrySha512Integrity": "sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==",
+      "installedNoticeFileSha256": {
+        "LICENSE": "22c68811e174cbbfb3813d4135918df4f540959c14d872e601d9abe83d3cde8f"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "f80cb8448dc5058f38bc25642375c1934112c7ba",
+      "hasRegistryProvenance": true
+    },
+    {
+      "name": "vite",
+      "version": "8.4.4",
+      "registrySha512Integrity": "sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==",
+      "installedNoticeFileSha256": {
+        "LICENSE.md": "6f406a29f2fb7082b2a912cd0a4da7f90f4e1fa8f2ab02db252b1c651b600435"
+      },
+      "nativeFileSha256": {},
+      "sourceCommit": "c88b7c42d606c79af71a43bb9275f72fdd1145ab",
+      "hasRegistryProvenance": true
+    }
+  ],
+  "unresolved": [
+    "Exact linked Rust crate features, corresponding sources, and complete native notices for both Rolldown and Lightning CSS ARM64 bindings",
+    "Complete final browser/server npm and bundled Web build notice audit",
+    "Confirm Emscripten/LLVM runtime, Vulkan and unkernel compiled output source and original notice completeness",
+    "Complete the reviewed corresponding-source instructions and approve exact release artifact bytes"
+  ]
+}
