@@ -239,3 +239,28 @@ test("the shared VS Code fixture uses a pinned Node image and Vite port", async 
   assert.equal(plan.workspaceFolder, "/workspaces/react-vite");
   assert.deepEqual(plan.forwardPorts, [5173]);
 });
+
+test("project plans accept a restricted user and refuse unsafe mount targets", () => {
+  const project = (options) =>
+    parseDevContainer(JSON.stringify({ image, ...options }), { project: true });
+  assert.deepEqual(
+    project({
+      remoteUser: "node",
+      workspaceFolder: "/workspaces/app",
+      forwardPorts: [3000],
+    }),
+    {
+      image,
+      workspaceFolder: "/workspaces/app",
+      forwardPorts: [3000],
+      remoteUser: "node",
+    },
+  );
+  assert.equal(project({}).remoteUser, "1000:1000");
+  for (const remoteUser of ["root", "0", "0:1000", "1000:0", "-node", null])
+    assert.throws(() => project({ remoteUser }), /remoteUser/);
+  for (const workspaceFolder of ["/etc/project", "/var/run", "/root", "/proc"])
+    assert.throws(() => project({ workspaceFolder }), /workspaceFolder/);
+  for (const field of ["postCreateCommand", "mounts", "runArgs", "privileged"])
+    assert.throws(() => project({ [field]: "never" }), /unsupported property/);
+});

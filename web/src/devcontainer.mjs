@@ -175,14 +175,14 @@ function invalid(message) {
  * executor: it never pulls images, follows URLs, evaluates substitutions,
  * mounts paths, runs lifecycle commands, or selects the guest architecture.
  */
-export function parseDevContainer(text) {
+export function parseDevContainer(text, { project = false } = {}) {
   if (typeof text !== "string") invalid("expected JSONC text");
   if (text.length > MAX_LENGTH) invalid("input exceeds 64 KiB of text");
   const config = decodeJsonc(text);
   if (config == null || typeof config !== "object" || Array.isArray(config))
     invalid("expected one object");
   for (const key of Object.keys(config)) {
-    if (!ALLOWED.has(key))
+    if (!ALLOWED.has(key) && !(project && key === "remoteUser"))
       invalid("unsupported property " + JSON.stringify(key));
   }
   if (!validImage(config.image))
@@ -222,5 +222,18 @@ export function parseDevContainer(text) {
       "forwardPorts may contain one integer guest loopback port from 1 to 65535",
     );
 
-  return { image: config.image, workspaceFolder, forwardPorts };
+  const result = { image: config.image, workspaceFolder, forwardPorts };
+  if (!project) return result;
+  if (!/^\/(?:work|workspace|workspaces)(?:\/|$)/u.test(workspaceFolder))
+    invalid("workspaceFolder must be beneath /work, /workspace or /workspaces");
+  const remoteUser = Object.hasOwn(config, "remoteUser")
+    ? config.remoteUser
+    : "1000:1000";
+  if (
+    typeof remoteUser !== "string" ||
+    !/^(?:1000(?::1000)?|[a-z_][a-z0-9_-]{0,30})$/u.test(remoteUser) ||
+    remoteUser === "root"
+  )
+    invalid("remoteUser must be non-root and map to guest UID and GID 1000");
+  return { ...result, remoteUser };
 }

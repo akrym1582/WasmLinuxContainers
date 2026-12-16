@@ -27,6 +27,7 @@ required = {
     "extension/node_modules/unkernel/dist/unkernel.wasm",
     "extension/out/browser-relay/policy.mjs",
     "extension/out/browser-relay/server.mjs",
+    "extension/out/browser-relay/inbound.mjs",
     "extension/out/browser-web/index.html",
     "extension/out/browser-web/licenses/xterm.txt",
     "extension/out/browser-web/licenses/xterm-addon-fit.txt",
@@ -36,12 +37,16 @@ required = {
     "extension/out/browser-web/react-starter.tgz",
     "extension/out/browser-web/devcontainer/engine.tgz",
     "extension/out/browser-web/devcontainer/runtime.json",
+    "extension/out/browser-web/git-runtime/packages.tgz",
+    "extension/out/browser-web/git-runtime/runtime.json",
+    "extension/out/browser-web/git-runtime/notices/packages.tsv",
 }
 input_paths = {
     "package-lock.json",
     "web/package-lock.json",
     "web/react-starter/package-lock.json",
     "web/probes/browser-docker/debs.lock",
+    "web/git-debs.lock",
 }
 root = Path(__file__).resolve().parent.parent
 required_commands = {
@@ -141,6 +146,48 @@ with ZipFile(package) as archive:
         with archive.open(notices + row["package"] + ".copyright") as contents:
             if hashlib.file_digest(contents, "sha256").hexdigest() != row["copyright_sha256"]:
                 raise SystemExit("Docker package notice hash mismatch: " + row["package"])
+    git_asset = "extension/out/browser-web/git-runtime/"
+    git_runtime = json.loads(archive.read(git_asset + "runtime.json"))
+    if git_runtime.get("format") != "wlc-debian-git-v1":
+        raise SystemExit("Invalid bundled Git runtime manifest")
+    git_tar = git_asset + "packages.tgz"
+    with archive.open(git_tar) as contents:
+        if (entries[git_tar] != git_runtime.get("size")
+                or hashlib.file_digest(contents, "sha256").hexdigest() != git_runtime.get("sha256")):
+            raise SystemExit("Bundled Git archive does not match the runtime manifest")
+    pins = {}
+    for line in (root / "web/git-debs.lock").read_text(encoding="utf-8").splitlines():
+        name, version, arch, sha, path = line.split("\t")
+        if not name or name in pins or arch not in {"all", "arm64"}:
+            raise SystemExit("Invalid or duplicate Git package lock identity")
+        pins[name] = (version, arch, sha, path)
+    with archive.open(git_asset + "notices/packages.tsv") as contents:
+        git_rows = list(csv.DictReader(io.TextIOWrapper(contents, encoding="utf-8"), delimiter="\t"))
+    if len(git_rows) != len(pins) or {row["package"] for row in git_rows} != set(pins):
+        raise SystemExit("Combined VSIX does not preserve the locked Git package notices")
+    for row in git_rows:
+        if (row["version"], row["architecture"], row["deb_sha256"], row["deb_path"]) != pins[row["package"]]:
+            raise SystemExit("Git package notice identity differs from the lock")
+        if not row["source"] or not row["source_version"]:
+            raise SystemExit("Missing Git package source identity")
+        with archive.open(git_asset + "notices/" + row["package"] + ".copyright") as contents:
+            if hashlib.file_digest(contents, "sha256").hexdigest() != row["copyright_sha256"]:
+                raise SystemExit("Git package notice hash mismatch")
+    expected_git_debs = {Path(pin[3]).name: pin[2] for pin in pins.values()}
+    seen_git_debs = set()
+    with archive.open(git_tar) as contents, tarfile.open(fileobj=contents, mode="r|gz") as git_packages:
+        for member in git_packages:
+            name = member.name.removeprefix("./")
+            if name == "." and member.isdir():
+                continue
+            if not member.isfile() or name not in expected_git_debs or name in seen_git_debs:
+                raise SystemExit("Unexpected bundled Git package member: " + member.name)
+            with git_packages.extractfile(member) as deb:
+                if hashlib.file_digest(deb, "sha256").hexdigest() != expected_git_debs[name]:
+                    raise SystemExit("Combined VSIX Git .deb hash mismatch: " + name)
+            seen_git_debs.add(name)
+    if seen_git_debs != set(expected_git_debs):
+        raise SystemExit("Combined VSIX lacks locked Git .deb members")
     starter_notices = {
         "project/node_modules/rolldown/LICENSE": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734",
         "project/node_modules/@rolldown/binding-linux-arm64-gnu/LICENSE": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734",

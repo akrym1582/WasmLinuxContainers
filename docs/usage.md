@@ -38,6 +38,7 @@ npm run package:offline -- ./wasm-linux-containers-offline.vsix
 - このコマンドを選ぶと、Debian ゲストの標準セットアップが公式 Debian パッケージから Docker Engine を導入し、ゲスト内の Unix ソケットに応答することを確認します。初回に Debian の取得先へ通信し、インストールに数分かかる場合があります。通常の **Start Linux** はこのセットアップを実行しません。
 - `Docker ready: server …` が出たら、同じゲスト端末で `docker version` などを使えます。コンテナイメージの取得・実行は自動では行いません。Docker Desktop やホスト側の Docker は変更しません。
 - `/work` は読み取り専用。ゲストのデータはフォルダーごとの永続ディスクに保存され、次回の起動で再利用されます。Docker モードはメモリ最低 2 GiB、初回インストール時はゲストディスクに空き 2 GiB が必要です。容量を超える大きなイメージには向きません。
+- ブラウザ同梱版 VSIX では、同じ同梱 Git を **Start Linux with Docker** の Debian にオフラインでセットアップします。ホストの Git や資格情報は自動では共有しません。リポジトリはゲスト内の `~/` などにクローンしてください。ネイティブ端末のネットワークはブラウザ版の許可リスト付き中継とは別です。通常の **Start Linux** にはこのセットアップはありません。
 - DNS・パッケージ取得・エンジン起動に失敗しても Debian 端末は使えます。端末の理由を確認し、許可されたネットワークに切り替えるなどしてから `sudo poweroff`、再度 **Start Linux with Docker** を実行してください。Docker API のポートは追加・公開しません。Compose・Buildx・Dev Containers 連携は対象外です。
 
 ## 開発時の性能とファイル変更の検知

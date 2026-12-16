@@ -6,6 +6,10 @@ on:
       - "web/**"
       - ".github/workflows/browser.yml"
       - ".github/workflows/publish-extension.yml"
+      - "src/bundled-git.mts"
+      - "src/docker-terminal.mts"
+      - "scripts/bundled-git.test.mts"
+      - "scripts/docker-probe.mts"
       - "scripts/package-browser.mts"
       - "scripts/verify-browser-vsix.py"
       - "scripts/browser-release-gate*.py"
@@ -25,7 +29,7 @@ permissions:
 jobs:
   chromium:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: web
@@ -48,6 +52,7 @@ jobs:
       - run: npm run test:relay
       - run: node --test unit/*.test.mjs
       - run: npm run prepare:assets
+      - run: npm run prepare:git
       - run: npm run prepare:react
       - run: npm run prepare:devcontainer
       - run: npm run build
@@ -55,7 +60,7 @@ jobs:
       - name: Start, edit and reopen the shared React workspace inside the browser Dev Container
         env:
           WLC_TEST_DEVCONTAINER: "1"
-        run: npm run test:e2e -- test/devcontainer-browser.spec.mjs
+        run: npm run test:e2e -- test/devcontainer-browser.spec.mjs test/project-container.spec.mjs
       - name: Verify default LAN access and operator opt-out in Chromium
         run: |
           sudo ip addr add 192.168.253.19/32 dev lo
@@ -68,7 +73,7 @@ jobs:
         env:
           WLC_RELAY_ALLOW: ""
         run: npm run test:e2e
-      - name: Verify default restricted egress against npm
+      - name: Verify default restricted egress against npm, GitHub, and Azure Repos
         env:
           WLC_TEST_EGRESS: "1"
         run: npm run test:e2e -- test/egress.spec.mjs
@@ -79,18 +84,27 @@ jobs:
           npm run package:browser
           python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix
           unzip -q wasm-linux-containers-browser.vsix -d "$RUNNER_TEMP/wlc-browser-vsix"
+      - name: Verify bundled Git in the packaged desktop Docker launcher
+        working-directory: .
+        run: node scripts/docker-probe.mts "$RUNNER_TEMP/wlc-browser-vsix/extension/out/docker-terminal.mjs" --git
       - name: Boot, edit and restart Chromium through the packaged extension server
         env:
           WLC_RELAY_ALLOW: ""
         run: |
           export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
-          npm run test:e2e -- test/browser.spec.mjs test/react.spec.mjs
+          npm run test:e2e -- test/browser.spec.mjs test/react.spec.mjs test/inbound.spec.mjs
       - name: Verify the Docker Hub Dev Container through the packaged relay
         env:
           WLC_TEST_DEVCONTAINER: "1"
         run: |
           export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
-          npm run test:e2e -- test/devcontainer-browser.spec.mjs
+          npm run test:e2e -- test/devcontainer-browser.spec.mjs test/project-container.spec.mjs
+      - name: Clone, commit, and push through the packaged browser runtime
+        run: |
+          sudo ip addr add 192.168.253.19/32 dev lo
+          trap 'sudo ip addr del 192.168.253.19/32 dev lo' EXIT
+          export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
+          WLC_TEST_GIT=1 npm run test:e2e -- test/git-runtime.spec.mjs
   standard-devcontainer:
     name: Shared sample with the standard Dev Containers CLI
     runs-on: ubuntu-24.04

@@ -4,7 +4,7 @@ This recipe is **audit only**. It neither authorizes redistribution nor publishe
 
 ## Rebuild or verify independently
 
-Use Linux with Python 3.11+, GNU tar, gzip, and curl (curl is needed only to obtain originals). Use the exact checked-in manifests at the source audit commit. The recipe covers 375 original files from the existing Debian inventory and 505 pinned original files from the other inventory. Each expected member has its exact archive path, size, SHA-256 and HTTPS origin. The tar order, permissions, timestamps, uid/gid, and gzip headers are normalized. Two builds with differing local file metadata should yield identical archives with the same GNU tar/gzip toolchain.
+Use Linux with Python 3.11+, GNU tar, gzip, and curl (curl is needed only to obtain originals). Use the exact checked-in manifests at the source audit commit. The current inventories cover 389 Debian originals, including the packaged Git runtime, and 507 other originals. The other inventory includes the exact first-party license successor archives for base-encode and seahash; these supplement rather than replace the locked crate sources. Each expected member has its exact archive path, size, SHA-256 and HTTPS origin. The tar order, permissions, timestamps, uid/gid, and gzip headers are normalized. Two builds with differing local file metadata should yield identical archives with the same GNU tar/gzip toolchain.
 
 ```sh
 python3 scripts/audit-source-archives.py fetch --inputs /path/to/source-originals
@@ -21,7 +21,7 @@ The Debian manifest distinguishes installed guest packages from the Docker engin
 
 Inspect the actual proposed VSIX and guest contents first. If Git arrives solely by network at runtime, do not add the fetched package to a redistributed VSIX source inventory just for that feature; record the observed runtime acquisition separately. If a Git ELF or Debian binary is bundled, collect its exact binary architecture/version, source and source version from dpkg metadata, including binNMU suffix distinctions. Map each additional source to authenticated package indexes at the exact snapshot, preserve every matching member of the source descriptor, and verify all SHA-256s and notices. Regenerate the reviewed Debian manifest with the new scope (the audit script accepts `--debian-inventory`) and re-run both archive builds. Do not remove scope entries from the base image.
 
-The original Debian image and native notices still need an exact coverage review; see [the combined browser audit](browser-linked-notices.md), [native starter sources](react-native-sources.md), [Debian inputs](debian-sources.md), and [unkernel build recipes](unkernel-sources.md). The six unresolved native Rust notices remain open, even where an independent Debian attribution exists. Host runtime/graphics linkage, approved exact end-user build instructions, final asset hashes, and protected reviewer configuration must be reviewed separately. An audit archive's hash does not attest that an upstream binary was rebuilt byte-for-byte or that the archive is sufficient to distribute it.
+The original Debian image and native notices still need an exact coverage review; see [the combined browser audit](browser-linked-notices.md), [native starter sources](react-native-sources.md), [Debian inputs](debian-sources.md), and [unkernel build recipes](unkernel-sources.md). Four native Rust dependency notice cases and the attribution review for the discovered seahash permission text remain open; an independent Debian attribution is not an original upstream notice. Host runtime/graphics linkage, approved exact end-user build instructions, final asset hashes, and protected reviewer configuration must be reviewed separately. An audit archive's hash does not attest that an upstream binary was rebuilt byte-for-byte or that the archive is sufficient to distribute it.
 
 ## Host recipe input receipts
 
@@ -40,11 +40,11 @@ Verified recipe mapping is not a proven rebuild: the exact hosted Rust compiler 
 
 ## Local replay results
 
-The baseline was packed twice independently with GNU tar 1.35 and gzip 1.13, compared byte-for-byte, and read back with the independent archive verifier. These are audit outputs, not public release asset hashes.
+The pre-Git, pre-successor baseline (375 Debian and 505 other originals) was packed twice independently with GNU tar 1.35 and gzip 1.13, compared byte-for-byte, and read back with the independent archive verifier. These are audit outputs, not public release asset hashes.
 
 | Archive                           | Pinned originals |       Bytes | SHA-256                                                            |
 | --------------------------------- | ---------------: | ----------: | ------------------------------------------------------------------ |
 | `wlc-audit-debian-sources.tar.gz` |              375 | 456,398,436 | `b48244b5435aa51667779b2a608f237643e35e374371eefa5ba37d285451851a` |
 | `wlc-audit-other-sources.tar.gz`  |              505 | 719,203,445 | `3074ba0e48d1761cae30fe0638ca32e712da6e8605999f220b50eaca9f239288` |
 
-The optional `linux-git` scope in a feature branch's Debian manifest is supported. At the reviewed Git branch snapshot the inventory has 389 originals (+14); its approved source commit, VSIX contents and correspondingly updated audit hashes must still be checked together.
+The verified Git-inclusive Debian inventory has 389 originals (+14), and the baseline other inventory adds two original notice successor archives. An approved source commit, final VSIX contents and release asset hashes must still be reviewed together.

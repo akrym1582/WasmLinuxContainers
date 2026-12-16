@@ -24,6 +24,7 @@ test("packaged web server serves ranges, isolated origins, and opt-in relay meta
     await mkdir(relay, { recursive: true });
     await cp("web/relay/server.mjs", join(relay, "server.mjs"));
     await cp("web/relay/policy.mjs", join(relay, "policy.mjs"));
+    await cp("web/relay/inbound.mjs", join(relay, "inbound.mjs"));
     await writeFile(join(web, "index.html"), "<h1>WLC</h1>");
     await writeFile(join(web, "debian.erofs"), Buffer.from([1, 2, 3]));
     await writeFile(

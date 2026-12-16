@@ -18,6 +18,8 @@ test("opt-in grammar: limited default, exact domains, descendants, and explicit 
     "production.cloudfront.docker.com",
     "docker-images-prod.s3.dualstack.us-east-1.amazonaws.com",
     "docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com",
+    "github.com",
+    "dev.azure.com",
   ]);
   assert.ok(!hostAllowed(defaults, "hub.docker.com"));
   assert.ok(!hostAllowed(defaults, "example.org"));
@@ -44,6 +46,23 @@ test("opt-in grammar: limited default, exact domains, descendants, and explicit 
   ]) {
     if (bad) assert.throws(() => parseAllowList(bad));
   }
+});
+
+test("the two exact Git hosts can use HTTPS but not SSH or additional hosts", async () => {
+  const defaults = parseAllowList();
+  const resolve = async () => ["1.1.1.1"];
+  const neverResolve = async () => assert.fail("Denied host must not hit DNS");
+  for (const host of ["github.com", "dev.azure.com"]) {
+    assert.equal(await destination(defaults, host, 443, resolve), "1.1.1.1");
+    assert.equal(await destination(defaults, host, 22, neverResolve), null);
+  }
+  for (const host of [
+    "github.com.example.org",
+    "api.github.com",
+    "ssh.dev.azure.com",
+    "organization.visualstudio.com",
+  ])
+    assert.equal(await destination(defaults, host, 443, neverResolve), null);
 });
 
 test("only safe hostname syntax and web ports, even when set to *", async () => {

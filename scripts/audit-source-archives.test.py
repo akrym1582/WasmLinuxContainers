@@ -20,8 +20,15 @@ class AuditSourceArchives(unittest.TestCase):
     def test_real_inventories(self):
         inventory = S["load_expected"](S["DEBIAN"], S["OTHER"])
         self.assertGreaterEqual(len(inventory["debian"]), 375)
-        self.assertGreaterEqual(len(inventory["other"]), 505)
+        self.assertGreaterEqual(len(inventory["other"]), 507)
         self.assertIn("guest-graphics/libva-2.22.0.tar.gz", inventory["other"])
+        notices = S["read_json"](S["ROOT"] / "web/licenses/runtime-notices.json")
+        for name in ("base-encode", "seahash"):
+            original = next(row for row in notices if row["filename"] == name + ".txt")
+            _, digest, url = inventory["other"][f"react-starter-npm/{name}-license-source.tar.gz"]
+            self.assertEqual(digest, original["sourceSha256"])
+            self.assertEqual(url, original["sourceArchive"])
+
 
     def test_custom_git_source_inventory(self):
         data = S["read_json"](S["DEBIAN"])
