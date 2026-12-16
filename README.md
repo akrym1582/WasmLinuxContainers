@@ -27,6 +27,21 @@ Linux x64 も同じ手順です。専用 Node.js は SHA-256 を検証して拡�
 
 ゲストの 8080 にホストの http://127.0.0.1:18081 から接続できます。待受は IPv4 ループバック限定です。転送先アプリは別途起動してください。
 
+## ローカル専用のオフライン VSIX
+
+Windows x64 / Linux x64 では、ビルドするマシン自身の OS 向けに、Node.js、unkernel の WASM カーネル、Debian 13 ARM64 イメージをまとめた VSIX を作れます。**再配布条件の確認が済むまでは手元での検証専用です。GitHub Releases、Marketplace、CI の成果物などにアップロードしないでください。**
+
+ビルドだけはネットに接続できるマシンで行います。依存関係はロックファイルから取得し、Node.js と Debian は固定 SHA-256 を照合して同梱します。出力先は既存ファイルを上書きしません。
+
+```sh
+npm ci --ignore-scripts
+npm run package:offline -- ./wasm-linux-containers-offline.vsix
+```
+
+対象 OS のデスクトップ版 VS Code で「VSIX からのインストール」からこのファイルを選び、**Start Linux** を実行します。通常版と拡張 ID が同じなので、別々にはインストールされず置き換わります。オフライン版の表示名は **Wasm Linux Containers (Offline local build)** です。起動先には Node.js、パッケージキャッシュ、インターネット接続は不要です。必要な同梱ファイルが欠けているかハッシュが不一致なら、ダウンロードに切り替えず起動を中止します。
+
+読み取り専用のファイル共有、起動オプションの永続化、設定済みのループバック転送は使えます。オフライン版ではゲストの外部ネットワークを無効にするため、apt 等による依存の取得や **Start Linux with Docker** は利用できません。Docker Engine、コンテナイメージ、開発ツールチェーンは同梱されません。オンライン版に戻すには通常の VSIX を再インストールしてください。
+
 ## Docker を使う
 
 コマンドパレットで **Wasm Linux Containers: Start Linux with Docker** を実行します。事前に起動しているゲストがあれば `sudo poweroff` で終了してください。

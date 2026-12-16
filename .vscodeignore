@@ -7,3 +7,5 @@ tsconfig.json
 .github/**
 .prettier*
 eslint.config.mjs
+
+offline-assets/**
