@@ -27,6 +27,15 @@ Linux x64 も同じ手順です。専用 Node.js は SHA-256 を検証して拡�
 
 ゲストの 8080 にホストの http://127.0.0.1:18081 から接続できます。待受は IPv4 ループバック限定です。転送先アプリは別途起動してください。
 
+## Docker を使う
+
+コマンドパレットで **Wasm Linux Containers: Start Linux with Docker** を実行します。事前に起動しているゲストがあれば `sudo poweroff` で終了してください。
+
+- このコマンドを選ぶと、Debian ゲストの標準セットアップが公式 Debian パッケージから Docker Engine を導入し、ゲスト内の Unix ソケットに応答することを確認します。初回に Debian の取得先へ通信し、インストールに数分かかる場合があります。通常の **Start Linux** はこのセットアップを実行しません。
+- `Docker ready: server …` が出たら、同じゲスト端末で `docker version` などを使えます。コンテナイメージの取得・実行は自動では行いません。Docker Desktop やホスト側の Docker は変更しません。
+- `/work` は読み取り専用。ゲストのデータはフォルダーごとの永続ディスクに保存され、次回の起動で再利用されます。Docker モードはメモリ最低 2 GiB、初回インストール時はゲストディスクに空き 2 GiB が必要です。容量を超える大きなイメージには向きません。
+- DNS・パッケージ取得・エンジン起動に失敗しても Debian 端末は使えます。端末の理由を確認し、許可されたネットワークに切り替えるなどしてから `sudo poweroff`、再度 **Start Linux with Docker** を実行してください。Docker API のポートは追加・公開しません。Compose・Buildx・Dev Containers 連携は対象外です。
+
 ## 開発時の性能とファイル変更の検知
 
 vCPU とメモリの変更は、ユーザー設定に次を追加してからゲストを再起動します。
@@ -77,4 +86,4 @@ npm run probe -- --manual
 - `npm run check` で整形チェック、ESLint、TypeScript ビルド、単体テストを実行します。
 - `npm run lint:fix` で ESLint の自動修正、`npm run format` で Prettier の整形を実行します。
 - PR の作成・更新時に Windows Server（windows-latest）と Ubuntu で上記チェックを行い、VSIX を作成し拡張本体、CLI、WASM の同梱を確認します。公開やアップロードは行いません。
-- 既定ブランチにワークフローが入ったら GitHub の Actions → Extension CI → Run workflow で boot にチェックを入れると、両 OS で Debian の起動、共有、永続化と最小ゲストでの TCP 転送も試せます。初回に GitHub Releases からイメージを取得します。Windows 11 の VS Code 画面操作や Docker は対象外です。
+- 既定ブランチにワークフローが入ったら GitHub の Actions → Extension CI → Run workflow で boot にチェックを入れると、両 OS で Debian の起動、共有、永続化と最小ゲストでの TCP 転送も試せます。初回に GitHub Releases からイメージを取得します。Windows 11 の VS Code 画面操作は対象外です。別の Docker guest smoke は Linux のパッケージ済みランチャーで初回導入と永続ディスクからの再起動を検証します。

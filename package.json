@@ -60,6 +60,11 @@
         "command": "wasmLinuxContainers.startWithOptions"
       },
       {
+        "title": "Start Linux with Docker",
+        "category": "Wasm Linux Containers",
+        "command": "wasmLinuxContainers.startDocker"
+      },
+      {
         "title": "Stop",
         "command": "wasmLinuxContainers.stop"
       },
