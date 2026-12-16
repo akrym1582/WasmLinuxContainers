@@ -66,8 +66,8 @@ export function canonicalHost(raw) {
   return host;
 }
 
-// Public npm registry and the official Docker Hub pull endpoints. Keep the
-// production blob delivery hostname exact, not a wildcard CDN allowance.
+// npm, the Docker Hub pull endpoints, and the primary HTTPS Git hosts. Use
+// exact names: provider APIs, legacy hosts, and sign-in/SSH are separate.
 export const DEFAULT_RELAY_HOSTS = Object.freeze([
   "registry.npmjs.org",
   "registry-1.docker.io",
@@ -75,6 +75,8 @@ export const DEFAULT_RELAY_HOSTS = Object.freeze([
   "production.cloudfront.docker.com",
   "docker-images-prod.s3.dualstack.us-east-1.amazonaws.com",
   "docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com",
+  "github.com",
+  "dev.azure.com",
 ]);
 
 export function parseAllowList(value) {

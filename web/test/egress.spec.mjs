@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { WebSocket } from "ws";
 
-test("Chromium Debian: default egress allows the registry and blocks other domains", async ({
+test("Chromium Debian: default egress allows npm and Git service hosts, blocks others", async ({
   page,
   request,
 }) => {
   test.skip(
     !process.env.WLC_TEST_EGRESS,
-    "Optional integration needs public npm registry access.",
+    "Optional integration needs access to npm, GitHub, and Azure Repos.",
   );
-  test.setTimeout(100_000);
+  test.setTimeout(150_000);
   const config = await (await request.get("/__wlc/egress")).json();
   expect(config.entries).toEqual([
     "registry.npmjs.org",
@@ -18,6 +18,8 @@ test("Chromium Debian: default egress allows the registry and blocks other domai
     "production.cloudfront.docker.com",
     "docker-images-prod.s3.dualstack.us-east-1.amazonaws.com",
     "docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com",
+    "github.com",
+    "dev.azure.com",
   ]);
   // The browser's origin must match the local relay. No public/open proxy.
   const rejected = await new Promise((resolve, reject) => {
@@ -62,6 +64,25 @@ test("Chromium Debian: default egress allows the registry and blocks other domai
     'timeout 15 curl -fsS https://registry.npmjs.org/-/ping >/dev/null && printf "WLC_%s_OK\\n" ALLOW || printf "WLC_%s_FAIL\\n" ALLOW',
   );
   await expect(terminal).toContainText("WLC_ALLOW_OK", { timeout: 25_000 });
+  // Smart Git discovery endpoints confirm HTTPS from the Debian guest, not
+  // browser navigation, a login-page redirect, or an authenticated Git push.
+  for (const [provider, url] of [
+    [
+      "GITHUB",
+      "https://github.com/octocat/Hello-World.git/info/refs?service=git-upload-pack",
+    ],
+    [
+      "AZURE",
+      "https://dev.azure.com/samueltorresfv/_git/covid19_data_driven_transmission_model/info/refs?service=git-upload-pack",
+    ],
+  ]) {
+    await command(
+      `timeout 20 curl -fsS '${url}' | grep -aq 'service=git-upload-pack' && printf "WLC_%s_OK\\n" ${provider} || printf "WLC_%s_FAIL\\n" ${provider}`,
+    );
+    await expect(terminal).toContainText(`WLC_${provider}_OK`, {
+      timeout: 25_000,
+    });
+  }
   await command(
     'timeout 10 curl -fsS https://example.org/ >/dev/null; printf "WLC_%s_%s\\n" DENY "$?"',
   );

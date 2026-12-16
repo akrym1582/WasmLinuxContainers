@@ -58,7 +58,7 @@ The terminal build writes a regular `dist/` directory inside Debian. The in-page
 
 ## Optional outbound relay for local development
 
-In the local Vite app and the bundled VSIX, **Enable outbound relay for this boot** is checked by default when a restricted relay is available. Uncheck it before starting Debian to stay offline. Start the local dev server with `npm run dev` and open `http://127.0.0.1:5173` (not the hostname `localhost`). When enabled, the default allowlist permits the public npm registry and the [Docker Hub registry, token and image layer delivery endpoints](https://docs.docker.com/desktop/enterprise/allow-list/#domain-urls-to-allow).
+In the local Vite app and the bundled VSIX, **Enable outbound relay for this boot** is checked by default when a restricted relay is available. Uncheck it before starting Debian to stay offline. Start the local dev server with `npm run dev` and open `http://127.0.0.1:5173` (not the hostname `localhost`). When enabled, the default allowlist permits the public npm registry, the [Docker Hub registry, token and image layer delivery endpoints](https://docs.docker.com/desktop/enterprise/allow-list/#domain-urls-to-allow), GitHub (`github.com`), and Azure Repos (`dev.azure.com`). These last two entries permit network access to the primary Git-over-HTTPS hosts; the relay neither signs in to these providers nor stores credentials. SSH, separate identity hosts, and organization-specific or older hostnames are not enabled by these entries.
 
 ```sh
 WLC_RELAY_ALLOW='registry.npmjs.org' npm run dev
@@ -72,7 +72,7 @@ The same checkbox also enables TCP connections to **literal private LAN IPv4 add
 - Public DNS names remain limited to TCP port 80 or 443. Names resolving to any private, link-local or other special-use IP are refused even with `*`. The LAN exception is for RFC1918 IPv4 literals only. Public IP literals, IPv6, loopback, link-local (including cloud metadata), carrier-grade NAT, UDP, and other special-use destinations remain blocked. The server checks the allowlist and resolves each connection, then dials the checked IP. It does not terminate guest TLS. HTTP is not encrypted; use HTTPS for tokens or private data. The relay does not inspect encrypted URLs or limit what content an allowed site serves.
 - Registry redirects need their own allowed domains. The Docker Hub probe below only covers an anonymous pull of an official ARM64 image. Authenticated registries and a remote shared relay are not part of this change. Do not assume every tool or registry will work. No connection payloads or credentials are written to relay logs.
 
-Tests: `npm run test:relay` runs deterministic policy tests. With prepared assets and a built site, run the browser test against the public npm registry:
+Tests: `npm run test:relay` runs deterministic policy tests. With prepared assets and a built site, run the browser test against the public npm registry and both Git hosts:
 
 ```sh
 WLC_TEST_EGRESS=1 npm run test:e2e -- test/egress.spec.mjs
