@@ -1,6 +1,6 @@
 # Debian material source audit
 
-This is a reproducible inventory, not a release approval. It covers the pinned Debian guest and the Debian packages repacked into the browser Docker engine. It does not cover unkernel/WASM, programs added outside dpkg, Node.js/npm, or browser dependencies.
+This is a reproducible inventory, not a release approval. It covers the pinned Debian guest and the Debian packages repacked into the browser Docker engine. It does not cover unkernel/WASM, [programs added outside dpkg](debian-image-non-dpkg.md), Node.js/npm, or browser dependencies.
 
 The guest's `/var/lib/dpkg/status` contains **151 installed binary packages**, mapping to **106 source package/version pairs**. The Docker engine's seven binary packages map to **six source package/version pairs**. All 112 unique source versions are present in the exact Debian snapshot dated 2026-11-16. See the [source inventory](debian-sources.json) for archive paths, file sizes, and SHA-256 values. The inventory lists 375 original Debian source files, totaling 456,993,475 bytes (about 436 MiB).
 
@@ -27,4 +27,4 @@ python3 scripts/audit-debian-sources.py fetch \
   --output /tmp/wlc-debian-sources
 ```
 
-The command saves each original file at its archive-relative path and checks its size and SHA-256. It never uploads or publishes anything. Keep this source set separate from the VSIX. Before a public binary release, review how to make the complete corresponding source available, including the separate non-Debian components, and verify access to the exact release files. The [distribution checklist](../distribution.md) tracks the remaining requirements.
+The command saves each original file at its archive-relative path and checks its size and SHA-256. It never uploads or publishes anything. The audit retrieved and verified all 375 files against the inventory. Keep this source set separate from the VSIX. Before a public binary release, review how to make the complete corresponding source available, including the separate non-Debian components, and verify access to the exact release files. The [distribution checklist](../distribution.md) tracks the remaining requirements.
