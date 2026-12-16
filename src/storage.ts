@@ -1,0 +1,17 @@
+import { mkdir, realpath, rmdir } from "node:fs/promises";
+import { join, relative, isAbsolute, sep } from "node:path";
+import { createHash } from "node:crypto";
+
+export async function reserve(base: string, folder: string) {
+  const root = await realpath(folder);
+  await mkdir(base, { recursive: true });
+  const rel = relative(root, await realpath(base));
+  if (!isAbsolute(rel) && rel !== ".." && !rel.startsWith(".." + sep))
+    throw Error("storage inside share");
+  const key = process.platform === "win32" ? root.toLowerCase() : root;
+  const dir = join(base, createHash("sha256").update(key).digest("hex"));
+  await mkdir(dir, { recursive: true });
+  const lock = join(dir, "active.lock");
+  await mkdir(lock);
+  return { dir, disk: join(dir, "data.img"), release: () => rmdir(lock) };
+}
