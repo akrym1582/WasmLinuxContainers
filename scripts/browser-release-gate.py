@@ -221,7 +221,8 @@ def download_other_sources(source, out):
         try:
             subprocess.run([
                 "curl", "--proto", "=https", "--proto-redir", "=https", "-fsSL",
-                "--connect-timeout", "15", "--retry", "2", "--max-time", "300",
+                "--connect-timeout", "15", "--retry", "2",
+                "--max-time", "900" if row["size"] >= 128 * 1024**2 else "300",
                 "--max-filesize", str(row["size"]), row["url"], "-o", str(stage),
             ], check=True)
             require(
