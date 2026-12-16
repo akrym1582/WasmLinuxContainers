@@ -20,17 +20,40 @@ const digest = (data: string) =>
 test("release validator fails closed and detects changed reviewed inputs", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "wlc-release-gate-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const validator = readFileSync(path("./release-gate.mjs"));
   const run = () =>
-    spawnSync(process.execPath, [path("./release-gate.mjs")], {
+    spawnSync(process.execPath, ["--input-type=module", "-"], {
       cwd: dir,
+      input: validator,
       encoding: "utf8",
     });
-  assert.match(run().stderr, /Public distribution is blocked/);
-  assert.notEqual(run().status, 0);
+  const missing = run();
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /Public distribution is blocked/);
+  assert.match(missing.stderr, /Missing release\/redistribution\.json/);
+  assert.match(missing.stderr, /docs\/distribution\.md/);
+  assert.match(
+    missing.stderr,
+    /publish_github and publish_marketplace both off/,
+  );
   const runtime = { version: "1.0.0", integrity: "TEST" };
-  const deps = { packages: { "node_modules/runtime": runtime } };
+  const deps = {
+    packages: {
+      "": { version: "0.0.2" },
+      "node_modules/test-only": { version: "2.0.0", dev: true },
+      "node_modules/runtime": runtime,
+    },
+  };
   writeFileSync(join(dir, "package-lock.json"), JSON.stringify(deps));
   mkdirSync(join(dir, "release"));
+  const record = join(dir, "release/redistribution.json");
+  writeFileSync(record, "{");
+  const malformed = run();
+  assert.equal(malformed.status, 1);
+  assert.match(
+    malformed.stderr,
+    /Invalid JSON in release\/redistribution\.json/,
+  );
   const paths = [
     "LICENSE",
     "THIRD-PARTY-NOTICES.md",
@@ -43,22 +66,29 @@ test("release validator fails closed and detects changed reviewed inputs", (t) =
       return [file, digest(fixture)];
     }),
   );
-  writeFileSync(
-    join(dir, "release/redistribution.json"),
-    JSON.stringify({
-      runtimeLockSha256: digest(
-        JSON.stringify([["node_modules/runtime", runtime]]),
-      ),
-      files,
-    }),
-  );
-  assert.equal(run().status, 0);
+  const approval = {
+    runtimeLockSha256: digest(
+      JSON.stringify([["node_modules/runtime", runtime]]),
+    ),
+    files,
+  };
+  writeFileSync(record, JSON.stringify({ ...approval, files: {} }));
+  const incomplete = run();
+  assert.equal(incomplete.status, 1);
+  assert.match(incomplete.stderr, /LICENSE.*reviewed distribution record/);
+  writeFileSync(record, JSON.stringify(approval));
+  const valid = run();
+  assert.equal(valid.status, 0, valid.stderr);
   writeFileSync(join(dir, paths[0]), "unexpected change");
-  assert.match(run().stderr, /has not been reviewed/);
+  const changed = run();
+  assert.equal(changed.status, 1);
+  assert.match(changed.stderr, /LICENSE.*reviewed distribution record/);
   writeFileSync(join(dir, paths[0]), "reviewed test fixture: " + paths[0]);
   runtime.version = "2.0.0";
   writeFileSync(join(dir, "package-lock.json"), JSON.stringify(deps));
-  assert.match(run().stderr, /Runtime dependencies differ/);
+  const stale = run();
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /Runtime dependencies differ/);
 });
 
 test(
