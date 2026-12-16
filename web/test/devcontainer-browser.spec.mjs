@@ -31,9 +31,7 @@ test("real ARM64 Dev Container builds the saved React source", async ({
       })
       .click();
   } else {
-    await page
-      .getByLabel("Enable the experimental React Dev Container for this boot")
-      .check();
+    await page.getByLabel("Enable Dev Containers for this boot").check();
     await page
       .getByRole("button", { name: "Start Debian", exact: true })
       .click();

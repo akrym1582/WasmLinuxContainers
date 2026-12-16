@@ -26,6 +26,7 @@ import {
   buildDevContainer,
   devcontainerFilesReady,
   openContainerShell,
+  openProjectContainer,
   openDevContainer,
   stopDevContainer,
 } from "./devcontainer-runtime.mjs";
@@ -154,6 +155,16 @@ function setStatus(text, error = false) {
   status.classList.toggle("error", error);
 }
 
+const projectPanel = document.createElement("section");
+projectPanel.hidden = true;
+projectPanel.innerHTML = `<label>Project directory in Debian <input aria-label="Project directory in Debian" placeholder="my-project" maxlength="128"></label>
+ <button type="button">Start Project Dev Container</button>
+ <span aria-live="polite"></span>`;
+document.querySelector("#terminal").before(projectPanel);
+const projectInput = projectPanel.querySelector("input");
+const projectButton = projectPanel.querySelector("button");
+const projectStatus = projectPanel.querySelector("span");
+
 function renderControls() {
   const running = state.phase === "running";
   networkEnable.disabled = state.phase !== "idle";
@@ -193,13 +204,16 @@ function renderControls() {
     !running || !!s?.previewAbort || state.fileBusy || !s?.react || state.dirty;
   const containerBusy =
     !running || state.fileBusy || state.dirty || !!s?.previewAbort;
+  projectPanel.hidden = !running || !s?.devAllowed;
+  projectButton.disabled =
+    containerBusy || !!s?.devRunning || !!s?.server || !!s?.serving;
   startContainer.disabled =
     containerBusy ||
     !s?.devAllowed ||
     !!s?.devRunning ||
     !!s?.server ||
     !!s?.serving;
-  buildContainer.disabled = containerBusy || !s?.devRunning;
+  buildContainer.disabled = containerBusy || !s?.devRunning || !!s.dev?.project;
   cancelContainer.disabled = !s?.devSetup || s.devSetup.signal.aborted;
   containerShell.disabled =
     !running || !s?.devRunning || !!s?.opening || state.fileBusy;
@@ -263,6 +277,7 @@ async function replaceShell(s, target = "debian") {
       s.vm,
       term.cols,
       term.rows,
+      s.dev,
     );
     if (target === "container") term.writeln("\r\n[Dev Container shell]");
     if (
@@ -649,6 +664,59 @@ async function containerAction(kind) {
     }
   }
 }
+
+projectButton.addEventListener("click", async () => {
+  const s = state.session;
+  if (!s || !active(s) || projectButton.disabled) return;
+  const directory = projectInput.value.trim();
+  if (!directory) {
+    projectStatus.textContent = "Enter a project folder under ~/workspace.";
+    return;
+  }
+  if (
+    !confirm(
+      "Only start a project and image you trust. The container can modify this Debian checkout and use the guest network. Continue?",
+    )
+  )
+    return;
+  const controller = new AbortController();
+  s.devSetup = controller;
+  s.dev = {};
+  state.fileBusy = true;
+  renderControls();
+  try {
+    const config = await openProjectContainer(
+      s.vm,
+      s.dev,
+      directory,
+      (message) => {
+        if (active(s)) projectStatus.textContent = message;
+      },
+      controller.signal,
+    );
+    if (!active(s)) return;
+    s.devRunning = true;
+    projectStatus.textContent =
+      "Project Dev Container is running. Use the terminal to start your app." +
+      (config.forwardPorts.length
+        ? ` Project guest port: ${config.forwardPorts[0]} (not forwarded automatically).`
+        : "");
+    await replaceShell(s, "container");
+  } catch (error) {
+    await stopDevContainer(s.vm, s.dev);
+    s.devRunning = false;
+    if (active(s)) {
+      projectStatus.textContent = `Project Dev Container failed: ${failureMessage(error)}`;
+      if (!s.pty) await replaceShell(s).catch(() => {});
+    }
+  } finally {
+    if (active(s)) {
+      s.devSetup = null;
+      state.fileBusy = false;
+      renderControls();
+    }
+  }
+});
 
 networkEnable.addEventListener("change", () => {
   if (!networkEnable.checked) devcontainerEnable.checked = false;
