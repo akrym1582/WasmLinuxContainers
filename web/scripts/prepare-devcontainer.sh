@@ -6,7 +6,7 @@ probe="$web/probes/browser-docker"
 mkdir -p "$web/public/devcontainer"
 stage=$(mktemp -d "$web/public/devcontainer/.prepare.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
-bash "$probe/prepare-assets.sh" "$probe/debs.lock" "$stage/engine.tgz"
+bash "$probe/prepare-assets.sh" "$probe/debs.lock" "$stage/engine.tgz" "$stage/notices"
 node --input-type=module - "$stage" <<'JS'
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
@@ -22,4 +22,6 @@ await writeFile(join(dir, 'runtime.json'), JSON.stringify({ size, sha256: hash.d
 JS
 mv -f "$stage/engine.tgz" "$web/public/devcontainer/engine.tgz"
 mv -f "$stage/runtime.json" "$web/public/devcontainer/runtime.json"
+rm -rf -- "$web/public/devcontainer/notices"
+mv -- "$stage/notices" "$web/public/devcontainer/notices"
 echo 'Prepared optional, local-only Docker engine package for the browser Dev Container.'

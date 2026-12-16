@@ -71,7 +71,18 @@ try {
   );
   await mkdir(output, { recursive: true });
   candidate = join(output, `.react-starter-${process.pid}.part`);
-  run("tar", ["-czf", candidate, "node", "project"]);
+  const stableTar =
+    process.platform === "linux"
+      ? [
+          "--format=gnu",
+          "--sort=name",
+          "--mtime=@0",
+          "--owner=0",
+          "--group=0",
+          "--numeric-owner",
+        ]
+      : [];
+  run("tar", [...stableTar, "-czf", candidate, "node", "project"]);
   await rename(candidate, join(output, "react-starter.tgz"));
   console.log("Prepared pinned ARM64 Node.js and locked React/Vite starter.");
 } finally {

@@ -1,5 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { cp, mkdir, rm, stat } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { cp, mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,6 +10,40 @@ const dist = resolve(root, "web/dist");
 const out = resolve(root, "out");
 const app = resolve(out, "browser-web");
 const relay = resolve(out, "browser-relay");
+const provenance = resolve(out, "browser-provenance.json");
+
+async function digest(path: string) {
+  const hash = createHash("sha256");
+  for await (const part of createReadStream(resolve(root, path))) {
+    hash.update(part);
+  }
+  return hash.digest("hex");
+}
+
+async function inventory(path: string): Promise<string[]> {
+  const entries = await readdir(resolve(root, path), { withFileTypes: true });
+  return (
+    await Promise.all(
+      entries.map((entry) => {
+        const child = `${path}/${entry.name}`;
+        if (entry.isDirectory()) return inventory(child);
+        if (!entry.isFile()) {
+          throw new Error(`Unexpected non-file in browser staging: ${child}`);
+        }
+        return [child];
+      }),
+    )
+  ).flat();
+}
+
+async function hashes(paths: string[]) {
+  return Object.fromEntries(
+    await Promise.all(
+      paths.sort().map(async (path) => [path, await digest(path)]),
+    ),
+  );
+}
+
 for (const file of [
   "index.html",
   "debian.erofs",
@@ -15,13 +51,14 @@ for (const file of [
   "react-starter.tgz",
   "devcontainer/engine.tgz",
   "devcontainer/runtime.json",
+  "devcontainer/notices/packages.tsv",
 ]) {
   if (!(await stat(resolve(dist, file)).catch(() => null))?.isFile())
     throw new Error(
       "Incomplete web/dist. Prepare Debian, React and Dev Container assets on Linux, then run the web build.",
     );
 }
-for (const dir of [app, relay]) {
+for (const dir of [app, relay, provenance]) {
   if (await stat(dir).catch(() => null))
     throw new Error(`Refusing to replace existing staging directory: ${dir}`);
 }
@@ -32,6 +69,25 @@ try {
   await cp(dist, app, { recursive: true });
   for (const file of ["server.mjs", "policy.mjs"])
     await cp(resolve(root, "web/relay", file), resolve(relay, file));
+  const inputs = await hashes([
+    "package-lock.json",
+    "web/package-lock.json",
+    "web/react-starter/package-lock.json",
+    "web/probes/browser-docker/debs.lock",
+  ]);
+  const files = await hashes([
+    ...(await inventory("out/browser-web")),
+    ...(await inventory("out/browser-relay")),
+  ]);
+  await writeFile(
+    provenance,
+    JSON.stringify(
+      { format: "wlc-browser-vsix-inputs-v1", inputs, files },
+      null,
+      2,
+    ) + "\n",
+    { flag: "wx" },
+  );
   const vsce = resolve(root, "node_modules/@vscode/vsce/vsce");
   const result = spawnSync(
     process.execPath,
@@ -48,6 +104,8 @@ try {
   process.exitCode = result.status ?? 1;
 } finally {
   await Promise.all(
-    [app, relay].map((dir) => rm(dir, { recursive: true, force: true })),
+    [app, relay, provenance].map((dir) =>
+      rm(dir, { recursive: true, force: true }),
+    ),
   );
 }

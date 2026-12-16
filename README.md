@@ -59,3 +59,7 @@ With the ordinary native terminal commands, the VS Code language server and debu
 - [Desktop guide](docs/usage.md): CPU/memory, file watchers, offline local builds, and Remote - SSH experiments.
 - [Verification record](docs/verification.md): what's been tested on Windows and Linux and what's still unverified.
 - [Distribution checklist](docs/distribution.md): the combined VSIX is the only release candidate. Verification builds it without uploading it; GitHub Releases and Marketplace publication are not yet available.
+
+## License
+
+[MIT](LICENSE) applies to the original code. Bundled third-party components keep their own licenses. See [third-party materials](THIRD-PARTY-NOTICES.md) and the [distribution checklist](docs/distribution.md).
