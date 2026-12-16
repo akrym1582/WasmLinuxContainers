@@ -25,6 +25,23 @@ for (const [ip, prefix] of [
 ])
   nonPublic.addSubnet(ip, prefix, "ipv4");
 
+const lanRanges = new BlockList();
+lanRanges.addSubnet("10.0.0.0", 8, "ipv4");
+lanRanges.addSubnet("172.16.0.0", 12, "ipv4");
+lanRanges.addSubnet("192.168.0.0", 16, "ipv4");
+
+export function isLanAddress(raw) {
+  return (
+    typeof raw === "string" && isIP(raw) === 4 && lanRanges.check(raw, "ipv4")
+  );
+}
+
+export function lanEnabled(value) {
+  if (value === undefined || value === "1") return true;
+  if (value === "0") return false;
+  throw new Error("WLC_RELAY_LAN must be 0 (off) or 1 (on).");
+}
+
 const label = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u;
 const reserved =
   /(?:^|\.)(?:localhost|local|internal|lan|home|invalid|test|onion|alt|home\.arpa)$/u;
@@ -91,6 +108,11 @@ export function hostAllowed(policy, host) {
 }
 
 export async function destination(policy, raw, port, resolve = resolve4) {
+  if (!policy || !Number.isInteger(port) || port < 1 || port > 65535)
+    return null;
+  // This exception applies only to a literal RFC1918 address. Names whose
+  // DNS resolves into a private network still fail the public-DNS check.
+  if (isLanAddress(raw)) return policy.lan === true ? raw : null;
   const host = canonicalHost(raw);
   if ((port !== 80 && port !== 443) || !hostAllowed(policy, host)) return null;
   const answers = await resolve(host + ".");

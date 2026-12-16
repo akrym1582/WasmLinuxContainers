@@ -38,6 +38,12 @@ jobs:
         env:
           WLC_TEST_DEVCONTAINER: "1"
         run: npm run test:e2e -- test/devcontainer-browser.spec.mjs
+      - name: Verify default LAN access and operator opt-out in Chromium
+        run: |
+          sudo ip addr add 192.168.253.19/32 dev lo
+          trap 'sudo ip addr del 192.168.253.19/32 dev lo' EXIT
+          WLC_TEST_LAN=default npm run test:e2e -- test/lan.spec.mjs
+          WLC_TEST_LAN=disabled WLC_RELAY_LAN=0 npm run test:e2e -- test/lan.spec.mjs
       - name: Pull and run official Docker Hub ARM64 image inside Chromium Debian
         run: bash probes/browser-docker/run-hub.sh
       - name: Boot and exercise Debian in Chromium with the relay disabled

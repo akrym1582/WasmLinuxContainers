@@ -20,6 +20,7 @@ export default defineConfig({
                 port,
               )
           : undefined,
+      lan: process.env.WLC_RELAY_LAN,
     }),
   ],
   server: { headers, host: "127.0.0.1" },

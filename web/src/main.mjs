@@ -98,10 +98,14 @@ async function detectRelay() {
     const url = new URL(config.path, location.href);
     url.protocol = "ws:";
     relayConfig = { ...config, url: url.href };
-    get("network-scope").textContent =
+    const publicScope =
       config.mode === "public"
         ? "All public domains on TCP 80/443; use only with trusted workspace code."
-        : `Allowed: ${config.entries.join(", ")} (TCP 80/443)`;
+        : `Public allowlist: ${config.entries.join(", ")} (TCP 80/443).`;
+    get("network-scope").textContent =
+      config.lan === true
+        ? `${publicScope} This also allows TCP connections to private LAN IPv4 addresses (10/8, 172.16/12, 192.168/16). Only run code you trust.`
+        : `${publicScope} Private LAN access is off.`;
     networkOptions.hidden = false;
     renderControls();
   } catch {
@@ -343,8 +347,12 @@ async function startSession() {
     if (s.relay)
       networkPill.textContent =
         s.relay.mode === "public"
-          ? "Relay: public domains"
-          : "Relay: allowlist";
+          ? s.relay.lan === true
+            ? "Relay: public domains + LAN"
+            : "Relay: public domains"
+          : s.relay.lan === true
+            ? "Relay: allowlist + LAN"
+            : "Relay: allowlist";
     renderControls();
   } catch (error) {
     if (state.session !== s) return;
