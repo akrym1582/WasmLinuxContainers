@@ -25,7 +25,7 @@ README の npm 手順を使用。18081 を空け、ディスクの空きとタ�
 
 - npm 取得と GitHub Release は別経路。ここでは初回 fetch failed。環境で承認されたプロキシと CA を NODE_USE_ENV_PROXY=1、NODE_USE_SYSTEM_CA=1 で利用し解消。TLS 検証は有効。必要に応じて VS Code 起動前に設定する。
 - EADDRINUSE はホスト側の競合。入力待ち不足で PASS が出ない場合は手動試験。タイムアウトは未判定。ディスクを初期化しない。
-- Docker は未実施。計画書の既報は apt の EAI_AGAIN。ゲスト DNS、プロキシ、CA、apt、レジストリを個別に確認し、承認済み取得先がなければ停止する。
+- 初期の Linux ホスト試験での障害は apt の EAI_AGAIN。ゲスト DNS、プロキシ、CA、apt、レジストリを個別に確認し、承認済み取得先がなければ停止する。
 
 ## 任意の Docker 試験
 
@@ -63,3 +63,5 @@ Extension CI の Run workflow で通常試験は mode を none、起動試験は
 - VS Code の Remote - SSH 画面、VS Code Server、補完、デバッグ、Attach、Reopen in Container は [手動手順](../README.md) で確認する。SSH の自動試験は OpenSSH クライアントを使用する。
 
 Docker の自動試験は、初回インストールとイメージ取得に同意した場合に Extension CI で mode に docker を指定するか、ホストで `npm run probe:dev -- docker` を実行する。専用ディスクで空き、DNS、apt、Server バージョン、BusyBox の pull と実行、nginx の pull と起動を順に確認し、ホストの 127.0.0.1:18081 から nginx の応答本文を照合する。終了時に試験ディスクを削除する。
+
+[Windows の Docker 試験](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49716081612) は成功。初回の apt による事前導入では daemon 確認で停止した。標準ラッパーによるセットアップと Server 応答の再確認を使い、BusyBox の docker-ok と nginx の Welcome to nginx! を確認した。Docker のビルド、Compose、Buildx、再起動後のイメージ保持は未判定。

@@ -73,3 +73,16 @@ Host wlc
 5. 接続先で Docker の導入に同意した場合に限り、[Docker 試験](docs/verification.md) の Server 欄とコンテナ起動を確認します。続けて `docker run -d --rm --name wlc-test debian:13-slim sleep 1800` を実行し、Dev Containers の Attach to Running Container で wlc-test を選びます。終了後は SSH 端末で `docker stop wlc-test` を実行します。
 6. SSH 端末で `mkdir -p ~/wlc-example/.devcontainer` と `cp /work/fixtures/container/devcontainer.json ~/wlc-example/.devcontainer/` を実行し、~/wlc-example を開いて Reopen in Container を試します。Docker はゲストのローカルソケットを使用します。
 7. リモートウィンドウを閉じ、起動元で Ctrl+C により sshd を終了してから `sudo poweroff` を実行します。
+
+## Docker で開発する
+
+Windows Server の GitHub Actions で [BusyBox と nginx の起動、HTTP 転送を確認](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49716081612) しました。拡張から試す場合は転送に `18081:8080` を設定し、永続化を選びます。初回のパッケージ取得とイメージのダウンロードに同意する場合に、ゲストで以下を実行してください。
+
+```sh
+df -h /
+docker version
+docker run --rm busybox echo docker-ok
+docker run --rm -p 8080:80 nginx:alpine
+```
+
+Server のバージョンと docker-ok を確認し、nginx の起動後にホストで http://127.0.0.1:18081 を開きます。Ctrl+C で nginx を停止し、sudo poweroff で終了します。ゲストには信頼できる ARM64 対応イメージを使用してください。
