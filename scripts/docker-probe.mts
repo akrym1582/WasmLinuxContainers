@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { stripVTControlCharacters } from "node:util";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -39,7 +40,7 @@ try {
       const [code] = await once(child, "close");
       assert.equal(code, 0, `${phase}: unexpected guest exit`);
       assert.match(
-        log,
+        stripVTControlCharacters(log),
         /^Docker ready: server [0-9]/m,
         `${phase}: daemon not ready`,
       );
