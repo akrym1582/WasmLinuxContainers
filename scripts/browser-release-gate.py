@@ -16,18 +16,31 @@ EVIDENCE = {
     "LICENSE", "THIRD-PARTY-NOTICES.md", "release/CORRESPONDING-SOURCE.md",
     "release/browser-source-inputs.json", "docs/audit/debian-sources.json",
     "package-lock.json", "web/package-lock.json", "web/react-starter/package-lock.json",
-    "web/probes/browser-docker/debs.lock",
+    "web/probes/browser-docker/debs.lock", "web/git-debs.lock",
 }
 COMPONENTS = {
     "unkernel", "linux", "alpine-busybox", "virgl", "emscripten-llvm",
     "naga-crates", "wland", "xwayland-satellite", "guest-node-npm",
-    "browser-npm", "react-starter-npm",
+    "browser-npm", "react-starter-npm", "guest-graphics",
 }
 SOURCE_HOSTS = {
     "github.com", "codeload.github.com", "raw.githubusercontent.com", "cdn.kernel.org",
     "busybox.net", "gitlab.alpinelinux.org", "gitlab.freedesktop.org",
     "chromium.googlesource.com", "storage.googleapis.com", "static.crates.io",
     "kojipkgs.fedoraproject.org", "nodejs.org", "registry.npmjs.org",
+}
+
+
+# The Redox origin is only needed for the two audited Seahash archives.
+SEAHASH_SOURCE_URLS = {
+    "redox-os-seahash-94b632aeac099031c373599313d5b5f0acbbaec0.tar.gz": (
+        "https://gitlab.redox-os.org/redox-os/seahash/-/archive/"
+        "94b632aeac099031c373599313d5b5f0acbbaec0/seahash-94b632aeac099031c373599313d5b5f0acbbaec0.tar.gz"
+    ),
+    "seahash-license-source.tar.gz": (
+        "https://gitlab.redox-os.org/api/v4/projects/redox-os%2Fseahash/"
+        "repository/archive.tar.gz?sha=3088c5c912b70b586d27bf553fbe964e025a2c89"
+    ),
 }
 
 
@@ -154,8 +167,11 @@ def source_inputs(path):
         require(isinstance(url, str) and not any(c.isspace() for c in url), "Malformed source URL")
         uri = urlsplit(url)
         require(
-            uri.scheme == "https" and uri.hostname in SOURCE_HOSTS and not uri.username
-            and not uri.password and uri.port is None and not uri.fragment,
+            uri.scheme == "https" and not uri.username and not uri.password
+            and uri.port is None and not uri.fragment
+            and (uri.hostname in SOURCE_HOSTS or (
+                component == "react-starter-npm" and SEAHASH_SOURCE_URLS.get(filename) == url
+            )),
             "Source URL is not permitted by the local release verifier",
         )
         seen.add((component, filename))
