@@ -1,5 +1,12 @@
-import { spawn } from "node:child_process";
-import { mkdtemp, mkdir, copyFile, rm } from "node:fs/promises";
+import { execFileSync, spawn } from "node:child_process";
+import {
+  mkdtemp,
+  mkdir,
+  copyFile,
+  rm,
+  readFile,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { once } from "node:events";
@@ -7,12 +14,21 @@ import { createInterface } from "node:readline";
 import assert from "node:assert/strict";
 
 const mode = process.argv[2];
-assert(["vite", "dotnet"].includes(mode), "Select vite or dotnet");
+assert(["vite", "dotnet", "ssh"].includes(mode), "Select vite, dotnet or ssh");
 const dir = await mkdtemp(join(tmpdir(), "wlc-dev-"));
 const share = join(dir, "shared");
 try {
   await mkdir(share);
-  await copyFile("fixtures/development.sh", join(share, "run.sh"));
+  const key = join(dir, "client");
+  const ssh = mode === "ssh";
+  if (ssh) {
+    execFileSync("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-f", key]);
+    await copyFile(key + ".pub", join(share, "client.pub"));
+  }
+  await copyFile(
+    ssh ? "fixtures/ssh.sh" : "fixtures/development.sh",
+    join(share, "run.sh"),
+  );
   const vm = spawn(
     process.execPath,
     [
@@ -28,7 +44,7 @@ try {
       "--mount",
       share + ":/work",
       "--forward",
-      "18081:8080",
+      ssh ? "18222:2222" : "18081:8080",
       "--input-delay",
       "10",
       "--input",
@@ -37,17 +53,59 @@ try {
     { cwd: dir, stdio: ["ignore", "pipe", "pipe"], timeout: 1500000 },
   );
   let passed = false;
+  let verified = !ssh;
   vm.stderr.resume();
   const done = once(vm, "close");
   for await (const line of createInterface({ input: vm.stdout })) {
     const match = line.match(/WLC (stage|result|passed) [a-z0-9 ._-]+$/);
-    if (match) console.log(match[0]);
+    if (match) {
+      console.log(match[0]);
+      if (process.env.GITHUB_ACTIONS === "true")
+        console.log("::notice::" + match[0]);
+    }
+    if (ssh && match?.[0] === "WLC stage listening") {
+      try {
+        const pub = (await readFile(join(share, "host.pub"), "utf8")).trim();
+        assert(/^ssh-ed25519 [a-zA-Z0-9+/=]+( [^\r\n]*)?$/.test(pub));
+        await writeFile(
+          join(dir, "known_hosts"),
+          "[127.0.0.1]:18222 " + pub + "\n",
+        );
+        const response = execFileSync(
+          "ssh",
+          [
+            "-F",
+            "none",
+            "-i",
+            "client",
+            "-p",
+            "18222",
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "IdentitiesOnly=yes",
+            "-o",
+            "StrictHostKeyChecking=yes",
+            "-o",
+            "UserKnownHostsFile=known_hosts",
+            "user@127.0.0.1",
+            "cd /work && test -r run.sh && uname -m && touch verified",
+          ],
+          { cwd: dir, encoding: "utf8", timeout: 30000, stdio: "pipe" },
+        );
+        assert.equal(response.trim(), "aarch64");
+        verified = true;
+      } catch {
+        console.error("SSH key verification or remote command failed");
+        continue;
+      }
+    }
     if (line === "WLC passed " + mode) passed = true;
   }
   const [code] = await done;
   assert(!vm.killed, "timeout: inconclusive");
   assert.equal(code, 0, "guest startup or shutdown failed");
-  assert(passed, "guest probe incomplete; see last stage");
+  assert(verified && passed, "guest probe incomplete; see last stage");
 } finally {
   await rm(dir, { recursive: true, force: true, maxRetries: 3 });
 }
