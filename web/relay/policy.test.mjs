@@ -16,6 +16,7 @@ test("opt-in grammar: limited default, exact domains, descendants, and explicit 
     "registry-1.docker.io",
     "auth.docker.io",
     "production.cloudfront.docker.com",
+    "docker-images-prod.s3.dualstack.us-east-1.amazonaws.com",
     "docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com",
   ]);
   assert.ok(!hostAllowed(defaults, "hub.docker.com"));
