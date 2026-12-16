@@ -1,0 +1,3226 @@
+{
+  "format": "wlc-debian-source-inventory-v1",
+  "snapshot": "20261116T000000Z",
+  "guestImageSha256": "15c80aff5089bf6cbcd82964bcecafa1bea5086aa526170bcbd4974b947cdf78",
+  "packages": [
+    {
+      "package": "acl",
+      "version": "2.3.2-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/a/acl",
+      "files": [
+        {
+          "name": "acl_2.3.2-2.debian.tar.xz",
+          "sha256": "e27b6e194c0a7554595d76f96acdceb800631bdc46c36457b73bc7e4a0c5f2ee",
+          "size": 24296
+        },
+        {
+          "name": "acl_2.3.2-2.dsc",
+          "sha256": "1f42130ccb5442fe2db2aee1dcc03c51a31512dd2519a38e8fc9270c5abbc807",
+          "size": 2604
+        },
+        {
+          "name": "acl_2.3.2.orig.tar.xz",
+          "sha256": "97203a72cae99ab89a067fe2210c1cbf052bc492b479eca7d226d9830883b0bd",
+          "size": 371680
+        },
+        {
+          "name": "acl_2.3.2.orig.tar.xz.asc",
+          "sha256": "184c6a903490885a096095db67b433a04542c6569f167cbe8115268c0f227273",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "apparmor",
+      "version": "4.1.0-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/a/apparmor",
+      "files": [
+        {
+          "name": "apparmor_4.1.0-1.debian.tar.xz",
+          "sha256": "85d693ea43458bd07a98fe9504ae6a2da309cb5820eef62871e1a6ed43d34084",
+          "size": 93168
+        },
+        {
+          "name": "apparmor_4.1.0-1.dsc",
+          "sha256": "db02d7e4a32280d01ee91aaf5b38f31a9b12f3ebf187c74ccd5f903dbde32b50",
+          "size": 3269
+        },
+        {
+          "name": "apparmor_4.1.0.orig.tar.gz",
+          "sha256": "c4422381941a6f30b7a5c9ee1defb7bc4efe3adbee3f99d642aa6e9bb8bcffcf",
+          "size": 8496942
+        },
+        {
+          "name": "apparmor_4.1.0.orig.tar.gz.asc",
+          "sha256": "9c606402ec543f494c43ee9707f993da21a0ac68dccd8cdd4ca3e308b436addb",
+          "size": 870
+        }
+      ]
+    },
+    {
+      "package": "apt",
+      "version": "3.0.4",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian-security",
+      "suite": "trixie-security",
+      "directory": "pool/updates/main/a/apt",
+      "files": [
+        {
+          "name": "apt_3.0.4.dsc",
+          "sha256": "efc029dbfb0e264dfb38a8bf34398a8d3709cd35a463c270153b59e2e4ffb404",
+          "size": 3091
+        },
+        {
+          "name": "apt_3.0.4.tar.xz",
+          "sha256": "e853aec49afbe520ebcd4dbcbc98e1c55262c6bf1c119cf43e6aec69752443c6",
+          "size": 2423460
+        }
+      ]
+    },
+    {
+      "package": "attr",
+      "version": "1:2.5.2-3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/a/attr",
+      "files": [
+        {
+          "name": "attr_2.5.2-3.debian.tar.xz",
+          "sha256": "153f98c87575277ea021e24dae36293b7738699174438a2060b47e8312b771e3",
+          "size": 32260
+        },
+        {
+          "name": "attr_2.5.2-3.dsc",
+          "sha256": "c2ae3e15db059029030ddf4fdac179d8f90d423f2310a6ef8c745ba28ac18b0a",
+          "size": 2576
+        },
+        {
+          "name": "attr_2.5.2.orig.tar.xz",
+          "sha256": "f2e97b0ab7ce293681ab701915766190d607a1dba7fae8a718138150b700a70b",
+          "size": 334180
+        },
+        {
+          "name": "attr_2.5.2.orig.tar.xz.asc",
+          "sha256": "eeac729088d3c6379e91b7596cb3582e46b047c47f0fa3c5c77f9c9e84dc3a4c",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "audit",
+      "version": "1:4.0.2-2+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/a/audit",
+      "files": [
+        {
+          "name": "audit_4.0.2-2+deb13u1.debian.tar.xz",
+          "sha256": "ab39cb2d6dc6b0440da37f085b643dffc86d8cc5370b5cc6502d36b53edaa862",
+          "size": 25008
+        },
+        {
+          "name": "audit_4.0.2-2+deb13u1.dsc",
+          "sha256": "f72198219d4a50967e328a143c9c0a7ba981c8f3790b2880465b8a80ac33850e",
+          "size": 2761
+        },
+        {
+          "name": "audit_4.0.2.orig.tar.gz",
+          "sha256": "d5d1b5d50ee4a2d0d17875bc6ae6bd6a7d5b34d9557ea847a39faec531faaa0a",
+          "size": 1198769
+        }
+      ]
+    },
+    {
+      "package": "base-files",
+      "version": "13.8+deb13u7",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/b/base-files",
+      "files": [
+        {
+          "name": "base-files_13.8+deb13u7.dsc",
+          "sha256": "6240b5a02fc32bd6d925bb7776e00c467e80d930f8cf3c4a20c299ce692dc7e4",
+          "size": 1247
+        },
+        {
+          "name": "base-files_13.8+deb13u7.tar.xz",
+          "sha256": "be32803b9408ac9aa46b96f68c83ee45e88d04d89854a87999986efc4cb34c69",
+          "size": 83444
+        }
+      ]
+    },
+    {
+      "package": "base-passwd",
+      "version": "3.6.7",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/b/base-passwd",
+      "files": [
+        {
+          "name": "base-passwd_3.6.7.dsc",
+          "sha256": "23dafe71f85d7595d9e20efba17729c1c975a33bd469cf09bfad9e96b1f542f3",
+          "size": 1891
+        },
+        {
+          "name": "base-passwd_3.6.7.tar.xz",
+          "sha256": "cf869870fed7862b57bfa9e99cd5cd6f365e2349705a1b65af7fc182629bd1ab",
+          "size": 60872
+        }
+      ]
+    },
+    {
+      "package": "bash",
+      "version": "5.2.37-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/b/bash",
+      "files": [
+        {
+          "name": "bash_5.2.37-2.debian.tar.xz",
+          "sha256": "42e03ef523258b61fa765b8c9719d7bf461f2a274260d07fbe45ca7e4627923a",
+          "size": 88360
+        },
+        {
+          "name": "bash_5.2.37-2.dsc",
+          "sha256": "7e5f6d5a26093e812f8841d5cf3245054102e86986017d8edd859417b03707f9",
+          "size": 2162
+        },
+        {
+          "name": "bash_5.2.37.orig.tar.xz",
+          "sha256": "370704c9c859f4060b7df19055e43bb9b5fa09d887699cf6ba87885c5485d36a",
+          "size": 5600932
+        }
+      ]
+    },
+    {
+      "package": "brotli",
+      "version": "1.1.0-2+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian-security",
+      "suite": "trixie-security",
+      "directory": "pool/updates/main/b/brotli",
+      "files": [
+        {
+          "name": "brotli_1.1.0-2+deb13u1.debian.tar.xz",
+          "sha256": "848994612c6eb5e413d7df0e307ec7661855f5383c8cd10507e890fb7ee809ff",
+          "size": 7764
+        },
+        {
+          "name": "brotli_1.1.0-2+deb13u1.dsc",
+          "sha256": "64a1cd7422150e5c639d9892d6ffa837438b341f521e68ac4e75f6ef4eca49a2",
+          "size": 2469
+        },
+        {
+          "name": "brotli_1.1.0.orig.tar.gz",
+          "sha256": "10973f4b4199eafa1d5735ef661ddb2ec2f97319ee9fd1824d4aabe08cff5265",
+          "size": 512036
+        }
+      ]
+    },
+    {
+      "package": "busybox",
+      "version": "1:1.37.0-6",
+      "scope": [
+        "browser-docker"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/b/busybox",
+      "files": [
+        {
+          "name": "busybox_1.37.0-6.debian.tar.xz",
+          "sha256": "10b2cd64b41c26ae134e1cd6135b68575bbe79356c20985f35e32f32a1746c34",
+          "size": 65032
+        },
+        {
+          "name": "busybox_1.37.0-6.dsc",
+          "sha256": "3ba2c096eef0c391f744f093edbe0df7b21ab118652487cc076818e92cb57e8e",
+          "size": 2279
+        },
+        {
+          "name": "busybox_1.37.0.orig.tar.bz2",
+          "sha256": "3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4",
+          "size": 2565764
+        }
+      ]
+    },
+    {
+      "package": "bzip2",
+      "version": "1.0.8-6",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/b/bzip2",
+      "files": [
+        {
+          "name": "bzip2_1.0.8-6.debian.tar.bz2",
+          "sha256": "648ed0dac9a041ba6951e0cca521628aa39947cefee78139f7b934a5dc502095",
+          "size": 26991
+        },
+        {
+          "name": "bzip2_1.0.8-6.dsc",
+          "sha256": "cd3bfd77254a6b5ef1be144bdc90a0dd374bc8206afd98ba4abf828741b79820",
+          "size": 1604
+        },
+        {
+          "name": "bzip2_1.0.8.orig.tar.gz",
+          "sha256": "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269",
+          "size": 810029
+        }
+      ]
+    },
+    {
+      "package": "ca-certificates",
+      "version": "20250419+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian-security",
+      "suite": "trixie-security",
+      "directory": "pool/updates/main/c/ca-certificates",
+      "files": [
+        {
+          "name": "ca-certificates_20250419+deb13u1.dsc",
+          "sha256": "347487e99c0b9f09150c8d78ad03e3552545c3904d5e0d7f731ef2ef79d484d4",
+          "size": 1924
+        },
+        {
+          "name": "ca-certificates_20250419+deb13u1.tar.xz",
+          "sha256": "1b2e3d0b90cfc62ac8033d64e18ea4649fbb2a01c937c9ac9d36e762da6b9446",
+          "size": 277284
+        }
+      ]
+    },
+    {
+      "package": "cdebconf",
+      "version": "0.280",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/c/cdebconf",
+      "files": [
+        {
+          "name": "cdebconf_0.280.dsc",
+          "sha256": "36cdaa45fca445d2164fbdd81faad9918d748fa703678d8af237354d5744b1d1",
+          "size": 2703
+        },
+        {
+          "name": "cdebconf_0.280.tar.xz",
+          "sha256": "c42115131939845e452a323ceded937efad3b2e3e1b80a1a186f9d5c494a43a2",
+          "size": 286132
+        }
+      ]
+    },
+    {
+      "package": "containerd",
+      "version": "1.7.24~ds1-6+deb13u1",
+      "scope": [
+        "browser-docker"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/c/containerd",
+      "files": [
+        {
+          "name": "containerd_1.7.24~ds1-6+deb13u1.debian.tar.xz",
+          "sha256": "f1941ebb04925fc2d5f0260a100ac7e3af76e4e75d1989cdfb57a607e6d9420f",
+          "size": 36856
+        },
+        {
+          "name": "containerd_1.7.24~ds1-6+deb13u1.dsc",
+          "sha256": "466e6b029e2abcd1c9614043097cddd18d2383539a145be2cca1a33520d39532",
+          "size": 5072
+        },
+        {
+          "name": "containerd_1.7.24~ds1.orig.tar.xz",
+          "sha256": "e35d88a79245e807aebf5d45eb17083c10cf54ad8b226c60c193a0fe0bbf5965",
+          "size": 1799264
+        }
+      ]
+    },
+    {
+      "package": "coreutils",
+      "version": "9.7-3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/c/coreutils",
+      "files": [
+        {
+          "name": "coreutils_9.7-3.debian.tar.xz",
+          "sha256": "483f77876a080577f63da1d004cc1cf17d16df65d6925aefdd3294c6101eccfb",
+          "size": 26820
+        },
+        {
+          "name": "coreutils_9.7-3.dsc",
+          "sha256": "c3a207e3aaad165765c7a6fab89045f5fd20035fea6830b9f9ebbb92ebfbff89",
+          "size": 2122
+        },
+        {
+          "name": "coreutils_9.7.orig.tar.xz",
+          "sha256": "e8bb26ad0293f9b5a1fc43fb42ba970e312c66ce92c1b0b16713d7500db251bf",
+          "size": 6158960
+        },
+        {
+          "name": "coreutils_9.7.orig.tar.xz.asc",
+          "sha256": "5070e9428bd372a7fa1f66b395b81092bb40c98f9f56a2e2bc55c47fd387e901",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "crun",
+      "version": "1.21-1",
+      "scope": [
+        "browser-docker"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/c/crun",
+      "files": [
+        {
+          "name": "crun_1.21-1.debian.tar.xz",
+          "sha256": "a382dd0713c451f27987b45bc7a3aed8c23cbe9c2478ecae0f4b932bd13c5a67",
+          "size": 19112
+        },
+        {
+          "name": "crun_1.21-1.dsc",
+          "sha256": "f513b39c99ca94d5e054c922c9407bb8aeee461ff8385953848a4bc2ebb6189d",
+          "size": 2425
+        },
+        {
+          "name": "crun_1.21.orig.tar.gz",
+          "sha256": "4bfb700e764a4804a4de3ecf07753f4c391005356d60356df65d80ae0914c486",
+          "size": 1788933
+        },
+        {
+          "name": "crun_1.21.orig.tar.gz.asc",
+          "sha256": "5817d5f11912ab5d68a6f41a96fac06ad26c110b877aa6785ae6c795c0393be9",
+          "size": 484
+        }
+      ]
+    },
+    {
+      "package": "curl",
+      "version": "8.14.1-2+deb13u7",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian-security",
+      "suite": "trixie-security",
+      "directory": "pool/updates/main/c/curl",
+      "files": [
+        {
+          "name": "curl_8.14.1-2+deb13u7.debian.tar.xz",
+          "sha256": "e0f627ee2b9ae61078b2835edc25c8b94a0b57e180a1bc72dd8636ef260c370b",
+          "size": 75756
+        },
+        {
+          "name": "curl_8.14.1-2+deb13u7.dsc",
+          "sha256": "a559b829ff852b2ee1ac0e448b5d9c18e0f94875bc820d037609d4d807ac6f57",
+          "size": 3263
+        },
+        {
+          "name": "curl_8.14.1.orig.tar.gz",
+          "sha256": "6766ada7101d292b42b8b15681120acd68effa4a9660935853cf6d61f0d984d4",
+          "size": 4250332
+        },
+        {
+          "name": "curl_8.14.1.orig.tar.gz.asc",
+          "sha256": "39cc2ec8ddc39d04e3e7101bbed46d858d0875cbb297a6bfa20959fa2bc7d5c7",
+          "size": 488
+        }
+      ]
+    },
+    {
+      "package": "cyrus-sasl2",
+      "version": "2.1.28+dfsg1-9",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/c/cyrus-sasl2",
+      "files": [
+        {
+          "name": "cyrus-sasl2_2.1.28+dfsg1-9.debian.tar.xz",
+          "sha256": "8215afa01ee2907da0a650bfa6b9cf0fae12f2611a098eedd853b5e71adf6623",
+          "size": 99180
+        },
+        {
+          "name": "cyrus-sasl2_2.1.28+dfsg1-9.dsc",
+          "sha256": "179cda376ee9f9a54098f902174299dd183ae78c703f72b86bd4c3297db4c153",
+          "size": 3306
+        },
+        {
+          "name": "cyrus-sasl2_2.1.28+dfsg1.orig.tar.xz",
+          "sha256": "e796a5d85d1a85e1b433d43504e467f9075c7ebc0b45730a3996cf11b1deada4",
+          "size": 794540
+        }
+      ]
+    },
+    {
+      "package": "dash",
+      "version": "0.5.12-12",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/d/dash",
+      "files": [
+        {
+          "name": "dash_0.5.12-12.debian.tar.xz",
+          "sha256": "a278acb5d9a1f5d9a086d36a547287cbf3105b8f33c0e62d86d264decf5ba1ad",
+          "size": 47300
+        },
+        {
+          "name": "dash_0.5.12-12.dsc",
+          "sha256": "589efc4d87a4ae4745c273bdb33198d7c4f28a71736a8ece81d3677cf9c6e5ce",
+          "size": 1460
+        },
+        {
+          "name": "dash_0.5.12.orig.tar.gz",
+          "sha256": "6a474ac46e8b0b32916c4c60df694c82058d3297d8b385b74508030ca4a8f28a",
+          "size": 246054
+        }
+      ]
+    },
+    {
+      "package": "db5.3",
+      "version": "5.3.28+dfsg2-9",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/d/db5.3",
+      "files": [
+        {
+          "name": "db5.3_5.3.28+dfsg2-9.debian.tar.xz",
+          "sha256": "21fe6ee0491c83d0c34fe52e0e0e423946172eff68262584a0cc8ef880c36b74",
+          "size": 36412
+        },
+        {
+          "name": "db5.3_5.3.28+dfsg2-9.dsc",
+          "sha256": "045f392c75dffc9d4f3bd44978b90ca8d45b935cf0ae4202bf79a760f2ce07b1",
+          "size": 2373
+        },
+        {
+          "name": "db5.3_5.3.28+dfsg2.orig.tar.xz",
+          "sha256": "ad41b507415dec8316e828b2230242af2251d2c86eefa3c7aa9ef47c5239ef33",
+          "size": 21287688
+        }
+      ]
+    },
+    {
+      "package": "dbus",
+      "version": "1.16.2-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/d/dbus",
+      "files": [
+        {
+          "name": "dbus_1.16.2-2.debian.tar.xz",
+          "sha256": "f774fe3bd1ac24265e17c70999bfa26a92a15f2fb72e1fb8c64fa5d436fb9119",
+          "size": 66364
+        },
+        {
+          "name": "dbus_1.16.2-2.dsc",
+          "sha256": "4bc35ba286891589d8ed9368da3d81db2a4d387144919850e4ea8e9ae2cf0364",
+          "size": 3712
+        },
+        {
+          "name": "dbus_1.16.2.orig.tar.xz",
+          "sha256": "0ba2a1a4b16afe7bceb2c07e9ce99a8c2c3508e5dec290dbb643384bd6beb7e2",
+          "size": 1115644
+        },
+        {
+          "name": "dbus_1.16.2.orig.tar.xz.asc",
+          "sha256": "108723e6bb2b0655abcb8ec7b06d27918bd7ac215f835ba086b45f9780cb529b",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "debconf",
+      "version": "1.5.91",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/d/debconf",
+      "files": [
+        {
+          "name": "debconf_1.5.91.dsc",
+          "sha256": "1aa3ceaef24ef533cfffe7f9ca750c6325dbaea86a7abca77cb4439ceae930d8",
+          "size": 2035
+        },
+        {
+          "name": "debconf_1.5.91.tar.xz",
+          "sha256": "18f3f43924ccc870be483d7c5f1a9be59e51ae1da403059d654666b5a175bf15",
+          "size": 609964
+        }
+      ]
+    },
+    {
+      "package": "debian-archive-keyring",
+      "version": "2025.1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/d/debian-archive-keyring",
+      "files": [
+        {
+          "name": "debian-archive-keyring_2025.1.dsc",
+          "sha256": "09604bd8d4562a1e942e5d1a19a6b82447cbdeb2e7c7f0df7c32a2503647ea47",
+          "size": 1267
+        },
+        {
+          "name": "debian-archive-keyring_2025.1.tar.xz",
+          "sha256": "2d019c3fa19c42da4d37571e473c296286dad0214cb3bd5cafd99f04a8bf5471",
+          "size": 138248
+        }
+      ]
+    },
+    {
+      "package": "debianutils",
+      "version": "5.23.2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/d/debianutils",
+      "files": [
+        {
+          "name": "debianutils_5.23.2.dsc",
+          "sha256": "471b65deec232bb033f3e3e06d5bf64dac0ced474c6fd61d41538f3f3de876f8",
+          "size": 1908
+        },
+        {
+          "name": "debianutils_5.23.2.tar.xz",
+          "sha256": "79e524b7526dba2ec5c409d0ee52ebec135815cf5b2907375d444122e0594b69",
+          "size": 82376
+        }
+      ]
+    },
+    {
+      "package": "diffutils",
+      "version": "1:3.10-4",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/d/diffutils",
+      "files": [
+        {
+          "name": "diffutils_3.10-4.debian.tar.xz",
+          "sha256": "8588b6ffb897ccff46c583e58ef50500b2511eee41949b21e8afa5439712c2c7",
+          "size": 14304
+        },
+        {
+          "name": "diffutils_3.10-4.dsc",
+          "sha256": "087b414ddfc92161a30186926bc4b4ac02c7cba589b0323561cacd54c8b48392",
+          "size": 1875
+        },
+        {
+          "name": "diffutils_3.10.orig.tar.xz",
+          "sha256": "90e5e93cc724e4ebe12ede80df1634063c7a855692685919bfe60b556c9bd09e",
+          "size": 1624240
+        },
+        {
+          "name": "diffutils_3.10.orig.tar.xz.asc",
+          "sha256": "a94faf8f1baa04ff220f7b2ccb137c16337284e023ebc4a1d5df475c08d810f7",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "docker.io",
+      "version": "26.1.5+dfsg1-9+deb13u1",
+      "scope": [
+        "browser-docker"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/d/docker.io",
+      "files": [
+        {
+          "name": "docker.io_26.1.5+dfsg1-9+deb13u1.debian.tar.xz",
+          "sha256": "a579e61d4a60407d52347bb2af497cc16eeb964b9a7ebe3445ea854f5b9d8ee2",
+          "size": 71544
+        },
+        {
+          "name": "docker.io_26.1.5+dfsg1-9+deb13u1.dsc",
+          "sha256": "7cd1bd886b554122c10bb45f8f9426c84f1045a2736a0d6c2f469eb5b23767e5",
+          "size": 7997
+        },
+        {
+          "name": "docker.io_26.1.5+dfsg1.orig-buildkit.tar.xz",
+          "sha256": "3a4a472c237b1caf456aac2cae810fea2b4fae9d0e9e71af5540645b510ff10c",
+          "size": 1406148
+        },
+        {
+          "name": "docker.io_26.1.5+dfsg1.orig-cli.tar.xz",
+          "sha256": "477e396c50ea9e617cf6a9d70eef9509e587508faeaa5ab8e0304d600612c11b",
+          "size": 1176732
+        },
+        {
+          "name": "docker.io_26.1.5+dfsg1.orig.tar.xz",
+          "sha256": "e06baad2dbca2a79d3569ee358a4442cf9e550a355872484631860941bee73c9",
+          "size": 4443500
+        }
+      ]
+    },
+    {
+      "package": "dpkg",
+      "version": "1.22.22",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/d/dpkg",
+      "files": [
+        {
+          "name": "dpkg_1.22.22.dsc",
+          "sha256": "fc481d9b87cd4416cd55673cc1fa716b57480a6b23253ac0d87c1abbfad4c964",
+          "size": 3449
+        },
+        {
+          "name": "dpkg_1.22.22.tar.xz",
+          "sha256": "d5ea9f132deec8030b50ab2a02ade2b49f0c7a195805a302c8301156fe833a57",
+          "size": 5746724
+        }
+      ]
+    },
+    {
+      "package": "e2fsprogs",
+      "version": "1.47.2-3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/e/e2fsprogs",
+      "files": [
+        {
+          "name": "e2fsprogs_1.47.2-3.debian.tar.xz",
+          "sha256": "5517aae5ce5196e49fa314492f0639ad7a1692c9521d703b6c81acff77a1564e",
+          "size": 103684
+        },
+        {
+          "name": "e2fsprogs_1.47.2-3.dsc",
+          "sha256": "860abb653ecbe01a11bb7e41c9e09a45e83847bffa585f7a3d3c0f9401c9d4bb",
+          "size": 3035
+        },
+        {
+          "name": "e2fsprogs_1.47.2.orig.tar.gz",
+          "sha256": "6dcd67ff9d8b13274ba3f088e4318be4f5b71412cd863524423fc49d39a6371f",
+          "size": 9996725
+        },
+        {
+          "name": "e2fsprogs_1.47.2.orig.tar.gz.asc",
+          "sha256": "2063f62a198dd3df21f789c990c2cf9b4a5de24ed55f0b78d86e97e98daffc9d",
+          "size": 488
+        }
+      ]
+    },
+    {
+      "package": "elfutils",
+      "version": "0.192-4",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/e/elfutils",
+      "files": [
+        {
+          "name": "elfutils_0.192-4.debian.tar.xz",
+          "sha256": "a18efee3ae99ea25e10a0b8c4b731a28dee685361ae89ea8136e9065c86c8942",
+          "size": 44456
+        },
+        {
+          "name": "elfutils_0.192-4.dsc",
+          "sha256": "37d101658c45a25afc15d2053a1378df2381dadbb368e262ede2cea79241779f",
+          "size": 3314
+        },
+        {
+          "name": "elfutils_0.192.orig.tar.bz2",
+          "sha256": "616099beae24aba11f9b63d86ca6cc8d566d968b802391334c91df54eab416b4",
+          "size": 11913897
+        }
+      ]
+    },
+    {
+      "package": "expat",
+      "version": "2.9.0-1~deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian-security",
+      "suite": "trixie-security",
+      "directory": "pool/updates/main/e/expat",
+      "files": [
+        {
+          "name": "expat_2.9.0-1~deb13u1.debian.tar.xz",
+          "sha256": "0c1575a3dc3d039f9e6751821efcdfd5246e04c6af4939defa01226d94541fba",
+          "size": 14348
+        },
+        {
+          "name": "expat_2.9.0-1~deb13u1.dsc",
+          "sha256": "09fe168e2186a2672e077d9fda02287b51fa08f73914fcc425b3307b503df8ff",
+          "size": 2157
+        },
+        {
+          "name": "expat_2.9.0.orig.tar.gz",
+          "sha256": "6e8ce7b52ebbaa423c59becc7cf1e6875c42e49228c062ac8123c10e700cec27",
+          "size": 8488503
+        }
+      ]
+    },
+    {
+      "package": "findutils",
+      "version": "4.10.0-3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/f/findutils",
+      "files": [
+        {
+          "name": "findutils_4.10.0-3.debian.tar.xz",
+          "sha256": "7d19668508523a6fcfb7731f5646305a8b1a00a3105ee3f0a5f167adf93a8a46",
+          "size": 33364
+        },
+        {
+          "name": "findutils_4.10.0-3.dsc",
+          "sha256": "fa6b67056d9e5b4d8edbfc8ab95ac15ac769b140284426973f6a1ef07a4594ec",
+          "size": 2291
+        },
+        {
+          "name": "findutils_4.10.0.orig.tar.xz",
+          "sha256": "1387e0b67ff247d2abde998f90dfbf70c1491391a59ddfecb8ae698789f0a4f5",
+          "size": 2240712
+        },
+        {
+          "name": "findutils_4.10.0.orig.tar.xz.asc",
+          "sha256": "7f53670eea6bd114e014571221eb652855c1129a3ed99f2a9257c2a313cc216f",
+          "size": 488
+        }
+      ]
+    },
+    {
+      "package": "fontconfig",
+      "version": "2.15.0-2.3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/f/fontconfig",
+      "files": [
+        {
+          "name": "fontconfig_2.15.0-2.3.debian.tar.xz",
+          "sha256": "af8e98e3801427f8957f86dc18303fcfbae329c0fab5bc06b5d5a0d26a53295f",
+          "size": 59516
+        },
+        {
+          "name": "fontconfig_2.15.0-2.3.dsc",
+          "sha256": "d5c3b910e470fdd00048813863f2e25e330c61b5cb3c795edf30cb3c52a657d0",
+          "size": 2673
+        },
+        {
+          "name": "fontconfig_2.15.0.orig.tar.xz",
+          "sha256": "63a0658d0e06e0fa886106452b58ef04f21f58202ea02a94c39de0d3335d7c0e",
+          "size": 1447820
+        }
+      ]
+    },
+    {
+      "package": "fonts-dejavu",
+      "version": "2.37-8",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/f/fonts-dejavu",
+      "files": [
+        {
+          "name": "fonts-dejavu_2.37-8.debian.tar.xz",
+          "sha256": "2401402245dec8a59fc5f0f8eff76d203a38440797f7f223e1d044e07c2d41fb",
+          "size": 13176
+        },
+        {
+          "name": "fonts-dejavu_2.37-8.dsc",
+          "sha256": "219f7f8fba98827caaa296520730171ec230d3090ed8b6d663edb66839b48847",
+          "size": 2156
+        },
+        {
+          "name": "fonts-dejavu_2.37.orig.tar.bz2",
+          "sha256": "4b21c5203f792343d5e90ab1cb0cf07e99887218abe3d83cd9a98cea9085e799",
+          "size": 12050109
+        }
+      ]
+    },
+    {
+      "package": "freetype",
+      "version": "2.13.3+dfsg-1+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/f/freetype",
+      "files": [
+        {
+          "name": "freetype_2.13.3+dfsg-1+deb13u1.debian.tar.xz",
+          "sha256": "e7a07cad1b9c803457ec310bc87132429f52171c89f9126c09eb62e203c8c84b",
+          "size": 44488
+        },
+        {
+          "name": "freetype_2.13.3+dfsg-1+deb13u1.dsc",
+          "sha256": "8aa6e936f4b8ce5b1ac530d3c1bc7c5c36e6432ef81385c29ce649a3ed79e8cd",
+          "size": 3691
+        },
+        {
+          "name": "freetype_2.13.3+dfsg.orig-ft2demos.tar.xz",
+          "sha256": "8775e5ffded1a885ba2ccb3ea0e82c73306a03b764080c3e4c79da15b5c9a28a",
+          "size": 342404
+        },
+        {
+          "name": "freetype_2.13.3+dfsg.orig-ft2demos.tar.xz.asc",
+          "sha256": "931bfa17e59c0ec7db391160f43977e0907f36ea3c39d7e6063731cd4612dd51",
+          "size": 833
+        },
+        {
+          "name": "freetype_2.13.3+dfsg.orig-ft2docs.tar.xz",
+          "sha256": "b7b66149bea769e226fd3d6d1eee6160e5b6beb4249b088071434fbe85fd1070",
+          "size": 2173852
+        },
+        {
+          "name": "freetype_2.13.3+dfsg.orig-ft2docs.tar.xz.asc",
+          "sha256": "65c66aec6244d247540430b21d3e80b677f1361906347a5be7fad371d46655da",
+          "size": 833
+        },
+        {
+          "name": "freetype_2.13.3+dfsg.orig.tar.xz",
+          "sha256": "686ec73cbf6783b245dd068a09ce807b729ac0f8a46dd70f7867923c32fdf4de",
+          "size": 2201416
+        }
+      ]
+    },
+    {
+      "package": "gcc-14",
+      "version": "14.2.0-19",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/g/gcc-14",
+      "files": [
+        {
+          "name": "gcc-14_14.2.0-19.debian.tar.xz",
+          "sha256": "31cbab4bafa48aa1c540497bd8098cbcf98e673778f927651ed944709f687781",
+          "size": 2577016
+        },
+        {
+          "name": "gcc-14_14.2.0-19.dsc",
+          "sha256": "7db1e202cce66617e9134a662c877a3a773de5b612fd52179815877e0ecfb847",
+          "size": 47347
+        },
+        {
+          "name": "gcc-14_14.2.0.orig.tar.gz",
+          "sha256": "e162a5ef3f0077ecae598c6556908d2ab80841532df3398072a96a6df6e6aa29",
+          "size": 94299633
+        }
+      ]
+    },
+    {
+      "package": "glibc",
+      "version": "2.41-12+deb13u4",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/g/glibc",
+      "files": [
+        {
+          "name": "glibc_2.41-12+deb13u4.debian.tar.xz",
+          "sha256": "dda4153511bfd543502d18e5bc9323110996fe9c531f14ae3fad6eb17f027c7d",
+          "size": 499524
+        },
+        {
+          "name": "glibc_2.41-12+deb13u4.dsc",
+          "sha256": "0915324aa646bb99abfaa9aa6ecb734b30babd28454a3e51f3152912370fbd3e",
+          "size": 7576
+        },
+        {
+          "name": "glibc_2.41.orig.tar.xz",
+          "sha256": "f24aa441021121a79266f0d75242706cab8843a47901fefe74527491807f1998",
+          "size": 20323540
+        }
+      ]
+    },
+    {
+      "package": "gmp",
+      "version": "2:6.3.0+dfsg-3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/g/gmp",
+      "files": [
+        {
+          "name": "gmp_6.3.0+dfsg-3.debian.tar.xz",
+          "sha256": "1d890bbe25dd649d2ddba1926483176520e50f22115a00566f250b613b8c20ad",
+          "size": 19912
+        },
+        {
+          "name": "gmp_6.3.0+dfsg-3.dsc",
+          "sha256": "f7b64af28f52b7346bb8581e01d3c19daf769639345f234f8ae1e29c42171443",
+          "size": 2251
+        },
+        {
+          "name": "gmp_6.3.0+dfsg.orig.tar.xz",
+          "sha256": "bd2966e6d277f79328e894a5a9f3ba3fbf2ed2be81def5f48623e30c23fb1572",
+          "size": 1870556
+        }
+      ]
+    },
+    {
+      "package": "gnutls28",
+      "version": "3.8.9-3+deb13u4",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/g/gnutls28",
+      "files": [
+        {
+          "name": "gnutls28_3.8.9-3+deb13u4.debian.tar.xz",
+          "sha256": "f0b9c7d182072f0bbdb281304686aa6e2bfd343dadefa432ec4dab4893e9841f",
+          "size": 140880
+        },
+        {
+          "name": "gnutls28_3.8.9-3+deb13u4.dsc",
+          "sha256": "f1153e91212bdf60acf66cb62713ad4ed577f2e85f578a04df31a5619624c1e1",
+          "size": 3271
+        },
+        {
+          "name": "gnutls28_3.8.9.orig.tar.xz",
+          "sha256": "69e113d802d1670c4d5ac1b99040b1f2d5c7c05daec5003813c049b5184820ed",
+          "size": 6847364
+        },
+        {
+          "name": "gnutls28_3.8.9.orig.tar.xz.asc",
+          "sha256": "7631d47762865d4ef494492cca794cf0fe6a8be892a4aa02f362ae29006d3054",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "grep",
+      "version": "3.11-4",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/g/grep",
+      "files": [
+        {
+          "name": "grep_3.11-4.debian.tar.xz",
+          "sha256": "f10394b7589c58ca7de4b580692b1b59431f898cb2068e86222c174e093fdf49",
+          "size": 20468
+        },
+        {
+          "name": "grep_3.11-4.dsc",
+          "sha256": "dd6f8eb933bc05446e483f7792c8bf0a1aba9d498e65c6ccafe64e9bf27ac054",
+          "size": 1642
+        },
+        {
+          "name": "grep_3.11.orig.tar.xz",
+          "sha256": "1db2aedde89d0dea42b16d9528f894c8d15dae4e190b59aecc78f5a951276eab",
+          "size": 1703776
+        },
+        {
+          "name": "grep_3.11.orig.tar.xz.asc",
+          "sha256": "89ec23ffd59b68822732dc8204fc89883c3af30a90ae390feb94346d9d09a589",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "gzip",
+      "version": "1.13-1+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/g/gzip",
+      "files": [
+        {
+          "name": "gzip_1.13-1+deb13u1.debian.tar.xz",
+          "sha256": "ffc69d13290009f42dbb4d10a34839350eff3fdaf4be1fda03d10b238ba2f77d",
+          "size": 21364
+        },
+        {
+          "name": "gzip_1.13-1+deb13u1.dsc",
+          "sha256": "0c25763da4f7242fbe7e9185b69bcb3f986011b04446b66a84c52bbdf731d308",
+          "size": 1708
+        },
+        {
+          "name": "gzip_1.13.orig.tar.xz",
+          "sha256": "7454eb6935db17c6655576c2e1b0fabefd38b4d0936e0f87f48cd062ce91a057",
+          "size": 838248
+        }
+      ]
+    },
+    {
+      "package": "hostname",
+      "version": "3.25",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/h/hostname",
+      "files": [
+        {
+          "name": "hostname_3.25.dsc",
+          "sha256": "80aadf116c3423044be69a4cef8ba2766f412bd4d46a500aacb61f303c19c4ef",
+          "size": 1519
+        },
+        {
+          "name": "hostname_3.25.tar.xz",
+          "sha256": "5bb5d1be011158090157c9e7587ae5606c262a5020ecdc5caac6686b9910592e",
+          "size": 12804
+        }
+      ]
+    },
+    {
+      "package": "htop",
+      "version": "3.4.1-5",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/h/htop",
+      "files": [
+        {
+          "name": "htop_3.4.1-5.debian.tar.xz",
+          "sha256": "05a272d1bbba42d0d9d15e9cfa303fdcd8ff72e4e0fc1c68138bd847e5bbc278",
+          "size": 13556
+        },
+        {
+          "name": "htop_3.4.1-5.dsc",
+          "sha256": "02fea46afce92613d9951b47ae22edfc6eb9e09698ff4a846028061c23118619",
+          "size": 2140
+        },
+        {
+          "name": "htop_3.4.1.orig.tar.gz",
+          "sha256": "af9ec878f831b7c27d33e775c668ec79d569aa781861c995a0fbadc1bdb666cf",
+          "size": 427538
+        }
+      ]
+    },
+    {
+      "package": "init-system-helpers",
+      "version": "1.69~deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/i/init-system-helpers",
+      "files": [
+        {
+          "name": "init-system-helpers_1.69~deb13u1.dsc",
+          "sha256": "873082d72727267b6207e38df47e3002aeb0ed554f876db17c7bbfeb26174ee6",
+          "size": 2266
+        },
+        {
+          "name": "init-system-helpers_1.69~deb13u1.tar.xz",
+          "sha256": "bbd65c63420b6335b91cbf5daad9a70632a087657eb9078ea000f0a16c2d83da",
+          "size": 45852
+        }
+      ]
+    },
+    {
+      "package": "insserv",
+      "version": "1.26.0-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/i/insserv",
+      "files": [
+        {
+          "name": "insserv_1.26.0-1.debian.tar.xz",
+          "sha256": "304750201c25e95fa2291112fb732ee535ff5ee109e63c244524ed609fdbdcae",
+          "size": 36264
+        },
+        {
+          "name": "insserv_1.26.0-1.dsc",
+          "sha256": "7213ebc33a1975f98a0f4bb6b11fde0ec1b91643520f3233d00f40895b3e0c0e",
+          "size": 1957
+        },
+        {
+          "name": "insserv_1.26.0.orig.tar.gz",
+          "sha256": "660a352b0d9bd65b648e6e622e6892f2174a510744a1b65a1e804553315a1abc",
+          "size": 76827
+        }
+      ]
+    },
+    {
+      "package": "iproute2",
+      "version": "6.15.0-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/i/iproute2",
+      "files": [
+        {
+          "name": "iproute2_6.15.0-1.debian.tar.xz",
+          "sha256": "780375193dffeb85f310a918b806f2f4e480f76b815a1f0f1eac5d0488ea1a8f",
+          "size": 39920
+        },
+        {
+          "name": "iproute2_6.15.0-1.dsc",
+          "sha256": "2558690474d6cdda5e2c4022b520935623ddd41fbf8e936315e3f4314f6f21dd",
+          "size": 2348
+        },
+        {
+          "name": "iproute2_6.15.0.orig.tar.xz",
+          "sha256": "8041854a882583ad5263466736c9c8c68c74b1a35754ab770d23343f947528fb",
+          "size": 930908
+        }
+      ]
+    },
+    {
+      "package": "iptables",
+      "version": "1.8.11-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/i/iptables",
+      "files": [
+        {
+          "name": "iptables_1.8.11-2.debian.tar.xz",
+          "sha256": "59f5d10a7f95c4da660499bce38332f6d369a58863458b5fd1fb03ae1a801694",
+          "size": 29888
+        },
+        {
+          "name": "iptables_1.8.11-2.dsc",
+          "sha256": "c58e202f7a61a8a86aec499cacc443fb1ff4cdfa781a1c3641616e38f3e1f32c",
+          "size": 2934
+        },
+        {
+          "name": "iptables_1.8.11.orig.tar.xz",
+          "sha256": "d87303d55ef8c92bcad4dd3f978b26d272013642b029425775f5bad1009fe7b2",
+          "size": 649284
+        },
+        {
+          "name": "iptables_1.8.11.orig.tar.xz.asc",
+          "sha256": "bb1775b8a1b978ef96c0bde2e597d9f375848b38bc25143a91357e61e5d19144",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "jemalloc",
+      "version": "5.3.0-3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/j/jemalloc",
+      "files": [
+        {
+          "name": "jemalloc_5.3.0-3.debian.tar.xz",
+          "sha256": "9c71e65b798052e412478b2dce84226c95414f87bd15ed229d7f50cb531f1095",
+          "size": 16064
+        },
+        {
+          "name": "jemalloc_5.3.0-3.dsc",
+          "sha256": "e83aab73c22240f9600c1265fd3120649f2da95fc8196c8f5c254355aafad183",
+          "size": 2030
+        },
+        {
+          "name": "jemalloc_5.3.0.orig.tar.bz2",
+          "sha256": "2db82d1e7119df3e71b7640219b6dfe84789bc0537983c3b7ac4f7189aecfeaa",
+          "size": 736023
+        }
+      ]
+    },
+    {
+      "package": "keyutils",
+      "version": "1.6.3-6",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/k/keyutils",
+      "files": [
+        {
+          "name": "keyutils_1.6.3-6.debian.tar.xz",
+          "sha256": "6fc3c1217b8e92df9dff73e4919c45dff4ada5fd414ab57329af487f4476466a",
+          "size": 16588
+        },
+        {
+          "name": "keyutils_1.6.3-6.dsc",
+          "sha256": "e63869474c390d5d5bdee8492f7b2f4d6034ff10d8190da18593620c0f35fbf8",
+          "size": 2100
+        },
+        {
+          "name": "keyutils_1.6.3.orig.tar.gz",
+          "sha256": "a61d5706136ae4c05bd48f86186bcfdbd88dd8bd5107e3e195c924cfc1b39bb4",
+          "size": 137022
+        }
+      ]
+    },
+    {
+      "package": "krb5",
+      "version": "1.21.3-5+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/k/krb5",
+      "files": [
+        {
+          "name": "krb5_1.21.3-5+deb13u1.debian.tar.xz",
+          "sha256": "02b873b239fbe7ddf016dfe44deba4130673f4606c18c93da0622e2bc8500fb4",
+          "size": 105252
+        },
+        {
+          "name": "krb5_1.21.3-5+deb13u1.dsc",
+          "sha256": "d17d2840bc97fea2c2375245569ca67838a2b557ee083c6cbe42b129a317212c",
+          "size": 4189
+        },
+        {
+          "name": "krb5_1.21.3.orig.tar.gz",
+          "sha256": "b7a4cd5ead67fb08b980b21abd150ff7217e85ea320c9ed0c6dadd304840ad35",
+          "size": 9136145
+        },
+        {
+          "name": "krb5_1.21.3.orig.tar.gz.asc",
+          "sha256": "85047c935fe949ef2e275885451b168557b923dd13a5aab0ef8fe6acd27b94d7",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "less",
+      "version": "668-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/l/less",
+      "files": [
+        {
+          "name": "less_668-1.debian.tar.xz",
+          "sha256": "83e659f43c11ee8591685744cd71e6b99e8cb430224649ac98557068d881e4ce",
+          "size": 22332
+        },
+        {
+          "name": "less_668-1.dsc",
+          "sha256": "84c63a051999d30deab36131d98345d4277105dadfd5d7c63ffea6a631f498f1",
+          "size": 1889
+        },
+        {
+          "name": "less_668.orig.tar.gz",
+          "sha256": "2819f55564d86d542abbecafd82ff61e819a3eec967faa36cd3e68f1596a44b8",
+          "size": 649770
+        },
+        {
+          "name": "less_668.orig.tar.gz.asc",
+          "sha256": "5b24942fb8e4352fc22ddff6ccaa61eb978d590fb3eecd26591f5cca8965ab03",
+          "size": 195
+        }
+      ]
+    },
+    {
+      "package": "libbpf",
+      "version": "1.5.0-3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libb/libbpf",
+      "files": [
+        {
+          "name": "libbpf_1.5.0-3.debian.tar.xz",
+          "sha256": "b526c99fc75f632540306a958576fe3923890cba95d4999efc458784802da460",
+          "size": 9064
+        },
+        {
+          "name": "libbpf_1.5.0-3.dsc",
+          "sha256": "b8fdd3a9c58a13d13e9da0927062f1237303db3a804207e423ec4335119d3245",
+          "size": 1921
+        },
+        {
+          "name": "libbpf_1.5.0.orig.tar.gz",
+          "sha256": "53492aff6dd47e4da04ef5e672d753b9743848bdb38e9d90eafbe190b7983c44",
+          "size": 1036613
+        }
+      ]
+    },
+    {
+      "package": "libbsd",
+      "version": "0.12.2-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libb/libbsd",
+      "files": [
+        {
+          "name": "libbsd_0.12.2-2.debian.tar.xz",
+          "sha256": "36c878a32c1f190ca2cb474de5c6139990a6c029906493d3566770b1ebd569bf",
+          "size": 18688
+        },
+        {
+          "name": "libbsd_0.12.2-2.dsc",
+          "sha256": "01eb1d0c896096f9038213f5f00376ecfd1c0d1def21b7042f28ae070e4837e3",
+          "size": 2446
+        },
+        {
+          "name": "libbsd_0.12.2.orig.tar.xz",
+          "sha256": "b88cc9163d0c652aaf39a99991d974ddba1c3a9711db8f1b5838af2a14731014",
+          "size": 446032
+        },
+        {
+          "name": "libbsd_0.12.2.orig.tar.xz.asc",
+          "sha256": "620dc92f158ebe0a650c0e92214a8121b927276895dc9a1dcaa38f627fa0fcb0",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "libcap-ng",
+      "version": "0.8.5-4",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libc/libcap-ng",
+      "files": [
+        {
+          "name": "libcap-ng_0.8.5-4.debian.tar.xz",
+          "sha256": "f5d4e7f38bdbca87de77317ce95f973883081370ef257019b484e29e3368a20d",
+          "size": 7816
+        },
+        {
+          "name": "libcap-ng_0.8.5-4.dsc",
+          "sha256": "a5745b7d68a11068ae5beddcc7fbc94cd87dd81cb2d7495e7d48610603be3526",
+          "size": 1710
+        },
+        {
+          "name": "libcap-ng_0.8.5.orig.tar.gz",
+          "sha256": "e4be07fdd234f10b866433f224d183626003c65634ed0552b02e654a380244c2",
+          "size": 59265
+        }
+      ]
+    },
+    {
+      "package": "libcap2",
+      "version": "1:2.75-10+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libc/libcap2",
+      "files": [
+        {
+          "name": "libcap2_2.75-10+deb13u1.debian.tar.xz",
+          "sha256": "d375de2f743f112835fc0eef2a9c305c1109371954cf53e109b7f046fe58c1bc",
+          "size": 24628
+        },
+        {
+          "name": "libcap2_2.75-10+deb13u1.dsc",
+          "sha256": "cb6af220de216655ec55bb1f5abf3fa8f03e82c9956f120b313056e895c02ea6",
+          "size": 2714
+        },
+        {
+          "name": "libcap2_2.75.orig.tar.xz",
+          "sha256": "de4e7e064c9ba451d5234dd46e897d7c71c96a9ebf9a0c445bc04f4742d83632",
+          "size": 197868
+        },
+        {
+          "name": "libcap2_2.75.orig.tar.xz.asc",
+          "sha256": "c71b593e7c3160fd7f406641074d93462bbc4906c9243937a0e232f42d5c54d2",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "libevent",
+      "version": "2.1.13-stable-1~deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian-security",
+      "suite": "trixie-security",
+      "directory": "pool/updates/main/libe/libevent",
+      "files": [
+        {
+          "name": "libevent_2.1.13-stable-1~deb13u1.debian.tar.xz",
+          "sha256": "4fe2cae89d3596fb50381f68d1add2ca371f187b6f15c381e16e36e0f89b6102",
+          "size": 18148
+        },
+        {
+          "name": "libevent_2.1.13-stable-1~deb13u1.dsc",
+          "sha256": "3b463c05c4c3a59bffadb1aebbede846b182a96ecaf0f25a0d248e69315c17bc",
+          "size": 2366
+        },
+        {
+          "name": "libevent_2.1.13-stable.orig.tar.gz",
+          "sha256": "f7e9383b8c0baa81b687e5b5eecc01beefaf1b19b64151d95ed61647fe7a315c",
+          "size": 1126525
+        },
+        {
+          "name": "libevent_2.1.13-stable.orig.tar.gz.asc",
+          "sha256": "d875a6a702adbd0bb28e99e0add5cd9558514d4167068374a3d1676fa9fb31e0",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "libffi",
+      "version": "3.4.8-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libf/libffi",
+      "files": [
+        {
+          "name": "libffi_3.4.8-2.debian.tar.xz",
+          "sha256": "f23ac79a19895ebb6bbb539263d0d945ebc2d3e91217a597f5819777f08b401c",
+          "size": 11220
+        },
+        {
+          "name": "libffi_3.4.8-2.dsc",
+          "sha256": "4424defe3f37c0084f062e03330b2ba3d3f927367c33be455cfacf7f85a78161",
+          "size": 1948
+        },
+        {
+          "name": "libffi_3.4.8.orig.tar.gz",
+          "sha256": "cbb7f0b3b095dc506387ec1e35b891bfb4891d05b90a495bc69a10f2293f80ff",
+          "size": 595051
+        }
+      ]
+    },
+    {
+      "package": "libidn2",
+      "version": "2.3.8-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libi/libidn2",
+      "files": [
+        {
+          "name": "libidn2_2.3.8-2.debian.tar.xz",
+          "sha256": "ab95c2bab110557505ba437bc162f67a5a85fa9d8a2e55501245dc7f0fe2e412",
+          "size": 17532
+        },
+        {
+          "name": "libidn2_2.3.8-2.dsc",
+          "sha256": "af3327227dbbf12fff281f71b7feb90371d2dbe597f3129e38b93c3faadcea61",
+          "size": 2961
+        },
+        {
+          "name": "libidn2_2.3.8.orig.tar.gz",
+          "sha256": "bbad1678d35d28e2c62e6a2577083829461402d9e47b908791c55314a5cb5e04",
+          "size": 718637
+        },
+        {
+          "name": "libidn2_2.3.8.orig.tar.gz.asc",
+          "sha256": "8995cab7db361d9d6989eab26d9b521c74236960a5d78250121c8d369b013bd8",
+          "size": 1223
+        }
+      ]
+    },
+    {
+      "package": "libmd",
+      "version": "1.1.0-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libm/libmd",
+      "files": [
+        {
+          "name": "libmd_1.1.0-2.debian.tar.xz",
+          "sha256": "3b6ff35fc921eb5450fa9bf2d300c9e058e3771f96f8f13f759768fadd53324c",
+          "size": 8244
+        },
+        {
+          "name": "libmd_1.1.0-2.dsc",
+          "sha256": "46cc951cd6d71bbfeff4522de66f968fb92601ec4cc622b07f6ac0a2a36ac5f0",
+          "size": 2280
+        },
+        {
+          "name": "libmd_1.1.0.orig.tar.xz",
+          "sha256": "1bd6aa42275313af3141c7cf2e5b964e8b1fd488025caf2f971f43b00776b332",
+          "size": 271228
+        },
+        {
+          "name": "libmd_1.1.0.orig.tar.xz.asc",
+          "sha256": "402fd3024e43ab975733d09e661804a58ca58697194e4b15216b1217cfe1dadb",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "libmnl",
+      "version": "1.0.5-3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libm/libmnl",
+      "files": [
+        {
+          "name": "libmnl_1.0.5-3.debian.tar.xz",
+          "sha256": "b5629925e76672654cff2f8c067961c72613c347f053a2b3fe381487bb36139c",
+          "size": 10168
+        },
+        {
+          "name": "libmnl_1.0.5-3.dsc",
+          "sha256": "a9449e856f44552d40dc91957416f1f21d4996de0736182655b2111fcd0b05b3",
+          "size": 2501
+        },
+        {
+          "name": "libmnl_1.0.5.orig.tar.bz2",
+          "sha256": "274b9b919ef3152bfb3da3a13c950dd60d6e2bcd54230ffeca298d03b40d0525",
+          "size": 314791
+        },
+        {
+          "name": "libmnl_1.0.5.orig.tar.bz2.asc",
+          "sha256": "7175ee1de6c831e6d7ffae3540af7fcd9c64f302351af55ff12966ecbe6a5b71",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "libpng1.6",
+      "version": "1.6.48-1+deb13u6",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian-security",
+      "suite": "trixie-security",
+      "directory": "pool/updates/main/libp/libpng1.6",
+      "files": [
+        {
+          "name": "libpng1.6_1.6.48-1+deb13u6.debian.tar.xz",
+          "sha256": "26a8f1c2bed971ad68d3549b7cd9b517e8f2ed2f23f75a7ac348452e25c87133",
+          "size": 53284
+        },
+        {
+          "name": "libpng1.6_1.6.48-1+deb13u6.dsc",
+          "sha256": "6eb8e2cb5d3fdaf0b2381058906d0003c1667295eb4b965c9c653336e61872ae",
+          "size": 2286
+        },
+        {
+          "name": "libpng1.6_1.6.48.orig.tar.gz",
+          "sha256": "b17e99026055727e8cba99160c3a9a7f9af788e9f786daeadded5a42243f1dd0",
+          "size": 1572923
+        }
+      ]
+    },
+    {
+      "package": "libpsl",
+      "version": "0.21.2-1.1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libp/libpsl",
+      "files": [
+        {
+          "name": "libpsl_0.21.2-1.1.debian.tar.xz",
+          "sha256": "0eccab147b6dfbfb7f5ad40fb5bd9f888d72a0fe44e7d1801811c34a9acad1a7",
+          "size": 12120
+        },
+        {
+          "name": "libpsl_0.21.2-1.1.dsc",
+          "sha256": "b9b5496ca2bffb827cb0b2d997469908a2b7a7475c20a11c02f9dcd1ed2a0cc9",
+          "size": 2285
+        },
+        {
+          "name": "libpsl_0.21.2.orig.tar.xz",
+          "sha256": "11e34380f2c81d6e72c710464aae3b680df4ddcc1007826c630fb03c7ca6aa54",
+          "size": 1870352
+        }
+      ]
+    },
+    {
+      "package": "libseccomp",
+      "version": "2.6.0-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libs/libseccomp",
+      "files": [
+        {
+          "name": "libseccomp_2.6.0-2.debian.tar.xz",
+          "sha256": "ed705ec85719403e77d004c99c0b06b795f090c66fcae265c4bcf37ffea9cc27",
+          "size": 20800
+        },
+        {
+          "name": "libseccomp_2.6.0-2.dsc",
+          "sha256": "d05f94536558d34fa339326c6f958a3357b51efac8234470b5d97b69472db765",
+          "size": 2622
+        },
+        {
+          "name": "libseccomp_2.6.0.orig.tar.gz",
+          "sha256": "83b6085232d1588c379dc9b9cae47bb37407cf262e6e74993c61ba72d2a784dc",
+          "size": 685655
+        },
+        {
+          "name": "libseccomp_2.6.0.orig.tar.gz.asc",
+          "sha256": "52e338fa958128293cbd25d2be189e34da41c4f4abbb1b641cf58f373c001f94",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "libselinux",
+      "version": "3.8.1-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libs/libselinux",
+      "files": [
+        {
+          "name": "libselinux_3.8.1-1.debian.tar.xz",
+          "sha256": "1af25952374f083cf3d6d0edd5beb938f2e53c30eb404afa1e32fcd1cb127db7",
+          "size": 37812
+        },
+        {
+          "name": "libselinux_3.8.1-1.dsc",
+          "sha256": "e430b782a396e266f86c32fa779efadebfd40e6a0d10ddbd786fc47905f723b9",
+          "size": 3013
+        },
+        {
+          "name": "libselinux_3.8.1.orig.tar.gz",
+          "sha256": "ec2d2789f931152d21c1db1eb4bc202ce4eccede34d9be9e360e3b45243cee2c",
+          "size": 204411
+        },
+        {
+          "name": "libselinux_3.8.1.orig.tar.gz.asc",
+          "sha256": "7f983714a780d89f7677e7ba140ce29974022b8ba225f60246b6c33de1477dd6",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "libsemanage",
+      "version": "3.8.1-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libs/libsemanage",
+      "files": [
+        {
+          "name": "libsemanage_3.8.1-1.debian.tar.xz",
+          "sha256": "6d1e5bd4d06bbd25ced1b75fba394c3e2157bd604cf1cd33fb581793d70bd7b8",
+          "size": 37572
+        },
+        {
+          "name": "libsemanage_3.8.1-1.dsc",
+          "sha256": "b22bfc4ab2cd47fac46cc9e45d418bb30eb540c3e5c1052d6c669f53e180e4e5",
+          "size": 2992
+        },
+        {
+          "name": "libsemanage_3.8.1.orig.tar.gz",
+          "sha256": "7b39127b219cc70bfd935a4af6b0f2ba83d4b35c916f253c7e942c23ab490f07",
+          "size": 184618
+        },
+        {
+          "name": "libsemanage_3.8.1.orig.tar.gz.asc",
+          "sha256": "5b4856cb5823fba1b247ff1b5355692706da68a4df61a936d1b33b1f9e9b2f3d",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "libsepol",
+      "version": "3.8.1-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libs/libsepol",
+      "files": [
+        {
+          "name": "libsepol_3.8.1-1.debian.tar.xz",
+          "sha256": "7aac515a941f8dd19581b16c664b3098962e6a8ed7fa0afdafd306a85c667619",
+          "size": 21432
+        },
+        {
+          "name": "libsepol_3.8.1-1.dsc",
+          "sha256": "0351ffc8c3f66918c9e4ecae9244ae2af27857d8795e424e384ddda794718c34",
+          "size": 2347
+        },
+        {
+          "name": "libsepol_3.8.1.orig.tar.gz",
+          "sha256": "0e78705305f955abd4c0654d37a5477ee26349ab74db9e2b03a7868897ae1ddf",
+          "size": 513830
+        },
+        {
+          "name": "libsepol_3.8.1.orig.tar.gz.asc",
+          "sha256": "183f6cf96054986704d4224f89518e9139370385c43a533078f45ca688dca8b6",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "libssh2",
+      "version": "1.11.1-1+deb13u2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libs/libssh2",
+      "files": [
+        {
+          "name": "libssh2_1.11.1-1+deb13u2.debian.tar.xz",
+          "sha256": "ee81e3ea0d65fdbc979c50f1433966d0139e33ac09242d7dc7c83567139126a7",
+          "size": 20956
+        },
+        {
+          "name": "libssh2_1.11.1-1+deb13u2.dsc",
+          "sha256": "f584c22bccd948a432cc56f64adb896af2cb26d9b38bcaac13cdc7907e766599",
+          "size": 2351
+        },
+        {
+          "name": "libssh2_1.11.1.orig.tar.gz",
+          "sha256": "d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7",
+          "size": 1093012
+        },
+        {
+          "name": "libssh2_1.11.1.orig.tar.gz.asc",
+          "sha256": "f5618c9356a1d5a8059d6cf64015d86547f06b2b8b1f542fbbaf381a736c8075",
+          "size": 488
+        }
+      ]
+    },
+    {
+      "package": "libtasn1-6",
+      "version": "4.20.0-2+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libt/libtasn1-6",
+      "files": [
+        {
+          "name": "libtasn1-6_4.20.0-2+deb13u1.debian.tar.xz",
+          "sha256": "c1ba650436b6a9fc5fac5ea494ab20caf7adb29a3713067e8b665d2f2f325cb1",
+          "size": 19196
+        },
+        {
+          "name": "libtasn1-6_4.20.0-2+deb13u1.dsc",
+          "sha256": "3f8b0e7ddd5325278b1164f260e45e785e5907309d76b703c8716d068f9cd7e9",
+          "size": 2697
+        },
+        {
+          "name": "libtasn1-6_4.20.0.orig.tar.gz",
+          "sha256": "92e0e3bd4c02d4aeee76036b2ddd83f0c732ba4cda5cb71d583272b23587a76c",
+          "size": 1783873
+        },
+        {
+          "name": "libtasn1-6_4.20.0.orig.tar.gz.asc",
+          "sha256": "0faa628b6a3e4bb84ca5f00f127c6dfa1fc96a7ad88030dd7aa048753cf4b201",
+          "size": 1223
+        }
+      ]
+    },
+    {
+      "package": "libtirpc",
+      "version": "1.3.6+ds-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libt/libtirpc",
+      "files": [
+        {
+          "name": "libtirpc_1.3.6+ds-1.debian.tar.xz",
+          "sha256": "3aecc6669961a233b6adda8a1d2136777b68dcf64c61dd6986262199b2e5b95b",
+          "size": 11924
+        },
+        {
+          "name": "libtirpc_1.3.6+ds-1.dsc",
+          "sha256": "737f9f15b21f8ea4226a2aa8c18c956e69e6eb3546c4c8ec9f5194380e2cd4e6",
+          "size": 2154
+        },
+        {
+          "name": "libtirpc_1.3.6+ds.orig.tar.gz",
+          "sha256": "f9eeeb368d733e11f18ddb750a41bdf9089ba5f9476404da848c2cd295624f0d",
+          "size": 704513
+        }
+      ]
+    },
+    {
+      "package": "libunistring",
+      "version": "1.3-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libu/libunistring",
+      "files": [
+        {
+          "name": "libunistring_1.3-2.debian.tar.xz",
+          "sha256": "feaf9761d365430178ea46feefeb602b435c21acf5924918e2257238e0378fc9",
+          "size": 28480
+        },
+        {
+          "name": "libunistring_1.3-2.dsc",
+          "sha256": "0c09938cace7fbbf36c73af8bc2243fd2f70d3fe336539e8d4c10d0e61742571",
+          "size": 2215
+        },
+        {
+          "name": "libunistring_1.3.orig.tar.xz",
+          "sha256": "f245786c831d25150f3dfb4317cda1acc5e3f79a5da4ad073ddca58886569527",
+          "size": 2753448
+        },
+        {
+          "name": "libunistring_1.3.orig.tar.xz.asc",
+          "sha256": "62201b5b7ce9c0b033c50cefa5d7769dff4b7cee8205572e0cf917653cae9e33",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "libxau",
+      "version": "1:1.0.11-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libx/libxau",
+      "files": [
+        {
+          "name": "libxau_1.0.11-1.diff.gz",
+          "sha256": "0af3f94102f73c585c48a6b17f54c92e154f6b560a061871d437bd720edd5314",
+          "size": 22671
+        },
+        {
+          "name": "libxau_1.0.11-1.dsc",
+          "sha256": "6058ab58b243ae2b175eee067b868f37b74cd4e8cc40b90607ce6d9ee99c50f9",
+          "size": 2213
+        },
+        {
+          "name": "libxau_1.0.11.orig.tar.gz",
+          "sha256": "3a321aaceb803577a4776a5efe78836eb095a9e44bbc7a465d29463e1a14f189",
+          "size": 404973
+        },
+        {
+          "name": "libxau_1.0.11.orig.tar.gz.asc",
+          "sha256": "72320a0c036cc2d36bebdd7d279c402620e2f3553f639581dfb23736803ce258",
+          "size": 358
+        }
+      ]
+    },
+    {
+      "package": "libxcb",
+      "version": "1.17.0-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libx/libxcb",
+      "files": [
+        {
+          "name": "libxcb_1.17.0-2.diff.gz",
+          "sha256": "c5b33b67a61d0d1c1b624bf88a8150f4be1ba9b46e855e38f03a8f73858af558",
+          "size": 28069
+        },
+        {
+          "name": "libxcb_1.17.0-2.dsc",
+          "sha256": "b2728d156f79d2e757e7378cfcefca52bd570739d2efffa87e1aaeaf4f21de3a",
+          "size": 5318
+        },
+        {
+          "name": "libxcb_1.17.0.orig.tar.gz",
+          "sha256": "2c69287424c9e2128cb47ffe92171e10417041ec2963bceafb65cb3fcf8f0b85",
+          "size": 661593
+        }
+      ]
+    },
+    {
+      "package": "libxcrypt",
+      "version": "1:4.4.38-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libx/libxcrypt",
+      "files": [
+        {
+          "name": "libxcrypt_4.4.38-1.debian.tar.xz",
+          "sha256": "6b87bcb5325e417ab3f4c01c364233444b4c9008a69ec1d6fababb3f6e693a5e",
+          "size": 8512
+        },
+        {
+          "name": "libxcrypt_4.4.38-1.dsc",
+          "sha256": "feba1874a84616791c1c17f9a290c9e97562b2904b3b0200edc82a2db54f3f07",
+          "size": 1573
+        },
+        {
+          "name": "libxcrypt_4.4.38.orig.tar.xz",
+          "sha256": "6a275a356622c64ba9f693892215dbb399c003a7a4afeed9c4c74070eaab20f4",
+          "size": 394216
+        }
+      ]
+    },
+    {
+      "package": "libxdmcp",
+      "version": "1:1.1.5-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libx/libxdmcp",
+      "files": [
+        {
+          "name": "libxdmcp_1.1.5-1.diff.gz",
+          "sha256": "7ec2e7da28c38723aa115ce2bd18389f7d73e716b0f50bec9e6e0d1b24f19954",
+          "size": 9764
+        },
+        {
+          "name": "libxdmcp_1.1.5-1.dsc",
+          "sha256": "d4a124405528eba3cf8794cc4fb8c4339ad74e79dd916fc0565b3a30c9fc1fe3",
+          "size": 2331
+        },
+        {
+          "name": "libxdmcp_1.1.5.orig.tar.gz",
+          "sha256": "31a7abc4f129dcf6f27ae912c3eedcb94d25ad2e8f317f69df6eda0bc4e4f2f3",
+          "size": 442597
+        },
+        {
+          "name": "libxdmcp_1.1.5.orig.tar.gz.asc",
+          "sha256": "0c7666da02d66ab785584cd16a6f9324f0d949555734e70b3b1385e525c7860b",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "libzstd",
+      "version": "1.5.7+dfsg-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libz/libzstd",
+      "files": [
+        {
+          "name": "libzstd_1.5.7+dfsg-1.debian.tar.xz",
+          "sha256": "5e88424d919941291f79e1bfada6cb1a6f748671d9de7d4b7d931f361f183a15",
+          "size": 23036
+        },
+        {
+          "name": "libzstd_1.5.7+dfsg-1.dsc",
+          "sha256": "8f6ab97fa772d921334e50fa5756a0951e23c718dc913e43a228f28c1a23adf9",
+          "size": 2371
+        },
+        {
+          "name": "libzstd_1.5.7+dfsg.orig.tar.xz",
+          "sha256": "0c092ef267edce57ba7f3f2645c861f72eaf5e76273c6c3632869423464b90a5",
+          "size": 1834780
+        }
+      ]
+    },
+    {
+      "package": "lz4",
+      "version": "1.10.0-4",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/l/lz4",
+      "files": [
+        {
+          "name": "lz4_1.10.0-4.debian.tar.xz",
+          "sha256": "8d276c3254182c2c9cf319b9a6504cf257c56b441f37d3db8ad97d33d46a0911",
+          "size": 8080
+        },
+        {
+          "name": "lz4_1.10.0-4.dsc",
+          "sha256": "394c635aa75a21cd5896680e48821c05336645072ae866b2717d53f36b9ba851",
+          "size": 1941
+        },
+        {
+          "name": "lz4_1.10.0.orig.tar.gz",
+          "sha256": "537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b",
+          "size": 387114
+        }
+      ]
+    },
+    {
+      "package": "mawk",
+      "version": "1.3.4.20250131-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/m/mawk",
+      "files": [
+        {
+          "name": "mawk_1.3.4.20250131-1.debian.tar.xz",
+          "sha256": "23dea8244bf4f116ec3cd202ab5d4693207d82d986cd0a3d79442b916be4e2b7",
+          "size": 16008
+        },
+        {
+          "name": "mawk_1.3.4.20250131-1.dsc",
+          "sha256": "147dd01670e2ebf61f3c78470e0025b87d14e69c7ba9cfafd54da32a355dea84",
+          "size": 2969
+        },
+        {
+          "name": "mawk_1.3.4.20250131.orig.tar.gz",
+          "sha256": "51bcb82d577b141d896d9d9c3077d7aaa209490132e9f2b9573ba8511b3835be",
+          "size": 433213
+        },
+        {
+          "name": "mawk_1.3.4.20250131.orig.tar.gz.asc",
+          "sha256": "bc83f127727edb42a91d516770c8d0d3cdb5f6e541aa3cb5213b79dae494db95",
+          "size": 729
+        }
+      ]
+    },
+    {
+      "package": "ncurses",
+      "version": "6.5+20250216-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/n/ncurses",
+      "files": [
+        {
+          "name": "ncurses_6.5+20250216-2.debian.tar.xz",
+          "sha256": "546930a8992ae3325d8c38378f290265d969cf6333cfae9648ac6d69e1e8a8a6",
+          "size": 50420
+        },
+        {
+          "name": "ncurses_6.5+20250216-2.dsc",
+          "sha256": "00539cc2bc6bb84be1b8a8a5decf606682e14b6f39b76b9aa090e65d2c2d4580",
+          "size": 3890
+        },
+        {
+          "name": "ncurses_6.5+20250216.orig.tar.gz",
+          "sha256": "b37baafa436e7133bb12a185cb8f60e1599b1947e9f0181c76f3190acf28b6eb",
+          "size": 3774714
+        },
+        {
+          "name": "ncurses_6.5+20250216.orig.tar.gz.asc",
+          "sha256": "64f4d17923322176c44079f18f170e2164a59d551d7e4e9c1a6e4eebedc5dd6f",
+          "size": 729
+        }
+      ]
+    },
+    {
+      "package": "nettle",
+      "version": "3.10.1-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/n/nettle",
+      "files": [
+        {
+          "name": "nettle_3.10.1-1.debian.tar.xz",
+          "sha256": "2d40d02ddac5985d8833532a17a0ef96cb685ee0547ee9617ec13793b22e34c6",
+          "size": 25036
+        },
+        {
+          "name": "nettle_3.10.1-1.dsc",
+          "sha256": "7b440850ce04b341363f3f5e23dfb9f96ebf7d52e0ef7ba2d07120c90ca61b3c",
+          "size": 2053
+        },
+        {
+          "name": "nettle_3.10.1.orig.tar.gz",
+          "sha256": "b0fcdd7fc0cdea6e80dcf1dd85ba794af0d5b4a57e26397eee3bc193272d9132",
+          "size": 2643267
+        }
+      ]
+    },
+    {
+      "package": "nghttp2",
+      "version": "1.64.0-1.1+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/n/nghttp2",
+      "files": [
+        {
+          "name": "nghttp2_1.64.0-1.1+deb13u1.debian.tar.xz",
+          "sha256": "e16478701c5c007aa8761dc30c01090b2217199558bd1017b1d237db463d758c",
+          "size": 42120
+        },
+        {
+          "name": "nghttp2_1.64.0-1.1+deb13u1.dsc",
+          "sha256": "11f4603a9f417bc3d195be36cb462bb9df0657f52b72dd9276453a31bc0227c7",
+          "size": 2201
+        },
+        {
+          "name": "nghttp2_1.64.0.orig.tar.gz",
+          "sha256": "b452dc69a1fcbc9375389b8b154175d8b7b125cdd713fc426774c2b79a1ebd77",
+          "size": 1069782
+        }
+      ]
+    },
+    {
+      "package": "nghttp3",
+      "version": "1.8.0-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/n/nghttp3",
+      "files": [
+        {
+          "name": "nghttp3_1.8.0-1.debian.tar.xz",
+          "sha256": "fc0cfa954de5b8fef85bd13e1edcbfccb463ce211905e925921b608390c840c9",
+          "size": 8228
+        },
+        {
+          "name": "nghttp3_1.8.0-1.dsc",
+          "sha256": "ffc623e78be62361a82f0a2e7b9a19ff0bcdfc371b8bcc1842039499a12adba2",
+          "size": 1603
+        },
+        {
+          "name": "nghttp3_1.8.0.orig.tar.xz",
+          "sha256": "a9dd28970977e6802a3eaf2cfaeae6d0fae60c8d2c0f2c4ce600036a7998ee9a",
+          "size": 398640
+        },
+        {
+          "name": "nghttp3_1.8.0.orig.tar.xz.asc",
+          "sha256": "c2549dd50a5ad392610d108244357c1cc750fd5bf4a5ef91de1d94d11c49b0cf",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "openldap",
+      "version": "2.6.10+dfsg-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/o/openldap",
+      "files": [
+        {
+          "name": "openldap_2.6.10+dfsg-1.debian.tar.xz",
+          "sha256": "2dc95ade5655d67c9043e45b5601734fdb7f668267682d087b595a80de24a500",
+          "size": 170112
+        },
+        {
+          "name": "openldap_2.6.10+dfsg-1.dsc",
+          "sha256": "05cdd431ef995904f094f4464ca78d5d3b2abdbe4eefacd72446ff8443a2ffac",
+          "size": 3285
+        },
+        {
+          "name": "openldap_2.6.10+dfsg.orig.tar.xz",
+          "sha256": "e871102bda1e42155fd4d6be4825a297e1c593cb0907b84fc7dde888dc847877",
+          "size": 3754560
+        }
+      ]
+    },
+    {
+      "package": "openssl",
+      "version": "3.5.7-1~deb13u3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian-security",
+      "suite": "trixie-security",
+      "directory": "pool/updates/main/o/openssl",
+      "files": [
+        {
+          "name": "openssl_3.5.7-1~deb13u3.debian.tar.xz",
+          "sha256": "0a427fdc3e773f4119a7dd5b36d1f0903a163cf4ea15d812bb823b251ff1cbc5",
+          "size": 147344
+        },
+        {
+          "name": "openssl_3.5.7-1~deb13u3.dsc",
+          "sha256": "9cdb0d9daf0773ca5c0f3f5ea1fc59b1106a99e005a5c048948b826e8d3b47e1",
+          "size": 2710
+        },
+        {
+          "name": "openssl_3.5.7.orig.tar.gz",
+          "sha256": "a8c0d28a529ca480f9f36cf5792e2cd21984552a3c8e4aa11a24aa31aeac98e8",
+          "size": 53153930
+        },
+        {
+          "name": "openssl_3.5.7.orig.tar.gz.asc",
+          "sha256": "d3d082bee3f658c31db53af625eceecf29d777c7010394bed5787ebcc98abdf2",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "p11-kit",
+      "version": "0.25.5-3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/p/p11-kit",
+      "files": [
+        {
+          "name": "p11-kit_0.25.5-3.debian.tar.xz",
+          "sha256": "3800ea81e4615898813f533834ad37ec270f6f7d4c9413c84e712075a197849c",
+          "size": 24184
+        },
+        {
+          "name": "p11-kit_0.25.5-3.dsc",
+          "sha256": "65e21a68dd942741bba82f5bf20901f616b64de91a976d92a54a0cb314896544",
+          "size": 2538
+        },
+        {
+          "name": "p11-kit_0.25.5.orig.tar.xz",
+          "sha256": "04d0a86450cdb1be018f26af6699857171a188ac6d5b8c90786a60854e1198e5",
+          "size": 1002056
+        },
+        {
+          "name": "p11-kit_0.25.5.orig.tar.xz.asc",
+          "sha256": "066c92b9d2accb2fda6a2f71e676fb6526fcc153051b1f04ee7d7c8c96a09989",
+          "size": 228
+        }
+      ]
+    },
+    {
+      "package": "pam",
+      "version": "1.7.0-5",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/p/pam",
+      "files": [
+        {
+          "name": "pam_1.7.0-5.debian.tar.xz",
+          "sha256": "d776d7cb6fc8b08273f96b7f843299356ef13c6756e30468c594ab28faf1701c",
+          "size": 145640
+        },
+        {
+          "name": "pam_1.7.0-5.dsc",
+          "sha256": "5c127aa18c7cb52ec9ee91fa2099453b3a851bcc0088e79045384a2a508b341c",
+          "size": 2210
+        },
+        {
+          "name": "pam_1.7.0.orig.tar.xz",
+          "sha256": "57dcd7a6b966ecd5bbd95e1d11173734691e16b68692fa59661cdae9b13b1697",
+          "size": 507824
+        },
+        {
+          "name": "pam_1.7.0.orig.tar.xz.asc",
+          "sha256": "7a8ea18ec7d9dd1f8cbf9055c32128cbca8241aa63e9fea44d56ce6f0e15e441",
+          "size": 801
+        }
+      ]
+    },
+    {
+      "package": "pcre2",
+      "version": "10.46-1~deb13u3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian-security",
+      "suite": "trixie-security",
+      "directory": "pool/updates/main/p/pcre2",
+      "files": [
+        {
+          "name": "pcre2_10.46-1~deb13u3.diff.gz",
+          "sha256": "28734c85365f431a4494c2efe2cdb42ed432673f962e421826f3c3b7aa76c4cf",
+          "size": 20405
+        },
+        {
+          "name": "pcre2_10.46-1~deb13u3.dsc",
+          "sha256": "5f317534eff1e33f0a5690a866ba2f2c9399c60ce9b74c89039d4de372420c5c",
+          "size": 2406
+        },
+        {
+          "name": "pcre2_10.46.orig.tar.gz",
+          "sha256": "8d28d7f2c3b970c3a4bf3776bcbb5adfc923183ce74bc8df1ebaad8c1985bd07",
+          "size": 2718545
+        }
+      ]
+    },
+    {
+      "package": "perl",
+      "version": "5.40.1-6+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/p/perl",
+      "files": [
+        {
+          "name": "perl_5.40.1-6+deb13u1.debian.tar.xz",
+          "sha256": "5ee76db601d6f4638433ab9b0f5bd5cfb15b102a79d902ff282e762becb7e724",
+          "size": 186360
+        },
+        {
+          "name": "perl_5.40.1-6+deb13u1.dsc",
+          "sha256": "92d1cfb32167d77fada7284f1c291de72f93eb896f5cfd58247d020182b403a8",
+          "size": 2404
+        },
+        {
+          "name": "perl_5.40.1.orig-regen-configure.tar.xz",
+          "sha256": "4ea023d08101443f6ed9dc3bdd9bb5f5e08087678dc9e443d195df22da36209a",
+          "size": 421056
+        },
+        {
+          "name": "perl_5.40.1.orig.tar.xz",
+          "sha256": "dfa20c2eef2b4af133525610bbb65dd13777ecf998c9c5b1ccf0d308e732ee3f",
+          "size": 13930924
+        }
+      ]
+    },
+    {
+      "package": "procps",
+      "version": "2:4.0.4-9",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/p/procps",
+      "files": [
+        {
+          "name": "procps_4.0.4-9.debian.tar.xz",
+          "sha256": "4821ca009f83b05522bc97ddac82661898938323ef0808416bca7830ce19bd97",
+          "size": 45932
+        },
+        {
+          "name": "procps_4.0.4-9.dsc",
+          "sha256": "0ea43605b8d5d7ac4306af0dcd2d01e237cbaba6603b0cf248dd7cfd4364ac7a",
+          "size": 2124
+        },
+        {
+          "name": "procps_4.0.4.orig.tar.xz",
+          "sha256": "22870d6feb2478adb617ce4f09a787addaf2d260c5a8aa7b17d889a962c5e42e",
+          "size": 1401540
+        }
+      ]
+    },
+    {
+      "package": "rtmpdump",
+      "version": "2.4+20151223.gitfa8646d.1-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/r/rtmpdump",
+      "files": [
+        {
+          "name": "rtmpdump_2.4+20151223.gitfa8646d.1-2.debian.tar.xz",
+          "sha256": "26d47de07d16285e4ca55b0828cbbf1ba35e671f9b3500a87e301fe755d26882",
+          "size": 8096
+        },
+        {
+          "name": "rtmpdump_2.4+20151223.gitfa8646d.1-2.dsc",
+          "sha256": "a296819cd2ab5880b67ad963ef0867cb10e462f4403e52565aa863eb05bb1370",
+          "size": 2299
+        },
+        {
+          "name": "rtmpdump_2.4+20151223.gitfa8646d.1.orig.tar.gz",
+          "sha256": "5c032f5c8cc2937eb55a81a94effdfed3b0a0304b6376147b86f951e225e3ab5",
+          "size": 142213
+        }
+      ]
+    },
+    {
+      "package": "runc",
+      "version": "1.1.15+ds1-2",
+      "scope": [
+        "browser-docker"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/r/runc",
+      "files": [
+        {
+          "name": "runc_1.1.15+ds1-2.debian.tar.xz",
+          "sha256": "9fff6ddf9644349f130aabc71b1c8f1630bd464d0e320af0f8777913e28aaa39",
+          "size": 13612
+        },
+        {
+          "name": "runc_1.1.15+ds1-2.dsc",
+          "sha256": "88a7d185b7cfa29d0a5c557219660c07ec0f880cf88738d010b639c2e85ff44b",
+          "size": 3126
+        },
+        {
+          "name": "runc_1.1.15+ds1.orig.tar.xz",
+          "sha256": "d557179f18a5d515ffc5b8ed1a7113af4619a1041c27408a2f83c1ece4d4d426",
+          "size": 531172
+        }
+      ]
+    },
+    {
+      "package": "rust-sequoia-sqv",
+      "version": "1.3.0-3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/r/rust-sequoia-sqv",
+      "files": [
+        {
+          "name": "rust-sequoia-sqv_1.3.0-3.debian.tar.xz",
+          "sha256": "be04e0365bc1206617a3e55d507bfce2e972819fb737e23a1112a717cc89b9bc",
+          "size": 3876
+        },
+        {
+          "name": "rust-sequoia-sqv_1.3.0-3.dsc",
+          "sha256": "98ad852ed30d42d3b0d6ce40d2f56a96fb443cc6fa2caeaa12516fe5bbe544af",
+          "size": 2704
+        },
+        {
+          "name": "rust-sequoia-sqv_1.3.0.orig.tar.gz",
+          "sha256": "8924571d26720b245292ad3c450e4061fcb24890461874790549747bffa35e60",
+          "size": 140759
+        }
+      ]
+    },
+    {
+      "package": "sed",
+      "version": "4.9-2+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/s/sed",
+      "files": [
+        {
+          "name": "sed_4.9-2+deb13u1.debian.tar.xz",
+          "sha256": "9c9aacda91e02802f33fb6a1a6e86f80be1bc67b92a4dae009e78f77e26e130a",
+          "size": 63644
+        },
+        {
+          "name": "sed_4.9-2+deb13u1.dsc",
+          "sha256": "9fcc5dffe5e712b4631757c057228ae57919aec1cca1c91a80e76719167f443b",
+          "size": 2047
+        },
+        {
+          "name": "sed_4.9.orig.tar.xz",
+          "sha256": "6e226b732e1cd739464ad6862bd1a1aba42d7982922da7a53519631d24975181",
+          "size": 1397092
+        }
+      ]
+    },
+    {
+      "package": "shadow",
+      "version": "1:4.17.4-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/s/shadow",
+      "files": [
+        {
+          "name": "shadow_4.17.4-2.debian.tar.xz",
+          "sha256": "97eaf0b3682a8a1a1ae6e4c4fac00885a7433d2487e636bde7c1c406e66bdb23",
+          "size": 167792
+        },
+        {
+          "name": "shadow_4.17.4-2.dsc",
+          "sha256": "920de0d3be5303f2c0511d5531c1815abc258b15af8f9c511c8aa6d8e1a91a86",
+          "size": 2851
+        },
+        {
+          "name": "shadow_4.17.4.orig.tar.xz",
+          "sha256": "554801054694ff7d8a7abdf0d6ece34e2f16e111673cc01b8c9ee1278451181e",
+          "size": 2326584
+        },
+        {
+          "name": "shadow_4.17.4.orig.tar.xz.asc",
+          "sha256": "82437d2b54790b3a6734c526b757e693cd0c734ec6afd69f9a9cf0eb1dad8dc4",
+          "size": 488
+        }
+      ]
+    },
+    {
+      "package": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/s/sqlite3",
+      "files": [
+        {
+          "name": "sqlite3_3.46.1-7+deb13u2.debian.tar.xz",
+          "sha256": "59d33bc436258603702bb051d645743ab03612b82f79e7c7d638c65127c21261",
+          "size": 37084
+        },
+        {
+          "name": "sqlite3_3.46.1-7+deb13u2.dsc",
+          "sha256": "46e1eec171e11108fc436e45309b635b601029726b6ffd3bf435bb474e511638",
+          "size": 2673
+        },
+        {
+          "name": "sqlite3_3.46.1.orig-www.tar.xz",
+          "sha256": "648df41a8e532882b1905df45919aae4bafaf74c455f66bc86f1f52f45c8b8f0",
+          "size": 5861820
+        },
+        {
+          "name": "sqlite3_3.46.1.orig.tar.xz",
+          "sha256": "d0cdd2ece271b29e7ce18095745d892517ee26d0f270065b3a25c2e9eb11639c",
+          "size": 8456776
+        }
+      ]
+    },
+    {
+      "package": "startpar",
+      "version": "0.66-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/s/startpar",
+      "files": [
+        {
+          "name": "startpar_0.66-1.debian.tar.xz",
+          "sha256": "82f8ca3c91010395615c70b9f9c7911ff52045d5c3db5dafbea314aee586343f",
+          "size": 7248
+        },
+        {
+          "name": "startpar_0.66-1.dsc",
+          "sha256": "f97e0a8fcf526e402fd3a2a7134fed6853c220450141aa2916dece140cba07a8",
+          "size": 1952
+        },
+        {
+          "name": "startpar_0.66.orig.tar.gz",
+          "sha256": "7eb308ddaaa7789c3d1ce045af31428a7a9aafe1f0fdd19a03530511c80d5d81",
+          "size": 27076
+        }
+      ]
+    },
+    {
+      "package": "sudo",
+      "version": "1.9.16p2-3+deb13u2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/s/sudo",
+      "files": [
+        {
+          "name": "sudo_1.9.16p2-3+deb13u2.debian.tar.xz",
+          "sha256": "4479f56745559b879a5ef1a29d3bd41d6b44644888212169eea8c3a363a9b99c",
+          "size": 69124
+        },
+        {
+          "name": "sudo_1.9.16p2-3+deb13u2.dsc",
+          "sha256": "43ba6f6bad19d018e277d6a5a6cdc5245f16d58082f997fc29897081a632bfce",
+          "size": 2740
+        },
+        {
+          "name": "sudo_1.9.16p2.orig.tar.gz",
+          "sha256": "976aa56d3e3b2a75593307864288addb748c9c136e25d95a9cc699aafa77239c",
+          "size": 5398419
+        },
+        {
+          "name": "sudo_1.9.16p2.orig.tar.gz.asc",
+          "sha256": "52f2a33420ffe6cc2e150f056e51fccf9f3abb6e82c094c7b7b89401ffb62c01",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "systemd",
+      "version": "257.13-1~deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/s/systemd",
+      "files": [
+        {
+          "name": "systemd_257.13-1~deb13u1.debian.tar.xz",
+          "sha256": "9c6e435d613b996efcdb3b7dd9a4cebaa745333a3f64dc722f3fad646f1fdc1a",
+          "size": 183128
+        },
+        {
+          "name": "systemd_257.13-1~deb13u1.dsc",
+          "sha256": "1b3405d671a82d1e20c9d99f52d4336aafe8543b28d04e91b7f1f586d3a667c7",
+          "size": 8696
+        },
+        {
+          "name": "systemd_257.13.orig.tar.gz",
+          "sha256": "1eb7d5f9ff8a426ff880a3cded9ce819613ba8003ac5ddde9eca162f14ddabe7",
+          "size": 16543653
+        }
+      ]
+    },
+    {
+      "package": "sysvinit",
+      "version": "3.14-4",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/s/sysvinit",
+      "files": [
+        {
+          "name": "sysvinit_3.14-4.debian.tar.xz",
+          "sha256": "2ba0aa763232112696bce50ee5acc707a515fcbd5b2c194193bfa7a0a525bff6",
+          "size": 122156
+        },
+        {
+          "name": "sysvinit_3.14-4.dsc",
+          "sha256": "1cfe65682218077e6f76011f0c5caacc9f2ab214d55893307d4a54c93312ac92",
+          "size": 2375
+        },
+        {
+          "name": "sysvinit_3.14.orig.tar.gz",
+          "sha256": "4e90a148707cf64113fc97343c053f9c0c9589551936b053999dcc69731f295f",
+          "size": 516357
+        }
+      ]
+    },
+    {
+      "package": "tar",
+      "version": "1.35+dfsg-3.1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/t/tar",
+      "files": [
+        {
+          "name": "tar_1.35+dfsg-3.1.debian.tar.xz",
+          "sha256": "0d0278034b82ed84dce04a461879b6e1871e4cb416a0ff04d3d35ff05fc30a53",
+          "size": 21540
+        },
+        {
+          "name": "tar_1.35+dfsg-3.1.dsc",
+          "sha256": "5bb58d4966d94c99a9f1b182676089ecc05058d62fdb927f5c07539d9cda4077",
+          "size": 2017
+        },
+        {
+          "name": "tar_1.35+dfsg.orig.tar.xz",
+          "sha256": "9ae57e981c1e73c0eebc2b26c9b0c4497fe310ef1d516ea430efb5470b71f7a8",
+          "size": 2111608
+        }
+      ]
+    },
+    {
+      "package": "tmux",
+      "version": "3.5a-3",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/t/tmux",
+      "files": [
+        {
+          "name": "tmux_3.5a-3.debian.tar.xz",
+          "sha256": "7fb70bc549dd3c19745fae952009403fbce1c546e05a19eca72e1b4bbd1c2f86",
+          "size": 16796
+        },
+        {
+          "name": "tmux_3.5a-3.dsc",
+          "sha256": "c330747f6a907a2a6b6e31c86f9169b8d74b492c4ea4a1e2c3506946c6a6d923",
+          "size": 1958
+        },
+        {
+          "name": "tmux_3.5a.orig.tar.gz",
+          "sha256": "16216bd0877170dfcc64157085ba9013610b12b082548c7c9542cc0103198951",
+          "size": 715619
+        }
+      ]
+    },
+    {
+      "package": "tzdata",
+      "version": "2026f-0+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie-updates",
+      "directory": "pool/main/t/tzdata",
+      "files": [
+        {
+          "name": "tzdata_2026f-0+deb13u1.debian.tar.xz",
+          "sha256": "1e591c778ef71dc461cdc3d16841edb48872c536cd04a27bf2ad86187126388c",
+          "size": 128876
+        },
+        {
+          "name": "tzdata_2026f-0+deb13u1.dsc",
+          "sha256": "5b054ca653d94f5c26e8485f002915cff2e542bd5be473b224708ae301c2f9df",
+          "size": 2466
+        },
+        {
+          "name": "tzdata_2026f.orig.tar.gz",
+          "sha256": "01b4a91cec5167ed48c11e8ab78f2048cead78ce94b0cafcad0ae8c5a3044d3d",
+          "size": 483310
+        },
+        {
+          "name": "tzdata_2026f.orig.tar.gz.asc",
+          "sha256": "21d673c017910cf47e392e2e8e23a855ed22456da16a9a26ae714bd1e723255d",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "unzip",
+      "version": "6.0-29+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/u/unzip",
+      "files": [
+        {
+          "name": "unzip_6.0-29+deb13u1.debian.tar.xz",
+          "sha256": "32716adbdf903ee4e7e28f8c9884fc3459b22b2214e0ff4cefc0ab9839f43481",
+          "size": 27112
+        },
+        {
+          "name": "unzip_6.0-29+deb13u1.dsc",
+          "sha256": "b700df33b987c07f3d6435b175e0c2c924368d8c6e4efdcd2adf730ed69d4405",
+          "size": 1495
+        },
+        {
+          "name": "unzip_6.0.orig.tar.gz",
+          "sha256": "036d96991646d0449ed0aa952e4fbe21b476ce994abc276e49d30e686708bd37",
+          "size": 1376845
+        }
+      ]
+    },
+    {
+      "package": "util-linux",
+      "version": "2.41.5-0+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/u/util-linux",
+      "files": [
+        {
+          "name": "util-linux_2.41.5-0+deb13u1.debian.tar.xz",
+          "sha256": "5b327ccd22f0f4ed28a389870aa51d04ecedb8693e52a1d122850f2b3188cbf6",
+          "size": 107604
+        },
+        {
+          "name": "util-linux_2.41.5-0+deb13u1.dsc",
+          "sha256": "43e9b2cbebd10fdc598c4ad10217c8202c28de53af6eafc892c8e9b5cbf3a3a5",
+          "size": 4988
+        },
+        {
+          "name": "util-linux_2.41.5.orig.tar.xz",
+          "sha256": "f586e35d320ff537aab3ffeca37e9ecd482ccbe013590db4429a414d8aa6a728",
+          "size": 9474992
+        }
+      ]
+    },
+    {
+      "package": "vim",
+      "version": "2:9.1.1230-2+deb13u2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian-security",
+      "suite": "trixie-security",
+      "directory": "pool/updates/main/v/vim",
+      "files": [
+        {
+          "name": "vim_9.1.1230-2+deb13u2.debian.tar.xz",
+          "sha256": "9de32237bc1ba6410665b753a6f17a476c4fbf053022cc7080bfb33fa6bbba77",
+          "size": 241896
+        },
+        {
+          "name": "vim_9.1.1230-2+deb13u2.dsc",
+          "sha256": "55aea44ce4e3527ce4c5c87320847541afd52b79ab7caa0fa7e9bf31e7724e44",
+          "size": 3086
+        },
+        {
+          "name": "vim_9.1.1230.orig.tar.xz",
+          "sha256": "203640cca8fa97603868ef42f34eeb723803ab15fd141b68b1cba54b7993b2bf",
+          "size": 12331388
+        }
+      ]
+    },
+    {
+      "package": "wget",
+      "version": "1.25.0-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/w/wget",
+      "files": [
+        {
+          "name": "wget_1.25.0-2.debian.tar.xz",
+          "sha256": "45d4411e892d12af710ddff536d2daf430031387e336153f5f996cf536487b90",
+          "size": 27884
+        },
+        {
+          "name": "wget_1.25.0-2.dsc",
+          "sha256": "32caf133042db927360a8c35357e4b2877eb83ff0ca144ceb64508947d894f55",
+          "size": 2251
+        },
+        {
+          "name": "wget_1.25.0.orig.tar.gz",
+          "sha256": "766e48423e79359ea31e41db9e5c289675947a7fcf2efdcedb726ac9d0da3784",
+          "size": 5263736
+        },
+        {
+          "name": "wget_1.25.0.orig.tar.gz.asc",
+          "sha256": "47f0989685931c3df6166061069659bc13a75b221a62041625007fa2dad7411b",
+          "size": 854
+        }
+      ]
+    },
+    {
+      "package": "xcb-util",
+      "version": "0.4.1-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/x/xcb-util",
+      "files": [
+        {
+          "name": "xcb-util_0.4.1-1.debian.tar.xz",
+          "sha256": "f919c696d7e5d1fcdea19cd1c2361e5255fd4f0219c046a5c6ad9deca0ec6cf7",
+          "size": 4412
+        },
+        {
+          "name": "xcb-util_0.4.1-1.dsc",
+          "sha256": "fb2daff4f1f72efeef1a07ae34ecdec0d74aabc7039ee77afcbd5aa4ec31d7b8",
+          "size": 2082
+        },
+        {
+          "name": "xcb-util_0.4.1.orig.tar.gz",
+          "sha256": "21c6e720162858f15fe686cef833cf96a3e2a79875f84007d76f6d00417f593a",
+          "size": 393791
+        }
+      ]
+    },
+    {
+      "package": "xcb-util-cursor",
+      "version": "0.1.5-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/x/xcb-util-cursor",
+      "files": [
+        {
+          "name": "xcb-util-cursor_0.1.5-1.debian.tar.xz",
+          "sha256": "f98510516fed3b76211246d9f6325e565be47c12c4a36e364eb01fbbdb77487a",
+          "size": 6036
+        },
+        {
+          "name": "xcb-util-cursor_0.1.5-1.dsc",
+          "sha256": "aa79cbfe69c46530dda23117764fe3afb39658b86167489a948f4e631ce8be99",
+          "size": 2438
+        },
+        {
+          "name": "xcb-util-cursor_0.1.5.orig.tar.gz",
+          "sha256": "0e9c5446dc6f3beb8af6ebfcc9e27bcc6da6fe2860f7fc07b99144dfa568e93b",
+          "size": 393852
+        },
+        {
+          "name": "xcb-util-cursor_0.1.5.orig.tar.gz.asc",
+          "sha256": "6b6c6bf13f787a129c776981a773a83c248c3bc13ba91c8fbf416016587de940",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "xcb-util-image",
+      "version": "0.4.0-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/x/xcb-util-image",
+      "files": [
+        {
+          "name": "xcb-util-image_0.4.0-2.debian.tar.xz",
+          "sha256": "cf7d3d2ee9b462c93ba51f95857e2044b5e1b5d91bb5b88be71b2d1aacc2f025",
+          "size": 4508
+        },
+        {
+          "name": "xcb-util-image_0.4.0-2.dsc",
+          "sha256": "6a01c919e437b18ecd00c02c7ed1a5b0ff85cd0e3f7effd89ac8226a3fa5e299",
+          "size": 2121
+        },
+        {
+          "name": "xcb-util-image_0.4.0.orig.tar.bz2",
+          "sha256": "2db96a37d78831d643538dd1b595d7d712e04bdccf8896a5e18ce0f398ea2ffc",
+          "size": 327891
+        }
+      ]
+    },
+    {
+      "package": "xcb-util-renderutil",
+      "version": "0.3.10-1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/x/xcb-util-renderutil",
+      "files": [
+        {
+          "name": "xcb-util-renderutil_0.3.10-1.debian.tar.xz",
+          "sha256": "4fb74b95e97a0571e50863c04c59877b9954dd2da3a628622b4772bb28790e07",
+          "size": 4468
+        },
+        {
+          "name": "xcb-util-renderutil_0.3.10-1.dsc",
+          "sha256": "057a2d5c2c0a5589d4b3f21f977e21151eefbe496aa7a721eea82da9ea5b93fa",
+          "size": 2178
+        },
+        {
+          "name": "xcb-util-renderutil_0.3.10.orig.tar.xz",
+          "sha256": "3e15d4f0e22d8ddbfbb9f5d77db43eacd7a304029bf25a6166cc63caa96d04ba",
+          "size": 262028
+        }
+      ]
+    },
+    {
+      "package": "xxhash",
+      "version": "0.8.3-2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/x/xxhash",
+      "files": [
+        {
+          "name": "xxhash_0.8.3-2.debian.tar.xz",
+          "sha256": "13824bfb2b2367225dfe3090d0ae050614f1c470a47db7232a2e9d4b2b14ad31",
+          "size": 5144
+        },
+        {
+          "name": "xxhash_0.8.3-2.dsc",
+          "sha256": "9d1f7aaace7871fbdb8775d756c6eaca84e6ad5d8e9c6ac465b7e0adc06ff90c",
+          "size": 1969
+        },
+        {
+          "name": "xxhash_0.8.3.orig.tar.gz",
+          "sha256": "aae608dfe8213dfd05d909a57718ef82f30722c392344583d3f39050c7f29a80",
+          "size": 1147630
+        }
+      ]
+    },
+    {
+      "package": "xz-utils",
+      "version": "5.8.1-1+deb13u2",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian-security",
+      "suite": "trixie-security",
+      "directory": "pool/updates/main/x/xz-utils",
+      "files": [
+        {
+          "name": "xz-utils_5.8.1-1+deb13u2.debian.tar.xz",
+          "sha256": "7dfcff43a8035561c4860a4893f7cf9de5e977e79a90aee4d101053e21912cb0",
+          "size": 28044
+        },
+        {
+          "name": "xz-utils_5.8.1-1+deb13u2.dsc",
+          "sha256": "f02574465dcb7da3d5b7bdfc20ea350248c3371b0df36bb005152af80d61cdfc",
+          "size": 2562
+        },
+        {
+          "name": "xz-utils_5.8.1.orig.tar.xz",
+          "sha256": "0b54f79df85912504de0b14aec7971e3f964491af1812d83447005807513cd9e",
+          "size": 1461872
+        },
+        {
+          "name": "xz-utils_5.8.1.orig.tar.xz.asc",
+          "sha256": "4138f4ceca1aa7fd2085fb15a23f6d495d27bca6d3c49c429a8520ea622c27ae",
+          "size": 833
+        }
+      ]
+    },
+    {
+      "package": "yajl",
+      "version": "2.1.0-5",
+      "scope": [
+        "browser-docker"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/y/yajl",
+      "files": [
+        {
+          "name": "yajl_2.1.0-5.debian.tar.xz",
+          "sha256": "6bd9c7b55c1fc4004cfdab15553ba751af34d3d19c900aef2add5d354e36abc8",
+          "size": 7148
+        },
+        {
+          "name": "yajl_2.1.0-5.dsc",
+          "sha256": "600912827b535a70463cdf5877cce30b8a20445cc64994dc05d8f2b69589a36e",
+          "size": 1954
+        },
+        {
+          "name": "yajl_2.1.0.orig.tar.gz",
+          "sha256": "3fb73364a5a30efe615046d07e6db9d09fd2b41c763c5f7d3bfb121cd5c5ac5a",
+          "size": 83997
+        }
+      ]
+    },
+    {
+      "package": "zlib",
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "scope": [
+        "debian-guest"
+      ],
+      "archive": "debian-security",
+      "suite": "trixie-security",
+      "directory": "pool/updates/main/z/zlib",
+      "files": [
+        {
+          "name": "zlib_1.3.dfsg+really1.3.1-1+deb13u1.debian.tar.xz",
+          "sha256": "4e99de80447700cf16ecf8ed3e77fabb39f085a5fffc66713466ccf07397cc04",
+          "size": 17836
+        },
+        {
+          "name": "zlib_1.3.dfsg+really1.3.1-1+deb13u1.dsc",
+          "sha256": "7954224611bd043d62c094abf81cefcf9d97276479fc495767fcbc92cc6552f2",
+          "size": 3271
+        },
+        {
+          "name": "zlib_1.3.dfsg+really1.3.1.orig.tar.gz",
+          "sha256": "60dd315c07f616887caa029408308a018ace66e3d142726a97db164b3b8f69fb",
+          "size": 1325737
+        }
+      ]
+    }
+  ]
+}
