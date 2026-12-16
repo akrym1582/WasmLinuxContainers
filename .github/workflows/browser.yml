@@ -1,0 +1,34 @@
+name: Browser CI
+
+on:
+  pull_request:
+    paths:
+      - "web/**"
+      - ".github/workflows/browser.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.22.3"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run prepare:assets
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Boot and exercise Debian in Chromium
+        run: npm run test:e2e
