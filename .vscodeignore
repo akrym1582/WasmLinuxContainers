@@ -20,3 +20,7 @@ release/browser-redistribution.json
 release/browser-source-inputs.json
 
 docs/audit/browser-source-inputs-draft.json
+
+# Audit-only inventories and recipes are not extension payloads.
+docs/audit/other-source-audit.json
+docs/audit/source-archive-recipe.md

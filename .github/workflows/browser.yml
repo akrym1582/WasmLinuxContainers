@@ -43,6 +43,7 @@ jobs:
         working-directory: .
         run: |
           python3 scripts/browser-release-gate.test.py
+          python3 scripts/audit-source-archives.test.py
           python3 scripts/publish-reviewed-browser-release.test.py
       - run: npm run test:relay
       - run: node --test unit/*.test.mjs
