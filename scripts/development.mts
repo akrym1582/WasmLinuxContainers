@@ -41,7 +41,11 @@ try {
   const done = once(vm, "close");
   for await (const line of createInterface({ input: vm.stdout })) {
     const match = line.match(/WLC (stage|result|passed) [a-z0-9 ._-]+$/);
-    if (match) console.log(match[0]);
+    if (match) {
+      console.log(match[0]);
+      if (process.env.GITHUB_ACTIONS === "true")
+        console.log("::notice::" + match[0]);
+    }
     if (line === "WLC passed " + mode) passed = true;
   }
   const [code] = await done;
