@@ -63,15 +63,25 @@ for (const file of ["LICENSE", "LICENSE-MIT", "THIRD-PARTY.md"]) {
 }
 const npmNotices = join(publicDir, "licenses");
 await mkdir(npmNotices, { recursive: true });
-for (const [name, file] of [
-  ["@xterm/xterm", "xterm.txt"],
-  ["@xterm/addon-fit", "xterm-addon-fit.txt"],
+for (const [name, upstream, file] of [
+  ["@xterm/xterm", "LICENSE", "xterm.txt"],
+  ["@xterm/addon-fit", "LICENSE", "xterm-addon-fit.txt"],
+  ["vite", "LICENSE.md", "vite.txt"],
 ]) {
   const license = fileURLToPath(
-    new URL(`../node_modules/${name}/LICENSE`, import.meta.url),
+    new URL(`../node_modules/${name}/${upstream}`, import.meta.url),
   );
   await copyFile(license, join(npmNotices, file));
 }
+const runtimeNotices = join(npmNotices, "runtime");
+await rm(runtimeNotices, { recursive: true, force: true });
+await cp(
+  fileURLToPath(new URL("../licenses/", import.meta.url)),
+  runtimeNotices,
+  {
+    recursive: true,
+  },
+);
 console.log(
   `Prepared unkernel ${version} and verified Debian image in web/public/.`,
 );

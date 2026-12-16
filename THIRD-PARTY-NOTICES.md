@@ -12,3 +12,5 @@ The repository's MIT license covers only Wasm Linux Containers' original code. I
 | Sample Docker Hub image              | Pulled at runtime; not redistributed in the VSIX.                                                                                                                                                                                                                                                         |
 
 The React/Vite starter preserves the original Rolldown MIT license alongside its Linux ARM64 native binding (the upstream binding tarball omits the file). The Lightning CSS ARM64 binding retains its original MPL-2.0 license. These notices do not cover every linked native dependency; see the [starter runtime source audit](docs/audit/react-native-sources.md).
+
+The browser bundle includes the original Vite notice under `out/browser-web/licenses/vite.txt` and the original Emscripten, musl, compiler-rt, virglrenderer and Vulkan-Headers files under `out/browser-web/licenses/runtime/`. The colocated index records their original sources and hashes. See the [linked component audit](docs/audit/browser-linked-notices.md) for remaining gaps.
