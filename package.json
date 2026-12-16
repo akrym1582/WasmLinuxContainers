@@ -36,6 +36,7 @@
     "typescript-eslint": "8.76.0"
   },
   "displayName": "Wasm Linux Containers",
+  "icon": "docs/media/extension-icon.png",
   "description": "WSL なしでローカルの Debian ARM64 端末を起動する非公式 unkernel 統合",
   "publisher": "ymknr1582",
   "repository": {
