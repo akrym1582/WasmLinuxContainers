@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+trap 'echo "WLC stage failed-line-$LINENO"' ERR
 mode=$1
 echo "WLC stage disk"
 test "$(uname -m)" = aarch64
@@ -26,8 +27,8 @@ else
   grep "  $archive$" sums | sha256sum -c -
   tar xzf "$archive"
   export PATH="$PWD/node-$version-linux-arm64/bin:$PATH"
-  build=(npm run build)
-  serve=(npm run dev -- --host 127.0.0.1 --port 8080 --strictPort)
+  build=(node node_modules/vite/bin/vite.js build)
+  serve=(node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 8080 --strictPort)
   source_file=index.html
 fi
 stop_server() {
@@ -47,18 +48,22 @@ for fs in ext4 9p; do
     echo '{"scripts":{"build":"vite build","dev":"vite"},"dependencies":{"react":"19.2.0","react-dom":"19.2.0","vite":"7.3.1"}}' > package.json
     echo '<div id="root">marker0</div><script type="module" src="/main.jsx"></script>' > index.html
     echo 'import React from "react";import {createRoot} from "react-dom/client";createRoot(document.querySelector("#root")).render(<p>ready</p>)' > main.jsx
-    npm install --no-audit --no-fund
+    echo "WLC stage npm $fs"
+    npm install --no-audit --no-fund --no-bin-links
   fi
   for round in 1 2 3; do
+    echo "WLC stage build $fs $round"
     started=$(date +%s%3N)
     sed -i "s/marker[0-9]/marker$round/" "$source_file"
     "${build[@]}"
     built=$(date +%s%3N)
+    echo "WLC stage serve $fs $round"
     setsid "${serve[@]}" > /tmp/server.log 2>&1 &
     pid=$!
     trap stop_server EXIT
     for attempt in {1..120}; do
       if curl -fs --max-time 2 http://127.0.0.1:8080/ | grep -q "marker$round"; then break; fi
+      kill -0 "$pid"
       sleep 1
     done
     curl -fs --max-time 5 http://127.0.0.1:8080/ | grep -q "marker$round"
