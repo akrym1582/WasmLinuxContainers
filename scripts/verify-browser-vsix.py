@@ -26,6 +26,10 @@ required = {
     "extension/node_modules/unkernel/dist/cli.mjs",
     "extension/node_modules/unkernel/dist/unkernel.wasm",
     "extension/out/browser-relay/policy.mjs",
+    "extension/out/browser-relay/devcontainer.mjs",
+    "extension/out/project-container.mjs",
+    "extension/out/project-plan.mjs",
+    "extension/out/project-share.mjs",
     "extension/out/browser-relay/server.mjs",
     "extension/out/browser-web/index.html",
     "extension/out/browser-web/licenses/xterm.txt",
@@ -51,6 +55,7 @@ root = Path(__file__).resolve().parent.parent
 required_commands = {
     "wasmLinuxContainers.start",
     "wasmLinuxContainers.startDocker",
+    "wasmLinuxContainers.startDevContainer",
     "wasmLinuxContainers.openBrowserWorkspace",
 }
 
@@ -69,6 +74,8 @@ with ZipFile(package) as archive:
     ):
         if archive.read(packaged) != (root / source).read_bytes():
             raise SystemExit("Combined VSIX license or notice differs from source: " + source)
+    if archive.read("extension/out/browser-relay/devcontainer.mjs") != (root / "web/src/devcontainer.mjs").read_bytes():
+        raise SystemExit("Desktop and browser must use the same Dev Container parser")
     for name, npm_package in (("xterm", "@xterm/xterm"), ("xterm-addon-fit", "@xterm/addon-fit")):
         expected = (root / "web/node_modules" / npm_package / "LICENSE").read_bytes()
         if archive.read(f"extension/out/browser-web/licenses/{name}.txt") != expected:

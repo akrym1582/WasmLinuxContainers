@@ -95,6 +95,11 @@
         "command": "wasmLinuxContainers.startDocker"
       },
       {
+        "title": "Start Linux with Dev Container",
+        "category": "Wasm Linux Containers",
+        "command": "wasmLinuxContainers.startDevContainer"
+      },
+      {
         "title": "Stop",
         "command": "wasmLinuxContainers.stop"
       },

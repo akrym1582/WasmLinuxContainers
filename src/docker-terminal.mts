@@ -15,6 +15,9 @@ import {
 } from "unkernel/node";
 
 import { installBundledGit, loadBundledGit } from "./bundled-git.mjs";
+import { readProjectArguments } from "./project-plan.mjs";
+import { startProjectContainer } from "./project-container.mjs";
+import { projectShare } from "./project-share.mjs";
 
 async function relay(vm: KernelHandle, socket: Socket, port: number) {
   socket.on("error", () => {});
@@ -39,7 +42,8 @@ async function relay(vm: KernelHandle, socket: Socket, port: number) {
 }
 
 async function main() {
-  const [, , root, disk, cpu, mem, ...forwards] = process.argv;
+  const [, , root, disk, cpu, mem, ...args] = process.argv;
+  const { project, forwards, write } = await readProjectArguments(args);
   const cpus = Number(cpu);
   const memoryMiB = Number(mem);
   const template = new URL("../guest/setup-docker.sh", import.meta.url);
@@ -70,7 +74,12 @@ async function main() {
     memoryMiB,
     distro,
     disks: [{ kind: "file", path: disk }],
-    mounts: { "/work": { fs: nodeFs(root), readOnly: true } },
+    mounts: {
+      "/work": {
+        fs: project ? await projectShare(root, write) : nodeFs(root),
+        readOnly: !write,
+      },
+    },
     // Never expose the host's loopback services or the Docker API.
     net: { kind: "net", backend: { kind: "direct" }, hostLoopback: false },
     vsock: true,
@@ -85,20 +94,30 @@ async function main() {
     vm.resize(cols, rows);
   };
   const input = (bytes: Buffer) => vm.write(bytes);
+  async function forward(host: number, guest: number) {
+    const server = createServer({ allowHalfOpen: true }, (socket) => {
+      sockets.add(socket);
+      socket.once("close", () => sockets.delete(socket));
+      void relay(vm, socket, guest);
+    });
+    servers.push(server);
+    const listening = once(server, "listening");
+    server.listen(host, "127.0.0.1");
+    await listening;
+    server.on("error", (error) => console.error(error.message));
+    const address = server.address();
+    if (!address || typeof address === "string")
+      throw Error("Expected loopback TCP listener");
+    return address.port;
+  }
+  let managed: Awaited<ReturnType<typeof startProjectContainer>> | undefined;
+  let halted = false;
   try {
     for (const pair of forwards) {
       const [host, guest] = pair.split(":").map(Number);
-      const server = createServer({ allowHalfOpen: true }, (socket) => {
-        sockets.add(socket);
-        socket.once("close", () => sockets.delete(socket));
-        void relay(vm, socket, guest);
-      });
-      servers.push(server);
-      const listening = once(server, "listening");
-      server.listen(host, "127.0.0.1");
-      await listening;
-      server.on("error", (error) => console.error(error.message));
+      await forward(host, guest);
     }
+    let dockerReady = false;
     // The SDK waits for guest readiness and /work; no fixed console delay.
     try {
       const proc = await vm.spawn("/bin/sh", ["-c", setup], {
@@ -108,7 +127,8 @@ async function main() {
       });
       for await (const data of proc.output) process.stdout.write(data);
       const result = await proc.ended;
-      if (result.type !== "exit" || result.code !== 0)
+      dockerReady = result.type === "exit" && result.code === 0;
+      if (!dockerReady)
         console.error("Docker is not ready. See the setup output above.");
     } catch (error) {
       console.error("Docker is not ready:", error);
@@ -121,6 +141,28 @@ async function main() {
         console.error("Bundled Git is not ready:", error);
       }
     }
+    if (project && dockerReady) {
+      try {
+        managed = await startProjectContainer(vm, project, write);
+        const [guest] = project.forwardPorts;
+        if (guest !== undefined)
+          console.log(
+            "Dev Container port: http://127.0.0.1:" +
+              (await forward(0, guest)) +
+              "/",
+          );
+        console.log("Dev Container ready: " + managed.name);
+        console.log(
+          "From Debian, enter the container: docker exec -it --user 1000:1000 " +
+            managed.name +
+            " /bin/sh",
+        );
+      } catch (error) {
+        await managed?.dispose();
+        managed = undefined;
+        console.error("Dev Container is not ready:", error);
+      }
+    }
     // Preserve the normal guest console for diagnosis even if setup failed.
     console.log(
       "\r\nDebian console ready. Press Enter for a prompt; use sudo poweroff to exit.",
@@ -129,6 +171,7 @@ async function main() {
     process.stdin.on("data", input);
     process.stdout.on("resize", resize);
     const result = await vm.exited;
+    halted = true;
     return result.kind === "halt" && result.code === 0 ? 0 : result.code || 1;
   } finally {
     process.stdin.off("data", input);
@@ -137,6 +180,7 @@ async function main() {
     process.stdout.off("resize", resize);
     for (const socket of sockets) socket.destroy();
     for (const server of servers) server.close();
+    if (!halted) await managed?.dispose();
     await vm.stop();
   }
 }
