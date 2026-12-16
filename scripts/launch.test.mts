@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import { test } from "node:test";
-import { checkPort, launchArgs, ports, runtime } from "../out/launch.js";
+import {
+  checkPort,
+  launchArgs,
+  ports,
+  resources,
+  runtime,
+} from "../out/launch.js";
 
 test("Windows paths remain separate arguments in a read-only session", () => {
   const root = "C:\\開発 dir\\a & b";
@@ -94,4 +100,25 @@ test("runtime accepts the current absolute Node executable with JSPI", async () 
 
 test("runtime rejects a relative executable setting", async () => {
   await assert.rejects(runtime("relative/node", process.cwd()), /node/);
+});
+
+test("custom vCPU and memory settings become CLI arguments", () => {
+  const args = launchArgs(
+    "cli",
+    "/share",
+    false,
+    [],
+    undefined,
+    resources(2, 3072),
+  );
+  assert.deepEqual(args.slice(3, 7), ["--mem", "3072", "--cpus", "2"]);
+  assert.deepEqual(resources(8, 4096), { cpus: 8, memoryMiB: 4096 });
+  assert.deepEqual(resources(1, 512), { cpus: 1, memoryMiB: 512 });
+});
+
+test("invalid CPU or memory values cannot launch a VM", () => {
+  for (const cpus of [0, 9, 1.5, "2", NaN])
+    assert.throws(() => resources(cpus, 2048), /cpus/);
+  for (const memory of [0, 4864, 513, "3072", Infinity])
+    assert.throws(() => resources(1, memory), /memoryMiB/);
 });

@@ -1,7 +1,8 @@
 import * as v from "vscode";
 import { realpath } from "node:fs/promises";
+import { availableParallelism } from "node:os";
 import { allowed, Session } from "./session";
-import { checkPort, launchArgs, ports, runtime } from "./launch";
+import { checkPort, launchArgs, ports, resources, runtime } from "./launch";
 import { reserve, storageOutsideShare } from "./storage";
 import { assetFor, ensureManagedNode } from "./managed-node";
 
@@ -35,6 +36,19 @@ export function activate(context: v.ExtensionContext) {
       const original = folder();
       const root = await realpath(original);
       const config = v.workspace.getConfiguration(key);
+      stage =
+        "CPU またはメモリの設定を確認してください。cpus は 1〜8、memoryMiB は 512〜4096（256 MiB 刻み）です";
+      const allocation = resources(
+        config.get("cpus", 1),
+        config.get("memoryMiB", 2048),
+      );
+      log.appendLine(
+        `Debian: ${allocation.cpus} vCPU / ${allocation.memoryMiB} MiB`,
+      );
+      if (allocation.cpus > availableParallelism())
+        log.appendLine(
+          "ホストで利用できる論理 CPU より多くの vCPU を指定しています。処理が遅くなることがあります",
+        );
       stage = "forwards の形式、重複、ポート使用状況を確認してください";
       const list = ports(config.get("forwards", []));
       for (const pair of list) await checkPort(pair);
@@ -122,6 +136,7 @@ export function activate(context: v.ExtensionContext) {
         write,
         list,
         lease?.disk,
+        allocation,
       );
       const term = v.window.createTerminal({
         name: "Debian ARM64 · " + (write ? "読み書き" : "読み取り専用"),

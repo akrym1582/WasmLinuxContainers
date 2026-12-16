@@ -26,22 +26,43 @@ export async function checkPort(pair: string) {
   });
 }
 
+export function resources(cpus: unknown, memoryMiB: unknown) {
+  if (
+    typeof cpus !== "number" ||
+    !Number.isInteger(cpus) ||
+    cpus < 1 ||
+    cpus > 8
+  )
+    throw Error("cpus must be an integer from 1 to 8");
+  if (
+    typeof memoryMiB !== "number" ||
+    !Number.isInteger(memoryMiB) ||
+    memoryMiB < 512 ||
+    memoryMiB > 4096 ||
+    memoryMiB % 256 !== 0
+  )
+    throw Error("memoryMiB must be 512–4096 in steps of 256");
+  return { cpus, memoryMiB };
+}
+
 export function launchArgs(
   cli: string,
   root: string,
   write: boolean,
   forwards: string[],
   disk?: string,
+  allocation = resources(1, 2048),
 ) {
   if (/[\r\n]|:\//.test(root)) throw Error("path");
+  const { cpus, memoryMiB } = resources(allocation.cpus, allocation.memoryMiB);
   return [
     cli,
     "--distro",
     "debian",
     "--mem",
-    "2048",
+    String(memoryMiB),
     "--cpus",
-    "1",
+    String(cpus),
     "--mount",
     root + ":/work" + (write ? "" : ":ro"),
     ...(disk ? ["--data", disk] : []),
