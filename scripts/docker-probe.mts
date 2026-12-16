@@ -39,9 +39,10 @@ try {
     try {
       const [code] = await once(child, "close");
       assert.equal(code, 0, `${phase}: unexpected guest exit`);
+      // The interactive guest prompt can be printed on the same line.
       assert.match(
         stripVTControlCharacters(log),
-        /^Docker ready: server [0-9]/m,
+        /\bDocker ready: server [0-9]/,
         `${phase}: daemon not ready`,
       );
       assert.match(log, /kw-shutdown: \/data is clean/);
