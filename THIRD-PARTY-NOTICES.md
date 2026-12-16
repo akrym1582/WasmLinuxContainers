@@ -17,3 +17,5 @@ The React/Vite starter preserves the original Rolldown MIT license alongside its
 The browser bundle includes the original Vite notice under `out/browser-web/licenses/vite.txt` and the original Emscripten, musl, compiler-rt, virglrenderer and Vulkan-Headers files under `out/browser-web/licenses/runtime/`. The colocated index records their original sources and hashes. See the [linked component audit](docs/audit/browser-linked-notices.md) for remaining gaps.
 
 The indexed original runtime texts also include wlandr, the three notices from the exact Fedora xwayland-satellite RPM, libva (guest driver headers), and rspirv (the shader translator's locked SPIR-V crate). They accompany the VSIX, without modifying the pinned guest image.
+
+The indexed texts also include the original base-encode and seahash MIT texts that the upstream maintainers added in the immediate successor commits to the exact shipped source revisions. The seahash permission text is preserved unmodified; it does not contain a separate copyright line. See the [native notice evidence](docs/audit/browser-linked-notices.md) for provenance and open attribution review.
