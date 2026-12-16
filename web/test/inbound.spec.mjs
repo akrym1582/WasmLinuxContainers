@@ -36,8 +36,10 @@ test("packaged Chromium Debian forwards HTTP and Vite HMR on an isolated origin"
   await expect
     .poll(async () => (await request.get(url)).status(), { timeout: 30_000 })
     .toBe(200);
-  const app = await context.newPage();
-  await app.goto(url);
+  const popup = context.waitForEvent("page");
+  await link.click();
+  const app = await popup;
+  await expect(app).toHaveURL(url);
   await expect(app.getByRole("heading")).toHaveText(
     "React runs inside browser Debian",
   );

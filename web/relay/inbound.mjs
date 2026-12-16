@@ -138,11 +138,25 @@ export function attachInbound(workspace, getOrigin) {
     function allowed(req) {
       const origin = req.headers.origin;
       const site = req.headers["sec-fetch-site"];
+      // The workspace link crosses origins by design. Permit only an
+      // explicitly activated top-level GET, not a cross-origin subresource,
+      // iframe, service worker, or state-changing request.
+      const openFromWorkspace =
+        site === "same-site" &&
+        req.method === "GET" &&
+        req.url === "/" &&
+        req.headers["sec-fetch-mode"] === "navigate" &&
+        req.headers["sec-fetch-dest"] === "document" &&
+        req.headers["sec-fetch-user"] === "?1";
       return (
         req.socket.remoteAddress === host &&
         req.headers.host === hostHeader &&
         (!origin || origin === "http://" + hostHeader) &&
-        (!site || site === "same-origin" || site === "none") &&
+        (!site ||
+          site === "same-origin" ||
+          site === "none" ||
+          openFromWorkspace) &&
+        req.headers["sec-fetch-dest"] !== "serviceworker" &&
         req.url?.startsWith("/") &&
         !req.url.startsWith("//") &&
         req.method !== "CONNECT"
