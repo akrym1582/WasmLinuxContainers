@@ -1,0 +1,133 @@
+name: Publish VS Code extension
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version increment for a new release
+        type: choice
+        required: true
+        default: patch
+        options:
+          - patch
+          - minor
+          - major
+      retry_tag:
+        description: Existing release tag to retry (for example, v0.0.2)
+        type: string
+      publish_marketplace:
+        description: Publish the extension to the Visual Studio Marketplace
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: publish-extension
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Select existing release tag
+        if: inputs.retry_tag != ''
+        env:
+          RETRY_TAG: ${{ inputs.retry_tag }}
+        run: |
+          if [[ ! "$RETRY_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'Retry tag must be a version tag (for example, v0.0.2).' >&2
+            exit 1
+          fi
+          git merge-base --is-ancestor "refs/tags/$RETRY_TAG" HEAD
+          git checkout --detach "refs/tags/$RETRY_TAG"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24.22.3"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Resolve release version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+          RETRY_TAG: ${{ inputs.retry_tag }}
+        run: |
+          if [[ -z "$RETRY_TAG" ]]; then
+            npm version "$BUMP" --no-git-tag-version --ignore-scripts
+          fi
+          VERSION=$(node -p "require('./package.json').version")
+          if [[ -n "$RETRY_TAG" && "$RETRY_TAG" != "v$VERSION" ]]; then
+            echo 'Tag does not match package.json version.' >&2
+            exit 1
+          fi
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "vsix=wasm-linux-containers-$VERSION.vsix" >> "$GITHUB_OUTPUT"
+
+      - name: Check formatting and lint
+        run: |
+          npm run format:check
+          npm run lint
+
+      - name: Compile, run tests and build VSIX
+        env:
+          VSIX: ${{ steps.version.outputs.vsix }}
+        run: npm run package -- --out "$VSIX"
+
+      - name: Verify packaged runtime
+        env:
+          VSIX: ${{ steps.version.outputs.vsix }}
+        run: |
+          for path in out/extension.js node_modules/unkernel/dist/{cli.mjs,unkernel.wasm}; do
+            unzip -t "$VSIX" "extension/$path"
+          done
+
+      - name: Commit version and tag
+        if: inputs.retry_tag == ''
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "chore: release $TAG"
+          git tag "$TAG"
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$TAG"
+
+      - name: Publish to Visual Studio Marketplace
+        if: inputs.publish_marketplace
+        env:
+          VSIX: ${{ steps.version.outputs.vsix }}
+          RETRY_TAG: ${{ inputs.retry_tag }}
+        run: |
+          args=(--oidc --packagePath "$VSIX")
+          if [[ -n "$RETRY_TAG" ]]; then
+            args+=(--skip-duplicate)
+          fi
+          npm exec -- vsce publish "${args[@]}"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VSIX: ${{ steps.version.outputs.vsix }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "GitHub release $TAG already exists."
+          else
+            gh release create "$TAG" "$VSIX" --verify-tag --generate-notes --title "$TAG"
+          fi

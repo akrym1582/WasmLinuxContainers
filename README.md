@@ -49,3 +49,18 @@ npm run probe -- --manual
 - `npm run lint:fix` で ESLint の自動修正、`npm run format` で Prettier の整形を実行します。
 - PR の作成・更新時に Windows Server（windows-latest）と Ubuntu で上記チェックを行い、VSIX を作成し拡張本体、CLI、WASM の同梱を確認します。公開やアップロードは行いません。
 - 既定ブランチにワークフローが入ったら GitHub の Actions → Extension CI → Run workflow で boot にチェックを入れると、両 OS で Debian の起動、共有、永続化と最小ゲストでの TCP 転送も試せます。初回に GitHub Releases からイメージを取得します。Windows 11 の VS Code 画面操作や Docker は対象外です。
+
+## VS Code 拡張機能の発行
+
+GitHub の Actions → **Publish VS Code extension** → **Run workflow** で `main` を選び、`bump` に `patch`、`minor`、`major` のいずれかを指定します。ワークフローはビルドとテスト、VSIX の同梱ファイルの確認を行い、バージョン更新コミットと `vX.Y.Z` タグを push して、GitHub Release に VSIX を添付します。
+
+Visual Studio Marketplace にも発行する場合は、[Marketplace の発行元管理画面](https://marketplace.visualstudio.com/manage)で `ymknr1582` の Trusted Publishing を開き、次のポリシーを追加します。その後、ワークフロー実行時に `publish_marketplace` を有効にします。GitHub Actions の OIDC で認証するため、PAT や GitHub Actions のシークレットは不要です。Marketplace の拡張機能 ID は `ymknr1582.wasm-linux-containers` です。
+
+| Trusted Publishing の項目 | 設定値                  |
+| ------------------------- | ----------------------- |
+| Repository owner          | `akrym1582`             |
+| Repository                | `WasmLinuxContainers`   |
+| Workflow                  | `publish-extension.yml` |
+| Environment               | 空欄                    |
+
+タグの push 後に発行が失敗した場合は、`main` から新しくワークフローを起動し、`retry_tag` に対象タグ（例 `v0.0.2`）を指定します。指定したタグのコミットから VSIX を再作成します。Marketplace も再試行する場合は `publish_marketplace` を有効にします。
