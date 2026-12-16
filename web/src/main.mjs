@@ -3,6 +3,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 import "./style.css";
 import {
+  asset,
   bootLinux,
   browserPrerequisite,
   initializeWorkspace,
@@ -66,11 +67,15 @@ const networkEnable = get("network-enable");
 const networkOptions = get("network-options");
 const networkPill = get("network-pill");
 const devcontainerEnable = get("devcontainer-enable");
+const devcontainerOptions = get("devcontainer-options");
+const launchContainer = get("launch-devcontainer");
 const startContainer = get("start-devcontainer");
 const cancelContainer = get("cancel-devcontainer");
 const buildContainer = get("build-devcontainer");
 const containerShell = get("container-shell");
 let relayConfig = null;
+let detectingRelay = true;
+let devcontainerAssets = false;
 
 async function detectRelay() {
   // This prerelease provider deliberately cannot be offered from a remote host.
@@ -98,6 +103,7 @@ async function detectRelay() {
     const url = new URL(config.path, location.href);
     url.protocol = "ws:";
     relayConfig = { ...config, url: url.href };
+    networkEnable.checked = config.mode === "restricted";
     const publicScope =
       config.mode === "public"
         ? "All public domains on TCP 80/443; use only with trusted workspace code."
@@ -107,9 +113,17 @@ async function detectRelay() {
         ? `${publicScope} This also allows TCP connections to private LAN IPv4 addresses (10/8, 172.16/12, 192.168/16). Only run code you trust.`
         : `${publicScope} Private LAN access is off.`;
     networkOptions.hidden = false;
-    renderControls();
+    const metadata = await fetch(asset("devcontainer/runtime.json"), {
+      method: "HEAD",
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(3000),
+    });
+    devcontainerAssets =
+      metadata.ok &&
+      !!metadata.headers.get("content-type")?.startsWith("application/json");
   } catch {
-    /* An unavailable relay leaves the browser workspace offline. */
+    /* Missing relay or Docker assets do not prevent plain Debian startup. */
   }
 }
 const term = new Terminal({
@@ -143,10 +157,13 @@ function setStatus(text, error = false) {
 function renderControls() {
   const running = state.phase === "running";
   networkEnable.disabled = state.phase !== "idle";
+  devcontainerOptions.hidden = !devcontainerAssets;
   devcontainerEnable.disabled =
-    state.phase !== "idle" || !networkEnable.checked;
+    state.phase !== "idle" || !networkEnable.checked || !devcontainerAssets;
   const s = state.session;
-  start.disabled = !!unsupported || state.phase !== "idle";
+  start.disabled = !!unsupported || detectingRelay || state.phase !== "idle";
+  launchContainer.hidden = !devcontainerAssets;
+  launchContainer.disabled = start.disabled || !networkEnable.checked;
   stop.disabled =
     state.fileBusy || (state.phase !== "starting" && state.phase !== "running");
   source.readOnly = !running || state.fileBusy;
@@ -275,8 +292,8 @@ async function replaceShell(s, target = "debian") {
   }
 }
 
-async function startSession() {
-  if (state.phase !== "idle" || unsupported) return;
+async function startSession(openContainer = false) {
+  if (state.phase !== "idle" || unsupported || detectingRelay) return;
   if (
     state.dirty &&
     !confirm(
@@ -285,6 +302,7 @@ async function startSession() {
   )
     return;
   const selectedRelay = networkEnable.checked ? relayConfig : null;
+  if (openContainer && (!selectedRelay || !devcontainerAssets)) return;
   if (
     selectedRelay?.mode === "public" &&
     !confirm(
@@ -292,8 +310,10 @@ async function startSession() {
     )
   )
     return;
-  const devAllowed = !!selectedRelay && devcontainerEnable.checked;
-  networkEnable.checked = false;
+  const devAllowed =
+    !!selectedRelay &&
+    devcontainerAssets &&
+    (openContainer || devcontainerEnable.checked);
   devcontainerEnable.checked = false;
   const s = {
     controller: new AbortController(),
@@ -354,6 +374,7 @@ async function startSession() {
             ? "Relay: allowlist + LAN"
             : "Relay: allowlist";
     renderControls();
+    if (openContainer) await containerAction("setup");
   } catch (error) {
     if (state.session !== s) return;
     if (!s.cancelled) s.failure = failureMessage(error);
@@ -659,6 +680,7 @@ containerShell.addEventListener("click", () => {
 });
 
 start.addEventListener("click", () => void startSession());
+launchContainer.addEventListener("click", () => void startSession(true));
 stop.addEventListener("click", () => void stopSession());
 save.addEventListener("click", () => void fileAction("save"));
 reload.addEventListener("click", () => void fileAction("reload"));
@@ -714,4 +736,7 @@ preview.srcdoc = makePassivePreview(
 if (unsupported) setStatus(unsupported, true);
 renderControls();
 
-void detectRelay();
+void detectRelay().finally(() => {
+  detectingRelay = false;
+  renderControls();
+});

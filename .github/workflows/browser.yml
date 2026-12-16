@@ -50,10 +50,28 @@ jobs:
         env:
           WLC_RELAY_ALLOW: ""
         run: npm run test:e2e
-      - name: Verify opt-in egress against npm
+      - name: Verify default restricted egress against npm
         env:
           WLC_TEST_EGRESS: "1"
         run: npm run test:e2e -- test/egress.spec.mjs
+      - name: Build and unpack the browser workspace VSIX
+        working-directory: .
+        run: |
+          npm ci --ignore-scripts
+          npm run package:browser
+          unzip -q wasm-linux-containers-browser.vsix -d "$RUNNER_TEMP/wlc-browser-vsix"
+      - name: Boot, edit and restart Chromium through the packaged extension server
+        env:
+          WLC_RELAY_ALLOW: ""
+        run: |
+          export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
+          npm run test:e2e -- test/browser.spec.mjs test/react.spec.mjs
+      - name: Verify the Docker Hub Dev Container through the packaged relay
+        env:
+          WLC_TEST_DEVCONTAINER: "1"
+        run: |
+          export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
+          npm run test:e2e -- test/devcontainer-browser.spec.mjs
   standard-devcontainer:
     name: Shared sample with the standard Dev Containers CLI
     runs-on: ubuntu-24.04

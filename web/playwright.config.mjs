@@ -14,7 +14,9 @@ export default defineConfig({
     launchOptions: executablePath ? { executablePath } : {},
   },
   webServer: {
-    command: "npm run preview -- --port 4173",
+    command: process.env.WLC_TEST_PACKAGED_EXTENSION
+      ? "node scripts/serve-packaged-test.mjs"
+      : "npm run preview -- --port 4173",
     url: origin,
     timeout: 30_000,
     reuseExistingServer: false,
