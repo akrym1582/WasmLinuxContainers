@@ -10,3 +10,5 @@ web/playwright-report/
 # Byte-for-byte generated source inventory.
 /docs/audit/debian-sources.json
 /docs/audit/browser-source-inputs-draft.json
+
+docs/audit/other-source-audit.json
