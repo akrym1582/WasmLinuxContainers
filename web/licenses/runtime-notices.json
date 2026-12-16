@@ -47,5 +47,47 @@
     "sourceSha256": "437925ada160d86ed763d29dcb9318c1bb0d024d7deaf77bc7c170b8eb6b6f10",
     "originalPath": "LICENSES/MIT.txt",
     "sha256": "1ca3502222d967f3be5751c55f6b7ee735b5383909c3b501495f54b216dbf227"
+  },
+  {
+    "filename": "wland.LICENSE",
+    "sourceArchive": "https://codeload.github.com/pithings/wland/tar.gz/refs/tags/v0.1.0-261208-e72f4c9",
+    "sourceSha256": "d8045697a23f8daa6819349cc14520fb39ae12d7c8e78be2bef9bf04c4c7030a",
+    "originalPath": "wland-0.1.0-261208-e72f4c9/LICENSE",
+    "sha256": "ff51d9dc16119bbb953d237046ca1d814bafd4cb1911a13f50197d73beaa8869"
+  },
+  {
+    "filename": "xwayland-satellite.LICENSE",
+    "sourceArchive": "https://kojipkgs.fedoraproject.org/packages/xwayland-satellite/0.8.3/1.fc43/aarch64/xwayland-satellite-0.8.3-1.fc43.aarch64.rpm",
+    "sourceSha256": "0ddf1e8d5071d54d3edc407a5d9f855a784625c46b6ba7a74f8062f8ac7cf0ea",
+    "originalPath": "./usr/share/licenses/xwayland-satellite/LICENSE",
+    "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+  },
+  {
+    "filename": "xwayland-satellite.LICENSE.dependencies",
+    "sourceArchive": "https://kojipkgs.fedoraproject.org/packages/xwayland-satellite/0.8.3/1.fc43/aarch64/xwayland-satellite-0.8.3-1.fc43.aarch64.rpm",
+    "sourceSha256": "0ddf1e8d5071d54d3edc407a5d9f855a784625c46b6ba7a74f8062f8ac7cf0ea",
+    "originalPath": "./usr/share/licenses/xwayland-satellite/LICENSE.dependencies",
+    "sha256": "1d00be962bad83b55f0243ec86bcd760b3cc32b244b890909f57e4a4b2f57cd4"
+  },
+  {
+    "filename": "xwayland-satellite.cargo-vendor.txt",
+    "sourceArchive": "https://kojipkgs.fedoraproject.org/packages/xwayland-satellite/0.8.3/1.fc43/aarch64/xwayland-satellite-0.8.3-1.fc43.aarch64.rpm",
+    "sourceSha256": "0ddf1e8d5071d54d3edc407a5d9f855a784625c46b6ba7a74f8062f8ac7cf0ea",
+    "originalPath": "./usr/share/licenses/xwayland-satellite/cargo-vendor.txt",
+    "sha256": "39392d2a43be26c3aa328fb9199a9f63228df3f3bfbda65263035f86ea03e363"
+  },
+  {
+    "filename": "libva.txt",
+    "sourceArchive": "https://github.com/intel/libva/archive/refs/tags/2.22.0.tar.gz",
+    "sourceSha256": "467c418c2640a178c6baad5be2e00d569842123763b80507721ab87eb7af8735",
+    "originalPath": "libva-2.22.0/COPYING",
+    "sha256": "c86a782ee845b52472dae9b9d79fb915d333628ac0efe49cdce63644814931de"
+  },
+  {
+    "filename": "rspirv.txt",
+    "sourceArchive": "https://codeload.github.com/gfx-rs/rspirv/tar.gz/8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4",
+    "sourceSha256": "bcaf936ea30bcb927e3463f2ffe13265eb6eb33e50e3294f72de4b0a17c9a920",
+    "originalPath": "rspirv-8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4/LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
   }
 ]
