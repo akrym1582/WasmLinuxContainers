@@ -24,12 +24,16 @@ class FakePublisher(module.Publisher):
         self.writes = []
         self.probed = []
         self.check_range_headers = True
+        self.move_main_on_tag_lookup = False
+        self.publish_after_first_upload = False
 
     def command(self, args):
         if args[:2] == ["git", "ls-remote"]:
             refs = args[3:]
             if refs == ["refs/heads/main"]:
                 return self.current_main + "\trefs/heads/main\n"
+            if self.move_main_on_tag_lookup:
+                self.current_main = "d" * 40
             if self.current_tag:
                 return self.current_tag + "\trefs/tags/v0.0.2\n"
             return ""
@@ -65,6 +69,8 @@ class FakePublisher(module.Publisher):
                 "name": name, "state": "uploaded", "digest": "sha256:" + row["sha256"],
                 "size": row["size"], "browser_download_url": module.gate.expected_download("0.0.2", name),
             })
+            if self.publish_after_first_upload:
+                self.entry["draft"] = False
             return ""
         if args[:3] == ["gh", "release", "edit"]:
             self.writes.append("publish-draft")
@@ -103,6 +109,19 @@ class TestReviewedPublisher(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "main changed"):
             self.publish()
         self.assertEqual(self.service.writes, [])
+
+    def test_main_change_during_tag_lookup_stops_before_create(self):
+        self.service.move_main_on_tag_lookup = True
+        with self.assertRaisesRegex(ValueError, "main changed"):
+            self.publish()
+        self.assertEqual(self.service.writes, [])
+
+    def test_externally_published_partial_draft_is_not_modified(self):
+        self.service.publish_after_first_upload = True
+        with self.assertRaisesRegex(ValueError, "already public"):
+            self.publish()
+        self.assertEqual(sum(item.startswith("upload:") for item in self.service.writes), 1)
+        self.assertNotIn("publish-draft", self.service.writes)
 
     def test_existing_different_tag_never_moves(self):
         self.service.current_tag = "d" * 40

@@ -54,9 +54,10 @@ class Publisher:
         gate.require(ref in candidates, "Unexpected tag lookup result")
         return candidates.get(ref + "^{}", candidates[ref])
 
-    def ensure_tag(self, tag, source_commit):
+    def ensure_tag(self, tag, source_commit, workflow_sha):
         existing = self.tag_commit(tag)
         if existing is None:
+            self.assert_current_main(workflow_sha)
             self.command([
                 "gh", "api", "-X", "POST", f"repos/{REPOSITORY}/git/refs",
                 "-f", f"ref=refs/tags/{tag}", "-f", f"sha={source_commit}",
@@ -107,11 +108,13 @@ class Publisher:
     def publish(self, record, source, payload, workflow_sha, tag):
         self.check_environment()
         self.assert_current_main(workflow_sha)
-        self.ensure_tag(tag, record["sourceCommit"])
+        self.ensure_tag(tag, record["sourceCommit"], workflow_sha)
         instructions = source / "release/CORRESPONDING-SOURCE.md"
         notes = instructions.read_text(encoding="utf-8").strip()
         release = self.release(tag)
         if release is None:
+            self.assert_current_main(workflow_sha)
+            gate.require(self.tag_commit(tag) == record["sourceCommit"], "Release tag changed")
             self.command([
                 "gh", "release", "create", tag, "--repo", REPOSITORY,
                 "--draft", "--verify-tag", "--title", f"Wasm Linux Containers {tag}",
@@ -124,6 +127,14 @@ class Publisher:
         for name in missing:
             self.assert_current_main(workflow_sha)
             gate.require(self.tag_commit(tag) == record["sourceCommit"], "Release tag changed")
+            current = self.release(tag)
+            gate.require(
+                current is not None and (current["body"] or "").strip() == notes,
+                "Release notes changed during transfer",
+            )
+            if name not in self.missing_assets(current, record):
+                continue
+            gate.require(current["draft"] is True, "Release is already public; not uploading missing assets")
             self.command(["gh", "release", "upload", tag, str(payload / name), "--repo", REPOSITORY])
         release = self.release(tag)
         gate.require(

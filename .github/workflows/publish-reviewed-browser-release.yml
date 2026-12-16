@@ -79,8 +79,8 @@ jobs:
           retention-days: 1
 
   publish:
+    # The protected prepare job must succeed before any transfer or write.
     needs: prepare
-    environment: browser-release
     permissions:
       actions: read
       contents: write

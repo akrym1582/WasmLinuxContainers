@@ -27,4 +27,4 @@ GitHub Actions の **Verify browser VSIX candidate** を実行すると、Linux 
 
 ## GitHub Releases への公開を実行する条件
 
-**Publish reviewed browser VSIX to GitHub Releases** は、レビュー済みブラウザ版専用記録、対応ソース2本への固定ダウンロードリンク、必要な承認者ルールを設定した `browser-release` 環境と、実行者が指定する一致したバージョンタグがすべて揃うまで進みません。承認記録がない場合は公開・アップロード・タグ作成をしません。準備と書き込みは別ジョブです。公開後は3つのダウンロード先を認証なしで確認します。Marketplace には公開しません。
+**Publish reviewed browser VSIX to GitHub Releases** は、レビュー済みブラウザ版専用記録、対応ソース2本への固定ダウンロードリンク、必要な承認者ルールを設定した `browser-release` 環境と、実行者が指定する一致したバージョンタグがすべて揃うまで進みません。承認記録がない場合は公開・アップロード・タグ作成をしません。準備と書き込みは別ジョブです。承認は転送前の読み取り専用準備ジョブで1回だけ行い、書き込みジョブでも設定と成果物を再確認します。公開後は3つのダウンロード先を認証なしで確認します。Marketplace には公開しません。
