@@ -17,6 +17,8 @@ The release record is not checked in until the review is completed. Do not gener
 | `release/browser-source-inputs.json`  | Reviewed non-Debian source manifest, format `wlc-other-source-inputs-v1`, with one or more `files` per required component. Each entry has `component`, `filename`, `url` (approved HTTPS upstream), `size`, and `sha256`. The gate validates shape, component coverage, and exact downloaded bytes. This is not an automated legal conclusion.                                           |
 | Other hashed evidence                 | `LICENSE`, `THIRD-PARTY-NOTICES.md`, the Debian audit inventory, root and Web npm locks, React-starter lock, and browser Docker package pins.                                                                                                                                                                                                                                            |
 
+The Git package lock (`web/git-debs.lock`) is also hashed. The Redox source host is restricted to the two audited, commit-pinned Seahash archive URLs.
+
 The prepare process uses the verified checkout's own package version, the same Linux build inputs as Browser CI, normalized ZIP metadata, and normalized TAR metadata for the corresponding-source artifacts. These are the only acceptable payload names for version `X.Y.Z`:
 
 - `wasm-linux-containers-browser-X.Y.Z.vsix`
