@@ -45,3 +45,19 @@ Server 欄、pull、docker-ok、nginx の起動を別々に記録。ホストの
 ## VSIX 展開試験
 
 Linux で 0.0.1 の VSIX（33ファイル）を一時領域に展開。out の4本、CLI、unkernel.wasm を確認。展開先の CLI でキャッシュ済み Debian を一時利用、読み取り専用共有で起動し、uname -m → aarch64、sudo poweroff → halt (code 0)。この試験の子プロセス最大 RSS は 255524 KiB。Docker や開発ツール利用時の必要量は未測定。
+
+## PR 2 開発環境の検証
+
+[手動試験 49714477309](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49714477309) で Windows Server と Ubuntu の両方が成功。Debian の初回起動・永続ディスク再起動、9p 共有、最小ゲストの TCP 転送を含む。Windows 11 デスクトップの操作は別途確認が必要。
+
+Windows Server 上の Debian ARM64 での結果（各試験に依存取得を含む）。
+
+- [.NET 10 Web API](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49714766313) は約15分18秒で成功。ext4 と 9p で各3回、ソース変更後のビルドと再起動後の HTTP 応答を検証した。
+- [React/Vite](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49715973989) は約10分56秒で成功。初回試験の失敗後に npm の実行リンク作成を省き、Vite を Node から直接呼び出して両保存先で各3回確認した。ext4 初回のビルドは 57002 ms、再起動から HTTP 応答までは 10269 ms。全試行のログ取得が HTTP 403 で制限されたため保存先の速度差は未判定。
+- [Windows の一時プロファイル](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49715496475) で VSIX インストールと拡張 ID の列挙に成功した。
+
+Extension CI の Run workflow で通常試験は mode を none、起動試験はさらに boot を選ぶ。開発試験は mode に vite または dotnet を指定する。ローカルでは `npm run probe:dev -- vite` または `npm run probe:dev -- dotnet` を実行する。専用の一時ディスクと共有を作り、終了時に削除する。空き容量 2 GiB 以上とゲストからの Debian、Node.js、npm、Microsoft への通信が必要。
+
+ゲストで Linux ARM64 の依存を取得し、ホームと /work に独立したアプリを作る。ソースを変更しビルド開始から完了、再起動から HTTP 応答のマーカー確認までを各3回ミリ秒で記録する。ホットリロードやホストからの変更通知は別途確認する。25分の制限超過は未判定。初期設定で停止した場合は最後の WLC stage と実行結果を確認する。
+
+配布前には node_modules/unkernel 内の LICENSE、LICENSE-MIT、THIRD-PARTY.md と同梱 WASM の対応ソース、ビルド手順、提供方法を照合する。現時点の VSIX はローカル検証用。

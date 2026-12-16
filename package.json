@@ -15,14 +15,17 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm test",
-    "probe:tcp": "node scripts/tcp.mts"
+    "probe:tcp": "node scripts/tcp.mts",
+    "probe:dev": "node scripts/development.mts"
   },
   "dependencies": {
+    "tar-stream": "3.1.7",
     "unkernel": "0.3.0-261211-8c60aa6"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
+    "@types/tar-stream": "3.1.5",
     "@types/vscode": "1.96.0",
     "@vscode/vsce": "4.1.1",
     "eslint": "10.17.0",
@@ -68,8 +71,17 @@
   "contributes": {
     "commands": [
       {
-        "title": "Start",
+        "title": "Start Linux",
         "command": "wasmLinuxContainers.start"
+      },
+      {
+        "title": "Start Linux (Choose Options)",
+        "command": "wasmLinuxContainers.startWithOptions"
+      },
+      {
+        "title": "Start Linux with Docker",
+        "category": "Wasm Linux Containers",
+        "command": "wasmLinuxContainers.startDocker"
       },
       {
         "title": "Stop",
@@ -86,7 +98,24 @@
           "scope": "machine",
           "type": "string",
           "default": "",
-          "description": "Node.js の絶対パス。空欄なら PATH を検索。"
+          "description": "Node.js の絶対パス。空欄なら専用ランタイムを初回に自動取得。"
+        },
+        "wasmLinuxContainers.cpus": {
+          "scope": "machine",
+          "type": "integer",
+          "default": 1,
+          "minimum": 1,
+          "maximum": 8,
+          "description": "Debian に割り当てる vCPU 数。次回起動時に適用。"
+        },
+        "wasmLinuxContainers.memoryMiB": {
+          "scope": "machine",
+          "type": "integer",
+          "default": 2048,
+          "minimum": 512,
+          "maximum": 4096,
+          "multipleOf": 256,
+          "description": "Debian に割り当てるメモリ（MiB）。次回起動時に適用。"
         },
         "wasmLinuxContainers.forwards": {
           "scope": "machine",
