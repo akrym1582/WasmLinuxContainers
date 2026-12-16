@@ -13,6 +13,12 @@ import {
   startSampleServer,
 } from "./linux.mjs";
 import { makePassivePreview, readGuestPreview } from "./preview.mjs";
+import {
+  buildReact,
+  makeReactPreview,
+  reactReady,
+  setupReact,
+} from "./react.mjs";
 
 const get = (id) => document.getElementById(id);
 const {
@@ -43,6 +49,9 @@ const {
   ].map((id) => [id, get(id)]),
 );
 const previewStatus = get("preview-status");
+const filePicker = get("file-picker");
+const setupButton = get("setup-react");
+const buildButton = get("build-react");
 const unsupported = browserPrerequisite();
 const term = new Terminal({
   disableStdin: true,
@@ -58,6 +67,7 @@ term.writeln("Start Debian to open a shell.");
 
 const state = {
   phase: "idle",
+  file: "index.html",
   session: null,
   fileBusy: false,
   dirty: false,
@@ -82,8 +92,19 @@ function renderControls() {
   reload.disabled = !running || state.fileBusy;
   save.disabled = !running || state.fileBusy || !state.dirty;
   shell.disabled = !running || !!s?.opening;
-  serve.disabled = !running || !!s?.server || !!s?.serving;
-  refresh.disabled = !running || !!s?.previewAbort;
+  serve.disabled = !running || state.fileBusy || !!s?.server || !!s?.serving;
+  refresh.disabled = !running || state.fileBusy || !!s?.previewAbort;
+  filePicker.disabled = !running || state.fileBusy;
+  for (const option of filePicker.options)
+    option.disabled = option.value !== "index.html" && !s?.react;
+  setupButton.disabled =
+    !running ||
+    !!s?.previewAbort ||
+    state.fileBusy ||
+    !!s?.react ||
+    state.dirty;
+  buildButton.disabled =
+    !running || !!s?.previewAbort || state.fileBusy || !s?.react || state.dirty;
   term.options.disableStdin = !running || !s?.pty;
 }
 
@@ -94,6 +115,7 @@ function active(s) {
 function cleanPreview(s) {
   s.previewAbort?.abort();
   preview.removeAttribute("srcdoc");
+  preview.setAttribute("sandbox", "");
   previewStatus.textContent =
     "Preview renders basic HTML only. Scripts and linked resources aren't run.";
 }
@@ -200,10 +222,11 @@ async function startSession() {
     s.controller.signal.throwIfAborted();
     const arch = await initializeWorkspace(s.vm);
     s.controller.signal.throwIfAborted();
+    s.react = await reactReady(s.vm);
     const saved = await readSource(s.vm);
     s.controller.signal.throwIfAborted();
     if (state.session !== s) return;
-    source.value = saved;
+    showFile("index.html", saved);
     state.dirty = false;
     term.clear();
     await replaceShell(s);
@@ -257,34 +280,46 @@ async function stopSession() {
   }
 }
 
-async function fileAction(kind) {
+function showFile(file, value) {
+  state.file = file;
+  filePicker.value = file;
+  source.setAttribute("aria-label", `${file} source`);
+  source.value = value;
+}
+
+async function fileAction(kind, next = state.file) {
   const s = state.session;
   if (!s || !active(s) || state.fileBusy) return;
   if (
-    kind === "reload" &&
+    kind !== "save" &&
     state.dirty &&
     !confirm("Discard the unsaved editor changes and read the disk file?")
-  )
+  ) {
+    filePicker.value = state.file;
     return;
+  }
   state.fileBusy = true;
   renderControls();
   try {
     if (kind === "save") {
-      await saveSource(s.vm, source.value);
+      await saveSource(s.vm, source.value, state.file);
     } else {
-      const saved = await readSource(s.vm);
+      const saved = await readSource(s.vm, next);
       if (!active(s)) return;
-      source.value = saved;
+      showFile(next, saved);
     }
     if (!active(s)) return;
     state.dirty = false;
     setStatus(
       kind === "save"
-        ? "Saved index.html to Debian's disk."
-        : "Reloaded index.html from Debian's disk.",
+        ? `Saved ${state.file} to Debian's disk.`
+        : `Reloaded ${state.file} from Debian's disk.`,
     );
   } catch (error) {
-    if (active(s)) setStatus(failureMessage(error), true);
+    if (active(s)) {
+      filePicker.value = state.file;
+      setStatus(failureMessage(error), true);
+    }
   } finally {
     if (active(s)) {
       state.fileBusy = false;
@@ -294,7 +329,7 @@ async function fileAction(kind) {
 }
 
 async function refreshPreview(s, retry = false) {
-  if (!active(s) || s.previewAbort) return;
+  if (!active(s) || s.previewAbort || state.fileBusy) return;
   const controller = new AbortController();
   s.previewAbort = controller;
   const signal = AbortSignal.any([
@@ -322,6 +357,7 @@ async function refreshPreview(s, retry = false) {
       }
     }
     if (!active(s) || signal.aborted) return;
+    preview.setAttribute("sandbox", "");
     preview.srcdoc = makePassivePreview(html);
     previewStatus.textContent =
       "Guest HTML loaded (scripts and linked resources disabled).";
@@ -369,10 +405,56 @@ async function sample() {
   }
 }
 
+async function reactAction(kind) {
+  const s = state.session;
+  if (!s || !active(s) || state.fileBusy || state.dirty || s.previewAbort)
+    return;
+  state.fileBusy = true;
+  renderControls();
+  const message = (text) => {
+    if (active(s)) previewStatus.textContent = text;
+  };
+  try {
+    if (kind === "setup") {
+      await setupReact(s.vm, message);
+      if (!active(s)) return;
+      s.react = true;
+      const saved = await readSource(s.vm, "react/src/App.jsx");
+      if (!active(s)) return;
+      showFile("react/src/App.jsx", saved);
+      setStatus("React/Vite is ready in ~/workspace/react.");
+    }
+    message("Building React with Vite inside Debian…");
+    const bundle = await buildReact(s.vm);
+    if (!active(s)) return;
+    preview.removeAttribute("srcdoc");
+    preview.setAttribute("sandbox", "allow-scripts");
+    preview.srcdoc = makeReactPreview(bundle);
+    message(
+      "React build loaded. Save changes and build again to update the preview.",
+    );
+  } catch (error) {
+    message(
+      `React ${kind === "setup" ? "setup/build" : "build"} failed: ${failureMessage(error)}`,
+    );
+  } finally {
+    if (active(s)) {
+      state.fileBusy = false;
+      renderControls();
+    }
+  }
+}
+
 start.addEventListener("click", () => void startSession());
 stop.addEventListener("click", () => void stopSession());
 save.addEventListener("click", () => void fileAction("save"));
 reload.addEventListener("click", () => void fileAction("reload"));
+filePicker.addEventListener(
+  "change",
+  () => void fileAction("reload", filePicker.value),
+);
+setupButton.addEventListener("click", () => void reactAction("setup"));
+buildButton.addEventListener("click", () => void reactAction("build"));
 source.addEventListener("input", () => {
   state.dirty = true;
   renderControls();

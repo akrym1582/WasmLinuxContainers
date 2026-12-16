@@ -1,10 +1,10 @@
 import { sampleServer, starter } from "./sample.mjs";
 
-const WORKSPACE = "/home/user/workspace";
+export const WORKSPACE = "/home/user/workspace";
 const MAX_SOURCE_BYTES = 512 * 1024;
 
 const BASE = new URL(import.meta.env.BASE_URL, location.href);
-const asset = (path) => new URL(path, BASE);
+export const asset = (path) => new URL(path, BASE);
 
 export function browserPrerequisite() {
   if (
@@ -50,14 +50,7 @@ export async function bootLinux(onProgress, signal) {
       "Debian image unavailable or range requests are disabled. Run npm run prepare:assets before building and serve the assets with byte ranges.",
     );
   }
-  let sdk;
-  try {
-    sdk = await import(/* @vite-ignore */ asset("runtime/web.mjs").href);
-  } catch {
-    throw new Error(
-      "The unkernel browser SDK could not be loaded. Prepare the assets and check the static host MIME types.",
-    );
-  }
+  const sdk = await loadSdk();
   return sdk.createKernel({
     worker: true,
     cpus: 1,
@@ -78,7 +71,17 @@ export async function bootLinux(onProgress, signal) {
   });
 }
 
-async function exec(vm, cmd, args = [], options = {}) {
+export async function loadSdk() {
+  try {
+    return await import(/* @vite-ignore */ asset("runtime/web.mjs").href);
+  } catch {
+    throw new Error(
+      "The unkernel browser SDK could not be loaded. Prepare the assets and check the static host MIME types.",
+    );
+  }
+}
+
+export async function exec(vm, cmd, args = [], options = {}) {
   const result = await vm.exec(cmd, args, options);
   if (result.exitCode !== 0)
     throw new Error(
@@ -101,11 +104,24 @@ export async function initializeWorkspace(vm) {
   return (await exec(vm, "uname", ["-m"])).trim();
 }
 
-export async function readSource(vm) {
+export const editableFiles = [
+  "index.html",
+  "react/src/App.jsx",
+  "react/src/main.jsx",
+  "react/src/style.css",
+];
+
+function checkFile(file) {
+  if (!editableFiles.includes(file))
+    throw new Error("Unsupported editor file.");
+}
+
+export async function readSource(vm, file = "index.html") {
+  checkFile(file);
   const result = await exec(
     vm,
     "head",
-    ["-c", String(MAX_SOURCE_BYTES + 1), "index.html"],
+    ["-c", String(MAX_SOURCE_BYTES + 1), "--", file],
     { cwd: WORKSPACE },
   );
   if (new TextEncoder().encode(result).length > MAX_SOURCE_BYTES)
@@ -113,12 +129,15 @@ export async function readSource(vm) {
   return result;
 }
 
-export async function saveSource(vm, source) {
+export async function saveSource(vm, source, file = "index.html") {
+  checkFile(file);
   if (new TextEncoder().encode(source).length > MAX_SOURCE_BYTES)
     throw new Error("The editor supports files up to 512 KiB.");
-  const write =
-    'set -eu; tmp="$(mktemp .wlc-index.XXXXXX)"; trap \'rm -f -- "$tmp"\' EXIT; cat > "$tmp"; mv -fT -- "$tmp" index.html; sync';
-  await exec(vm, "sh", ["-c", write], { cwd: WORKSPACE, input: source });
+  const write = `set -eu; tmp="$(mktemp "$1.wlc.XXXXXX")"; trap 'rm -f -- "$tmp"' EXIT; cat > "$tmp"; mv -fT -- "$tmp" "$1"; sync`;
+  await exec(vm, "sh", ["-c", write, "wlc", file], {
+    cwd: WORKSPACE,
+    input: source,
+  });
   if (!(await vm.sync({ timeout: 5_000 })))
     throw new Error(
       "The guest wrote the file but storage did not confirm the flush.",

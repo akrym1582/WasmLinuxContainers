@@ -171,3 +171,19 @@ footer {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+#file-picker {
+  max-width: 100%;
+  padding: 0.35rem;
+  background: #181b33;
+  color: #eeeaff;
+  border: 1px solid #63578a;
+  border-radius: 0.35rem;
+}
+
+#preview-status {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 9rem;
+  overflow: auto;
+}

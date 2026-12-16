@@ -11,7 +11,8 @@
     "dev": "vite --host 127.0.0.1 --strictPort",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --strictPort",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "prepare:react": "node scripts/prepare-react.mjs"
   },
   "dependencies": {
     "@xterm/addon-fit": "0.10.0",

@@ -10,6 +10,7 @@ The repository contains only source. A developer preparing a build needs Node 24
 cd web
 npm ci
 npm run prepare:assets
+npm run prepare:react  # optional: include the React/Vite starter
 npm run dev
 ```
 
@@ -20,24 +21,40 @@ Open the localhost URL printed by Vite. **Start Debian** opens a Linux shell and
 3. Try `uname -m` or `ls` in the actual terminal. If you change `index.html` in the shell, choose **Reload file** in the editor.
 4. Use **Stop Debian** to flush and close the persistent disk. Start again in the same browser profile to resume. Only one tab may own the disk at a time.
 
-The editor handles one UTF-8 file, up to 512 KiB. Other workspace files can be created or edited in the shell. Edits are not automatically merged between the shell and the editor. Unsaved editor text is not yet in Debian.
+The editor handles UTF-8 source files up to 512 KiB each. Other workspace files can be created or edited in the shell. Edits are not automatically merged between the shell and the editor. Unsaved editor text is not yet in Debian.
+
+## Develop a React/Vite starter
+
+1. Prepare the optional starter asset as shown above and choose **Start Debian**.
+2. Choose **Set up React/Vite**. The browser downloads a separate ~61 MiB archive from the site only on first setup. It contains pinned Node.js 24.24.0 for Linux ARM64 and the lockfile's React 19.3.1/Vite 8.4.4 dependencies. Setup writes `~/workspace/react` to the guest disk and runs the first Vite build there. It never overwrites an existing project folder.
+3. Pick `react/src/App.jsx`, `main.jsx`, or `style.css` in the editor. Use **Save file**, then **Build React preview**. The page reloads the preview after a successful build; React state resets. The old preview stays visible if a build fails, and the Vite error appears under it.
+4. Add more modules using the Linux terminal and import them from the starter. To run the normal Vite production build there, use:
+
+   ```sh
+   cd ~/workspace/react
+   export PATH="$PWD/.node/bin:$PATH"
+   npm run build
+   ```
+
+The terminal build writes a regular `dist/` directory inside Debian. The in-page preview instead uses a bounded JavaScript/CSS bundle built with `vite.preview.mjs`. It doesn't run a Vite development server, proxy arbitrary HTTP, or support HMR, server-side apps, or external resources. Only run code you trust: a preview executes the project's scripts in a sandboxed frame, not in the workspace page, and isn't a security boundary for importing unknown projects. Neither Node nor npm needs to be installed on the end user's device.
 
 ## Static hosting and limits
 
-Run `npm run build` after preparing assets to assemble `dist/`. Serve it on HTTPS (or localhost for local tests), including support for byte ranges on `debian.erofs` and correct MIME types for JavaScript modules and `.wasm`. The local dev and preview servers set COOP/COEP; a static host can set the same headers. The site's application code and disk image should be served from the same origin. You must resolve redistribution requirements for the generated payload before hosting it for others; see [distribution notes](../docs/distribution.md). This project does not auto-deploy the browser workspace.
+Run `npm run build` after preparing assets to assemble `dist/`. Serve it on HTTPS (or localhost for local tests), including support for byte ranges on `debian.erofs` and correct MIME types for JavaScript modules and `.wasm`. The local dev and preview servers set COOP/COEP; a static host can set the same headers. Serve application code, the disk image and the optional React archive from the same origin. Serve `react-starter.tgz` as gzip (or generic binary), with its exact Content-Length and without additional transfer compression. You must resolve redistribution requirements for the generated payload before hosting it for others; see [distribution notes](../docs/distribution.md). This project does not auto-deploy the browser workspace.
 
 The browser must support WebAssembly JSPI, Web Workers, Web Locks and Origin Private File System (OPFS). Storage is tied to the site origin and browser profile. It is not a backup, and site-data deletion, private browsing, or browser storage eviction can remove it. Use a dedicated origin and keep important files elsewhere.
 
-Guest networking is disabled by default; package managers cannot reach external registries. This MVP does not precache every asset for a disconnected cold start. The preview issues a bounded HTTP request for `/` on guest port `5173` through vsock, not a host-level port forward. It builds a sandboxed passive HTML view with no guest scripts, linked assets, styles, forms, external navigation, or HMR. It is not a React/Vite dev-server preview, even though the separate feasibility test ran React/Vite inside browser-hosted Debian. Imports, exports, .NET, and general framework tooling are future work.
+Guest networking is disabled by default; package managers cannot reach external registries. This MVP does not precache every asset for a disconnected cold start. The **HTML** preview issues a bounded HTTP request for `/` on guest port `5173` through vsock, not a host-level port forward. It builds a sandboxed passive HTML view with no guest scripts, linked assets, styles, forms, external navigation, or HMR. Project import/export, arbitrary npm/apt installs, .NET and general framework tooling are future work.
 
 ## Test the production-style browser build
 
 ```sh
 npm ci
 npm run prepare:assets
+npm run prepare:react
 npm run build
 npx playwright install chromium
 npm run test:e2e
 ```
 
-For an existing JSPI-compatible Chromium binary, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. The test serves real build output from localhost and boots real Debian, then checks file edits, a shell write, safe preview, multi-tab exclusion and persistence after a page reload. It blocks external browser requests.
+For an existing JSPI-compatible Chromium binary, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. The test serves real build output from localhost and boots real Debian, then checks file edits, a shell write, safe preview, multi-tab exclusion and persistence after a page reload. A second test installs and builds in the real guest, interacts with React, edits and rebuilds a component, checks a Vite error, and verifies the source persists. The tests block external browser requests.
