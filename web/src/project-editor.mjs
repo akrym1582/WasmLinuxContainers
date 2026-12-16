@@ -60,7 +60,9 @@ export async function readProjectFile(vm, project, relative) {
     maxBuffer: 710000,
     signal: AbortSignal.timeout(8000),
   });
-  const bytes = Uint8Array.fromBase64(en);
+  const bytes = Uint8Array.from(atob(en), (character) =>
+    character.charCodeAt(0),
+  );
   if (bytes.length > maxBytes)
     throw new Error("Project files must be 512 KiB or smaller.");
   try {
