@@ -38,6 +38,26 @@ The editor handles UTF-8 source files up to 512 KiB each. Other workspace files 
 
 The terminal build writes a regular `dist/` directory inside Debian. The in-page preview instead uses a bounded JavaScript/CSS bundle built with `vite.preview.mjs`. It doesn't run a Vite development server, proxy arbitrary HTTP, or support HMR, server-side apps, or external resources. Only run code you trust: a preview executes the project's scripts in a sandboxed frame, not in the workspace page, and isn't a security boundary for importing unknown projects. Neither Node nor npm needs to be installed on the end user's device.
 
+## Optional outbound relay for local development
+
+The guest stays offline unless you start a local relay **and** select **Enable outbound relay for this boot** before starting Debian. Use `http://127.0.0.1:5173` (not the hostname `localhost`) after preparing the assets:
+
+```sh
+WLC_RELAY_ALLOW='registry.npmjs.org' npm run dev
+```
+
+Use a comma-separated list of exact domains. An entry such as `*.example.org` allows subdomains but not `example.org`; specify both if needed. To let a trusted project reach any public domain, pass `WLC_RELAY_ALLOW='*'` on its own and confirm at boot. The setting is per boot; the checkbox resets. Restart the local server to change its allowlist.
+
+- The relay is available on the local Vite dev or preview server only. It refuses non-loopback binding and requires the page's exact origin and an unguessable per-launch endpoint. Static hosting remains offline; do not expose this local service through a public reverse proxy.
+- Public DNS names over TCP port 80 or 443 only. IP literals, private/link-local/internal/special-use IPs, mixed public/private DNS answers, UDP and other ports are refused even with `*`. The server checks the allowlist and resolves each connection, then dials the checked IP. It does not terminate guest TLS. HTTP is not encrypted; use HTTPS for tokens or private data. The relay does not inspect encrypted URLs or limit what content an allowed site serves.
+- Registry redirects need their own allowed domains. Docker Engine pulls, authenticated registries, and a remote shared relay are not part of this change. Do not assume every tool or registry will work. No connection payloads or credentials are written to relay logs.
+
+Tests: `npm run test:relay` runs deterministic policy tests. With prepared assets and a built site, run the opt-in browser test against the public npm registry:
+
+```sh
+WLC_TEST_EGRESS=1 WLC_RELAY_ALLOW=registry.npmjs.org npm run test:e2e -- test/egress.spec.mjs
+```
+
 ## Optional Docker experiment
 
 The [browser Docker probe](probes/browser-docker/README.md) runs a fixed React/Vite fixture inside Docker in the browser's Debian VM. It is for local verification only; it does not install or enable Docker in the normal browser workspace.
@@ -48,7 +68,7 @@ Run `npm run build` after preparing assets to assemble `dist/`. Serve it on HTTP
 
 The browser must support WebAssembly JSPI, Web Workers, Web Locks and Origin Private File System (OPFS). Storage is tied to the site origin and browser profile. It is not a backup, and site-data deletion, private browsing, or browser storage eviction can remove it. Use a dedicated origin and keep important files elsewhere.
 
-Guest networking is disabled by default; package managers cannot reach external registries. This MVP does not precache every asset for a disconnected cold start. The **HTML** preview issues a bounded HTTP request for `/` on guest port `5173` through vsock, not a host-level port forward. It builds a sandboxed passive HTML view with no guest scripts, linked assets, styles, forms, external navigation, or HMR. Project import/export, arbitrary npm/apt installs, .NET and general framework tooling are future work.
+Without the optional local relay, package managers cannot reach external registries. This MVP does not precache every asset for a disconnected cold start. The **HTML** preview issues a bounded HTTP request for `/` on guest port `5173` through vsock, not a host-level port forward. It builds a sandboxed passive HTML view with no guest scripts, linked assets, styles, forms, external navigation, or HMR. Project import/export, arbitrary npm/apt installs, .NET and general framework tooling are future work.
 
 ## Test the production-style browser build
 

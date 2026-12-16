@@ -53,6 +53,47 @@ const filePicker = get("file-picker");
 const setupButton = get("setup-react");
 const buildButton = get("build-react");
 const unsupported = browserPrerequisite();
+const networkEnable = get("network-enable");
+const networkOptions = get("network-options");
+const networkPill = get("network-pill");
+let relayConfig = null;
+
+async function detectRelay() {
+  // This prerelease provider deliberately cannot be offered from a remote host.
+  if (location.hostname !== "127.0.0.1" || location.protocol !== "http:")
+    return;
+  try {
+    const response = await fetch("/__wlc/egress", {
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (
+      !response.ok ||
+      !response.headers.get("content-type")?.startsWith("application/json")
+    )
+      return;
+    const config = await response.json();
+    if (
+      !/^[\/]__wlc\/wisp\/[0-9a-f]{48}\/$/u.test(config.path) ||
+      !["restricted", "public"].includes(config.mode) ||
+      !Array.isArray(config.entries) ||
+      !config.entries.every((x) => typeof x === "string")
+    )
+      return;
+    const url = new URL(config.path, location.href);
+    url.protocol = "ws:";
+    relayConfig = { ...config, url: url.href };
+    get("network-scope").textContent =
+      config.mode === "public"
+        ? "All public domains on TCP 80/443; use only with trusted workspace code."
+        : `Allowed: ${config.entries.join(", ")} (TCP 80/443)`;
+    networkOptions.hidden = false;
+    renderControls();
+  } catch {
+    /* An unavailable relay leaves the browser workspace offline. */
+  }
+}
 const term = new Terminal({
   disableStdin: true,
   cursorBlink: true,
@@ -83,6 +124,7 @@ function setStatus(text, error = false) {
 
 function renderControls() {
   const running = state.phase === "running";
+  networkEnable.disabled = state.phase !== "idle";
   const s = state.session;
   start.disabled = !!unsupported || state.phase !== "idle";
   stop.disabled =
@@ -125,6 +167,7 @@ function finish(s, result) {
   s.release?.();
   cleanPreview(s);
   state.session = null;
+  networkPill.textContent = "Guest network off";
   state.phase = "idle";
   state.fileBusy = false;
   if (s.failure) {
@@ -196,7 +239,20 @@ async function startSession() {
     )
   )
     return;
-  const s = { controller: new AbortController(), input: Promise.resolve() };
+  const selectedRelay = networkEnable.checked ? relayConfig : null;
+  if (
+    selectedRelay?.mode === "public" &&
+    !confirm(
+      "Allow this Debian session to contact any public web domain? Only run code you trust.",
+    )
+  )
+    return;
+  networkEnable.checked = false;
+  const s = {
+    controller: new AbortController(),
+    input: Promise.resolve(),
+    relay: selectedRelay,
+  };
   state.session = s;
   state.phase = "starting";
   setStatus("Opening a private disk and booting Debian…");
@@ -208,10 +264,14 @@ async function startSession() {
       s.controller.signal,
       AbortSignal.timeout(90_000),
     ]);
-    s.vm = await bootLinux(({ stage }) => {
-      if (state.session === s && state.phase === "starting")
-        setStatus(`Booting Debian… ${stage}`);
-    }, signal);
+    s.vm = await bootLinux(
+      ({ stage }) => {
+        if (state.session === s && state.phase === "starting")
+          setStatus(`Booting Debian… ${stage}`);
+      },
+      signal,
+      s.relay,
+    );
     void s.vm.exited.then(
       (result) => finish(s, result),
       (error) => {
@@ -234,6 +294,11 @@ async function startSession() {
     if (state.session !== s) return;
     state.phase = "running";
     setStatus(`Debian is running (${arch}).`);
+    if (s.relay)
+      networkPill.textContent =
+        s.relay.mode === "public"
+          ? "Relay: public domains"
+          : "Relay: allowlist";
     renderControls();
   } catch (error) {
     if (state.session !== s) return;
@@ -500,3 +565,5 @@ preview.srcdoc = makePassivePreview(
 );
 if (unsupported) setStatus(unsupported, true);
 renderControls();
+
+void detectRelay();

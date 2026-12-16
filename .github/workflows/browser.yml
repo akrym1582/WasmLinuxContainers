@@ -27,9 +27,15 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --ignore-scripts
+      - run: npm run test:relay
       - run: npm run prepare:assets
       - run: npm run prepare:react
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Boot and exercise Debian in Chromium
         run: npm run test:e2e
+      - name: Verify opt-in egress against npm
+        env:
+          WLC_TEST_EGRESS: "1"
+          WLC_RELAY_ALLOW: registry.npmjs.org
+        run: npm run test:e2e -- test/egress.spec.mjs

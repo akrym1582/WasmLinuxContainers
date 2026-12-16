@@ -37,7 +37,7 @@ export function lockWorkspace() {
   });
 }
 
-export async function bootLinux(onProgress, signal) {
+export async function bootLinux(onProgress, signal, relay) {
   const url = asset("debian.erofs");
   const check = await fetch(url, {
     headers: { Range: "bytes=0-1" },
@@ -64,8 +64,10 @@ export async function bootLinux(onProgress, signal) {
         name: "wlc-browser-v1",
       },
     ],
-    // No net option: this guest cannot make external connections. vsock
-    // remains available for shell, file I/O and guest loopback HTTP.
+    // No net option by default; vsock shell and guest loopback still work.
+    ...(relay
+      ? { net: { kind: "net", backend: { kind: "wisp", servers: relay.url } } }
+      : {}),
     onProgress,
     signal,
   });
