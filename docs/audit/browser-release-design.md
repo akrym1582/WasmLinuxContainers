@@ -1,36 +1,36 @@
-# Combined browser VSIX release verification
+# Combined browser VSIX release
 
-The project has only one public distribution candidate: the combined browser-workspace VSIX. The old terminal-only release path cannot authorize it. There are three distinct workflows:
+Dispatch **Publish browser VSIX to GitHub Releases** on `main`. The action uses the existing exact `main` commit and version in `package.json`; it does not bump versions, run Marketplace publishing, or require a GitHub Environment. A release has one combined VSIX and two separate corresponding-source archives.
 
-- **Verify browser VSIX candidate** builds the normal candidate and prints the normalized VSIX SHA-256. It does not claim the bundled software is cleared for redistribution.
-- **Verify reviewed browser release payload** runs only on `main`, requires a committed browser-specific redistribution record, and reconstructs and verifies the exact candidate and source payloads. It never uploads, tags, drafts, or publishes anything.
-- **Publish reviewed browser VSIX to GitHub Releases** is the separate, explicit write path. It requires the maintainers to enter the exact reviewed version tag. The read-only preflight rejects a missing record, a mismatched tag, or a missing reviewer rule before GitHub can schedule a protected job. The protected read-only build job is the **one environment approval**, before anything is transferred. It rechecks and transfers only the three fully verified files. The dependent write-scoped job cannot start without that approved job succeeding; it independently revalidates the reviewer rule, current main, exact tag, source instructions, and payload before making the release public. It never runs the package build or downloads source inputs. Marketplace is not involved.
+## Review once per bundled input change
 
-## Review inputs
+The first review, and subsequent changes to covered inputs, require a normal review of the licenses, notices and corresponding source for what actually ships. Hashing unreviewed files is not approval. Reuse the record for application-only/version-only releases.
 
-The release record is not checked in until the review is completed. Do not generate an approval just by hashing files or use the old standard-VSIX record. The separate record should name the immutable main-branch source commit reviewed for release; it is not embedded in the VSIX, so adding it does not change the candidate.
+- `release/browser-source-inputs.json`: reviewed non-Debian source list (`wlc-other-source-inputs-v1`). Each file has `component`, `filename`, `url`, `size`, and `sha256`. The Debian sources are listed separately in `docs/audit/debian-sources.json`.
+- `release/CORRESPONDING-SOURCE.template.md`: reviewed license/source instructions and build steps. The action renders version-specific download links from this template. The rendered file goes into the VSIX and GitHub release notes; the template itself does not ship.
+- `release/browser-redistribution.json`: `{"format":"wlc-browser-redistribution-v2","evidence":{...}}`, with one digest per covered input defined in `scripts/browser-release-gate.py`. Use the helper below **after** review to calculate the digest map; review the resulting record in the same PR as changed evidence. Do not generate this record automatically in CI. Prior terminal-only records and v1 browser records are not accepted.
 
-| Input                                 | Contents                                                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `release/browser-redistribution.json` | Format `wlc-browser-redistribution-v1`, `sourceCommit` (40 lowercase hex characters), release `version`, `evidence` map of file paths to SHA-256, and `assets` map of the three filenames below to `size` in bytes and `sha256`. The gate checks the closed sets of keys.                                                                                                                |
-| `release/CORRESPONDING-SOURCE.md`     | Reviewed, user-facing component licenses and corresponding-source instructions, including how to obtain and rebuild the exact distributed software. The same file must be inside the finished VSIX and is used as the GitHub release notes. It must link in Markdown to both exact HTTPS source asset URLs for this repository, tag, and archive names (not a latest or temporary link). |
-| `release/browser-source-inputs.json`  | Reviewed non-Debian source manifest, format `wlc-other-source-inputs-v1`, with one or more `files` per required component. Each entry has `component`, `filename`, `url` (approved HTTPS upstream), `size`, and `sha256`. The gate validates shape, component coverage, and exact downloaded bytes. This is not an automated legal conclusion.                                           |
-| Other hashed evidence                 | `LICENSE`, `THIRD-PARTY-NOTICES.md`, the Debian audit inventory, root and Web npm locks, React-starter lock, and browser Docker package pins.                                                                                                                                                                                                                                            |
+```sh
+python3 -B - <<'PY'
+import importlib.util
+import json
+from pathlib import Path
 
-The Git package lock (`web/git-debs.lock`) is also hashed. The Redox source host is restricted to the two audited, commit-pinned Seahash archive URLs.
+root = Path.cwd()
+spec = importlib.util.spec_from_file_location("gate", root / "scripts/browser-release-gate.py")
+gate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gate)
+print(json.dumps({
+    "format": "wlc-browser-redistribution-v2",
+    "evidence": {name: gate.evidence_digest(root, name) for name in sorted(gate.EVIDENCE)},
+}, indent=2))
+PY
+```
 
-The prepare process uses the verified checkout's own package version, the same Linux build inputs as Browser CI, normalized ZIP metadata, and normalized TAR metadata for the corresponding-source artifacts. These are the only acceptable payload names for version `X.Y.Z`:
+The root package and lock hash ignore only release-version fields. The rest of the evidence includes locked dependencies, the runtime and guest packaging inputs, notices, and source audit files. A missing, invalid or changed record fails before build or upload. Downloaded corresponding-source files are checked against their pinned size and SHA-256.
 
-- `wasm-linux-containers-browser-X.Y.Z.vsix`
-- `wasm-linux-containers-debian-sources-X.Y.Z.tar.gz`
-- `wasm-linux-containers-other-sources-X.Y.Z.tar.gz`
+## Build and publish the same files
 
-The verification tool rejects missing, extra, changed, or ambiguously named payloads. Local repeated builds at PR #19 produced identical nested archives and identical normalized VSIX bytes in one Linux environment. Do not assume byte-for-byte identity across hosted runners or future toolchain updates; the exact release digest check is mandatory.
+A read-only build job tests, packages and verifies the VSIX once, builds the two source archives and records their sizes and SHA-256. The write job receives that run's files, checks the receipt, verifies the embedded source instructions again, and publishes only those bytes. It does not rebuild them. Tags may only point at the dispatched commit, may never move, and existing release assets are not replaced. The release draft only goes public once all three files match, and the job then checks their downloads anonymously.
 
-## Before dispatching the publisher
-
-1. Complete the notices and source review of every bundled component. For dependencies declared through a toolchain or outer package, account for the portions actually included in the distributed binary. Missing notices or corresponding sources must stop the release.
-2. Verify the exact candidate and source bundles. Associate the public source delivery location and instructions with that same version. Keep third-party source bundles separate from the VSIX.
-3. Preconfigure GitHub's `browser-release` environment with an appropriate nonempty **Required reviewers** rule and restrict deployments to `main`. Disable administrator bypass where available. The workflow checks the reviewer rule through the GitHub API; an unknown, missing, or empty rule does not count as protected. After the reviewed record is on `main`, explicitly enter the corresponding tag in the publishing action. Do not use a public workflow artifact upload to obtain pre-approval review copies.
-4. The publisher never moves an existing tag or replaces assets. A retry may finish a matching draft or verify the same already-published release. Any different asset, unrelated draft, missing reviewed inputs, or changed main stops the action. It then checks anonymous range downloads and declared sizes for the VSIX and both exact source links; a post-publication verification failure is reported instead of deleting or silently modifying the release.
-5. Treat Marketplace as a separate target. Check the current upload-size limits, terms, and publisher setup for the actual combined VSIX before enabling it.
+**Verify browser VSIX candidate** remains available for build-only checks. It does not upload artifacts or publish.

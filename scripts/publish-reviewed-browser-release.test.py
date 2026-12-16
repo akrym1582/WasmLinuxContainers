@@ -20,7 +20,6 @@ class FakePublisher(module.Publisher):
         self.current_main = "a" * 40
         self.current_tag = None
         self.entry = None
-        self.reviewers = True
         self.writes = []
         self.probed = []
         self.check_range_headers = True
@@ -51,9 +50,6 @@ class FakePublisher(module.Publisher):
                 self.writes.append("create-tag")
                 self.current_tag = self.record["sourceCommit"]
                 return "{}"
-            if "/environments/" in args[2]:
-                rules = [{"type": "required_reviewers", "reviewers": [{}]}] if self.reviewers else []
-                return json.dumps({"name": module.ENVIRONMENT, "protection_rules": rules})
             if args[2] == "--paginate":
                 return json.dumps([[self.entry] if self.entry else []])
         if args[:3] == ["gh", "release", "create"]:
@@ -99,12 +95,7 @@ class TestReviewedPublisher(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.service.publish(self.record, self.source, self.payload, "a" * 40, "v0.0.2")
 
-    def test_no_reviewer_rule_or_moved_main_stops_before_writes(self):
-        self.service.reviewers = False
-        with self.assertRaisesRegex(ValueError, "required-reviewers rule"):
-            self.publish()
-        self.assertEqual(self.service.writes, [])
-        self.service.reviewers = True
+    def test_moved_main_stops_before_writes(self):
         self.service.current_main = "b" * 40
         with self.assertRaisesRegex(ValueError, "main changed"):
             self.publish()

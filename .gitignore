@@ -4,3 +4,5 @@ out/
 *.img
 
 /offline-assets/
+
+/release/CORRESPONDING-SOURCE.md

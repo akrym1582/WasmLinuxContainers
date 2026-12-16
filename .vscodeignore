@@ -18,6 +18,7 @@ AGENTS.md
 release/redistribution.json
 release/browser-redistribution.json
 release/browser-source-inputs.json
+release/CORRESPONDING-SOURCE.template.md
 
 docs/audit/browser-source-inputs-draft.json
 
