@@ -439,7 +439,8 @@
       "package": "curl",
       "version": "8.14.1-2+deb13u7",
       "scope": [
-        "debian-guest"
+        "debian-guest",
+        "linux-git"
       ],
       "archive": "debian-security",
       "suite": "trixie-security",
@@ -984,6 +985,65 @@
       ]
     },
     {
+      "package": "gdbm",
+      "version": "1.24-2",
+      "scope": [
+        "linux-git"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/g/gdbm",
+      "files": [
+        {
+          "name": "gdbm_1.24-2.debian.tar.xz",
+          "sha256": "736d23450674c1bf0b03a2f65b83870b0801bc3747df3099df970c1479b0ab63",
+          "size": 16880
+        },
+        {
+          "name": "gdbm_1.24-2.dsc",
+          "sha256": "28acecf1cf00240942833c04079a02bb4c199a48faa1f4ca90f0ea9b79dc5841",
+          "size": 2466
+        },
+        {
+          "name": "gdbm_1.24.orig.tar.gz",
+          "sha256": "695e9827fdf763513f133910bc7e6cfdb9187943a4fec943e57449723d2b8dbf",
+          "size": 1195931
+        },
+        {
+          "name": "gdbm_1.24.orig.tar.gz.asc",
+          "sha256": "8fb2f87e817ed6bd1d7ef2ab976f6a0046814a5ff28a06c521b796e0d3fd1226",
+          "size": 195
+        }
+      ]
+    },
+    {
+      "package": "git",
+      "version": "1:2.47.3-0+deb13u1",
+      "scope": [
+        "linux-git"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/g/git",
+      "files": [
+        {
+          "name": "git_2.47.3-0+deb13u1.debian.tar.xz",
+          "sha256": "db44b90ab928d41959f5945a49fcaa101385a4bd085b118b5fd40162a0a84066",
+          "size": 793112
+        },
+        {
+          "name": "git_2.47.3-0+deb13u1.dsc",
+          "sha256": "41ee783af84774dfab31ff6af54a07f70513dd09914e2d622626f4dfecae0a86",
+          "size": 2702
+        },
+        {
+          "name": "git_2.47.3.orig.tar.xz",
+          "sha256": "9c2eb1250781b3e5bfef098572d07fdf132d67e6c065e4307332ade9819a1501",
+          "size": 7657416
+        }
+      ]
+    },
+    {
       "package": "glibc",
       "version": "2.41-12+deb13u4",
       "scope": [
@@ -1518,6 +1578,33 @@
           "name": "libcap2_2.75.orig.tar.xz.asc",
           "sha256": "c71b593e7c3160fd7f406641074d93462bbc4906c9243937a0e232f42d5c54d2",
           "size": 833
+        }
+      ]
+    },
+    {
+      "package": "liberror-perl",
+      "version": "0.17030-1",
+      "scope": [
+        "linux-git"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/libe/liberror-perl",
+      "files": [
+        {
+          "name": "liberror-perl_0.17030-1.debian.tar.xz",
+          "sha256": "6824b886f5068d9345279e2425b423fd47623c3ffe74732074b67c5863040ac7",
+          "size": 4660
+        },
+        {
+          "name": "liberror-perl_0.17030-1.dsc",
+          "sha256": "44590c5e4057ee2b2090b7ca661cdbead886528a2b5b5fa7ae708f8b9c1814bf",
+          "size": 2337
+        },
+        {
+          "name": "liberror-perl_0.17030.orig.tar.gz",
+          "sha256": "34d382276c0fb0d6b38355b94c96a30b12d834d5662eb53f088ee25e3e712924",
+          "size": 33488
         }
       ]
     },
@@ -2304,6 +2391,38 @@
       ]
     },
     {
+      "package": "ngtcp2",
+      "version": "1.11.0-1+deb13u1",
+      "scope": [
+        "linux-git"
+      ],
+      "archive": "debian",
+      "suite": "trixie",
+      "directory": "pool/main/n/ngtcp2",
+      "files": [
+        {
+          "name": "ngtcp2_1.11.0-1+deb13u1.debian.tar.xz",
+          "sha256": "5d45f3e07ebaf4fff773d6ec32eee78c8514e17bac67dee8e268fa97af440854",
+          "size": 10324
+        },
+        {
+          "name": "ngtcp2_1.11.0-1+deb13u1.dsc",
+          "sha256": "f14f724e9031e0565be0d75b8bb3b693887f5111e1901ed32401eb860e3ac004",
+          "size": 2609
+        },
+        {
+          "name": "ngtcp2_1.11.0.orig.tar.xz",
+          "sha256": "382c15bf66b630f26021631b25b7eb1feac42c67c1d6826189d61091dfaa4d09",
+          "size": 652904
+        },
+        {
+          "name": "ngtcp2_1.11.0.orig.tar.xz.asc",
+          "sha256": "56193493ac1e2a05dbf48d7b4480a2590d7fbdb2439475fd7c5087bc31cb988d",
+          "size": 833
+        }
+      ]
+    },
+    {
       "package": "openldap",
       "version": "2.6.10+dfsg-1",
       "scope": [
@@ -2457,7 +2576,8 @@
       "package": "perl",
       "version": "5.40.1-6+deb13u1",
       "scope": [
-        "debian-guest"
+        "debian-guest",
+        "linux-git"
       ],
       "archive": "debian",
       "suite": "trixie",
