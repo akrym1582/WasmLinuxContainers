@@ -91,7 +91,7 @@ npm run prepare:devcontainer
 npm run dev
 ```
 
-1. At `http://127.0.0.1:5173` (or the VSIX workspace URL), press **Start Debian + React Dev Container**. The default allowlist covers npm and Docker Hub. To start Debian first and set up Docker later, select **Enable the experimental React Dev Container for this boot** and then use **Start Debian** → **Start React Dev Container**.
+1. At `http://127.0.0.1:5173` (or the VSIX workspace URL), press **Start Debian + React Dev Container**. The default allowlist covers npm and Docker Hub. To start Debian first and set up Docker later, select **Enable Dev Containers for this boot** and then use **Start Debian** → **Start React Dev Container**.
 2. Wait for setup to finish. Docker runs inside Debian, pulls the pinned image, installs lockfile dependencies, and starts Vite on the Debian guest's loopback port 5173. The workspace checks that it serves transformed JSX; it does not open a host port.
 3. Edit `devcontainer/src/App.jsx` or CSS, **Save file**, then **Build container preview**. This renders a Vite build made inside the container in the browser's sandboxed preview, not a live HMR tunnel. The source files remain in the browser profile after **Stop Debian**; the Docker layers and dependencies are temporary and are fetched again in a new Debian session. Use the editor (or the Debian filesystem) to change source; the container mounts that source read-only.
 4. **Dev Container shell** opens a non-root shell in the running container. Use distinct, trusted browser origins for real projects; the local relay is not a public service.
@@ -122,6 +122,37 @@ npm run test:e2e
 ```
 
 For an existing JSPI-compatible Chromium binary, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. The test serves real build output from localhost and boots real Debian, then checks file edits, a shell write, safe preview, multi-tab exclusion and persistence after a page reload. A second test installs and builds in the real guest, interacts with React, edits and rebuilds a component, checks a Vite error, and verifies the source persists. The tests block external browser requests.
+
+## Start a Dev Container for your own project
+
+Put a trusted project folder under `~/workspace` inside Debian (for example,
+from a Git checkout using the bundled Git). This does not read or mount a
+folder from your PC. Before starting Debian, enable **Dev Containers for
+this boot**, then start Debian. Enter the folder name under **Project
+directory in Debian**, then choose **Start Project Dev Container**. The
+terminal opens in that container and changes to the checkout persist in
+the browser disk across Debian restarts.
+
+The browser supports an image-based subset of `.devcontainer/devcontainer.json`:
+`image` (a trusted Linux ARM64 image with `/bin/sh` and `/bin/sleep`),
+`workspaceFolder` (under `/work`, `/workspace`, or `/workspaces`),
+`remoteUser` (must resolve to UID/GID 1000), `name`, and one optional
+numeric `forwardPorts` entry. The VSIX-launched workspace preselects it
+for **Forward guest port** without starting the forward automatically. The image registry must be reachable through the configured
+relay. Start app commands yourself in the terminal; there is no automatic
+dependency install, lifecycle execution, Compose, Dockerfile build,
+arbitrary mount, or privileged setting. Container image layers and the
+container's own temporary files are not saved. Use **Workspace file** to open and save supported project text files (up to
+512 KiB) in the browser editor. Use **Refresh project files** to update the
+list; Git-tracked files are preferred when Git is available. The editor
+does not follow links or show hidden files, dependency/build directories, or
+arbitrary binary files. If the terminal or container changes a file since
+you opened it, copy your unsaved edits and reload before saving. The sample
+rebuild preview does not run this checkout. Start the app in its terminal,
+select **Forward guest port** → **Open forwarded app**, then save changes in
+the editor. A Vite app can update through its live WebSocket. On a
+browser-hosted filesystem, Vite may need polling
+(`CHOKIDAR_USEPOLLING=true CHOKIDAR_INTERVAL=300`) to detect changes.
 
 ## Open a running guest app locally
 

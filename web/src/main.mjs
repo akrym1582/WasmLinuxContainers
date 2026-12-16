@@ -1,3 +1,8 @@
+import {
+  listProjectFiles,
+  readProjectFile,
+  saveProjectFile,
+} from "./project-editor.mjs";
 import { forwardGuestPort } from "./inbound.mjs";
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
@@ -28,6 +33,7 @@ import {
   buildDevContainer,
   devcontainerFilesReady,
   openContainerShell,
+  openProjectContainer,
   openDevContainer,
   stopDevContainer,
 } from "./devcontainer-runtime.mjs";
@@ -156,6 +162,63 @@ function setStatus(text, error = false) {
   status.classList.toggle("error", error);
 }
 
+const projectPanel = document.createElement("section");
+projectPanel.hidden = true;
+projectPanel.innerHTML = `<label>Project directory in Debian <input aria-label="Project directory in Debian" placeholder="my-project" maxlength="128"></label>
+ <button type="button">Start Project Dev Container</button>
+ <span aria-live="polite"></span>`;
+document.querySelector("#terminal").before(projectPanel);
+const projectInput = projectPanel.querySelector("input");
+const projectButton = projectPanel.querySelector("button");
+const projectStatus = projectPanel.querySelector("span");
+const refreshProject = document.createElement("button");
+refreshProject.type = "button";
+refreshProject.textContent = "Refresh project files";
+refreshProject.hidden = true;
+projectPanel.append(refreshProject);
+
+function dropProjectOptions() {
+  for (const option of Array.from(filePicker.options))
+    if (option.value.startsWith("project:")) option.remove();
+}
+
+async function loadProjectOptions(s) {
+  const paths = await listProjectFiles(s.vm, s.dev.project);
+  if (!active(s)) return;
+  dropProjectOptions();
+  for (const file of paths) {
+    const option = document.createElement("option");
+    option.value = "project:" + file;
+    option.textContent = s.dev.project.directory + "/" + file;
+    filePicker.append(option);
+  }
+  filePicker.value = state.file;
+  projectStatus.textContent = paths.length
+    ? paths.length + " project text files available in Workspace file."
+    : "No supported project text files found. Use the terminal for other files.";
+}
+
+refreshProject.addEventListener("click", async () => {
+  const s = state.session;
+  if (!s?.dev?.project || !active(s) || state.fileBusy || state.dirty) return;
+  state.fileBusy = true;
+  renderControls();
+  try {
+    await loadProjectOptions(s);
+    if (active(s) && state.file.startsWith("project:") && !filePicker.value) {
+      showFile("index.html", await readSource(s.vm, "index.html"));
+      s.projectRevision = null;
+    }
+  } catch (error) {
+    if (active(s)) projectStatus.textContent = failureMessage(error);
+  } finally {
+    if (active(s)) {
+      state.fileBusy = false;
+      renderControls();
+    }
+  }
+});
+
 function renderControls() {
   const running = state.phase === "running";
   networkEnable.disabled = state.phase !== "idle";
@@ -182,9 +245,11 @@ function renderControls() {
   refresh.disabled = !running || state.fileBusy || !!s?.previewAbort;
   filePicker.disabled = !running || state.fileBusy;
   for (const option of filePicker.options)
-    option.disabled = option.value.startsWith("devcontainer/")
-      ? !s?.devFiles
-      : option.value !== "index.html" && !s?.react;
+    option.disabled = option.value.startsWith("project:")
+      ? !s?.dev?.project
+      : option.value.startsWith("devcontainer/")
+        ? !s?.devFiles
+        : option.value !== "index.html" && !s?.react;
   setupButton.disabled =
     !running ||
     !!s?.previewAbort ||
@@ -195,13 +260,18 @@ function renderControls() {
     !running || !!s?.previewAbort || state.fileBusy || !s?.react || state.dirty;
   const containerBusy =
     !running || state.fileBusy || state.dirty || !!s?.previewAbort;
+  projectPanel.hidden = !running || !s?.devAllowed;
+  refreshProject.hidden = !s?.dev?.project;
+  refreshProject.disabled = !running || state.fileBusy || state.dirty;
+  projectButton.disabled =
+    containerBusy || !!s?.devRunning || !!s?.server || !!s?.serving;
   startContainer.disabled =
     containerBusy ||
     !s?.devAllowed ||
     !!s?.devRunning ||
     !!s?.server ||
     !!s?.serving;
-  buildContainer.disabled = containerBusy || !s?.devRunning;
+  buildContainer.disabled = containerBusy || !s?.devRunning || !!s.dev?.project;
   cancelContainer.disabled = !s?.devSetup || s.devSetup.signal.aborted;
   containerShell.disabled =
     !running || !s?.devRunning || !!s?.opening || state.fileBusy;
@@ -274,6 +344,7 @@ function cleanPreview(s) {
 function finish(s, result) {
   if (state.session !== s) return;
   s.devSetup?.abort();
+  dropProjectOptions();
   s.forward?.();
   s.release?.();
   cleanPreview(s);
@@ -317,6 +388,7 @@ async function replaceShell(s, target = "debian") {
       s.vm,
       term.cols,
       term.rows,
+      s.dev,
     );
     if (target === "container") term.writeln("\r\n[Dev Container shell]");
     if (
@@ -481,7 +553,10 @@ async function stopSession() {
 function showFile(file, value) {
   state.file = file;
   filePicker.value = file;
-  source.setAttribute("aria-label", `${file} source`);
+  source.setAttribute(
+    "aria-label",
+    `${file.startsWith("project:") ? file.slice(8) : file} source`,
+  );
   source.value = value;
 }
 
@@ -500,11 +575,33 @@ async function fileAction(kind, next = state.file) {
   renderControls();
   try {
     if (kind === "save") {
-      await saveSource(s.vm, source.value, state.file);
+      if (state.file.startsWith("project:")) {
+        if (!s.projectRevision)
+          throw new Error("Reload the project file before saving.");
+        s.projectRevision = await saveProjectFile(
+          s.vm,
+          s.dev.project,
+          state.file.slice(8),
+          source.value,
+          s.projectRevision,
+        );
+      } else await saveSource(s.vm, source.value, state.file);
     } else {
-      const saved = await readSource(s.vm, next);
-      if (!active(s)) return;
-      showFile(next, saved);
+      if (next.startsWith("project:")) {
+        const opened = await readProjectFile(
+          s.vm,
+          s.dev.project,
+          next.slice(8),
+        );
+        if (!active(s)) return;
+        s.projectRevision = opened;
+        showFile(next, opened.value);
+      } else {
+        const saved = await readSource(s.vm, next);
+        if (!active(s)) return;
+        s.projectRevision = null;
+        showFile(next, saved);
+      }
     }
     if (!active(s)) return;
     state.dirty = false;
@@ -706,6 +803,68 @@ async function containerAction(kind) {
     }
   }
 }
+
+projectButton.addEventListener("click", async () => {
+  const s = state.session;
+  if (!s || !active(s) || projectButton.disabled) return;
+  const directory = projectInput.value.trim();
+  if (!directory) {
+    projectStatus.textContent = "Enter a project folder under ~/workspace.";
+    return;
+  }
+  if (
+    !confirm(
+      "Only start a project and image you trust. The container can modify this Debian checkout and use the guest network. Continue?",
+    )
+  )
+    return;
+  const controller = new AbortController();
+  s.devSetup = controller;
+  s.dev = {};
+  state.fileBusy = true;
+  renderControls();
+  try {
+    const config = await openProjectContainer(
+      s.vm,
+      s.dev,
+      directory,
+      (message) => {
+        if (active(s)) projectStatus.textContent = message;
+      },
+      controller.signal,
+    );
+    if (!active(s)) return;
+    s.devRunning = true;
+    if (inboundEnabled && config.forwardPorts.length) {
+      forwardPort.value = String(config.forwardPorts[0]);
+    }
+    setStatus(
+      "Project Dev Container is running. Use the terminal to start your app." +
+        (config.forwardPorts.length
+          ? ` Project guest port: ${config.forwardPorts[0]} (use Forward guest port to open it).`
+          : ""),
+    );
+    await replaceShell(s, "container");
+    try {
+      await loadProjectOptions(s);
+    } catch (error) {
+      if (active(s)) projectStatus.textContent = failureMessage(error);
+    }
+  } catch (error) {
+    await stopDevContainer(s.vm, s.dev);
+    s.devRunning = false;
+    if (active(s)) {
+      projectStatus.textContent = `Project Dev Container failed: ${failureMessage(error)}`;
+      if (!s.pty) await replaceShell(s).catch(() => {});
+    }
+  } finally {
+    if (active(s)) {
+      s.devSetup = null;
+      state.fileBusy = false;
+      renderControls();
+    }
+  }
+});
 
 networkEnable.addEventListener("change", () => {
   if (!networkEnable.checked) devcontainerEnable.checked = false;
