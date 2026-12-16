@@ -1,0 +1,96 @@
+
+(MIT OR Apache-2.0) AND Unicode-3.0: unicode-ident v1.0.22
+0BSD OR MIT OR Apache-2.0: adler2 v2.0.1
+: macros v0.1.0 (proc-macro) ( OR builddir OR build OR BUILD OR xwayland-satellite-0.8.3-build OR xwayland-satellite-0.8.3 OR macros)
+: testwl v0.1.0 ( OR builddir OR build OR BUILD OR xwayland-satellite-0.8.3-build OR xwayland-satellite-0.8.3 OR testwl)
+: wl_drm v0.1.0 ( OR builddir OR build OR BUILD OR xwayland-satellite-0.8.3-build OR xwayland-satellite-0.8.3 OR wl_drm)
+Apache-2.0 OR MIT: equivalent v1.0.2
+Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT: linux-raw-sys v0.11.0
+Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT: rustix v1.1.2
+Apache-2.0: ab_glyph v0.2.32
+Apache-2.0: ab_glyph_rasterizer v0.1.10
+Apache-2.0: owned_ttf_parser v0.25.1
+BSD-2-Clause OR Apache-2.0 OR MIT: zerocopy v0.8.31
+BSD-2-Clause: arrayref v0.3.9
+BSD-3-Clause OR MIT OR Apache-2.0: num_enum v0.7.5
+BSD-3-Clause: tiny-skia v0.11.4
+BSD-3-Clause: tiny-skia-path v0.11.4
+ISC: libloading v0.8.9
+MIT OR Apache-2.0 OR Zlib: cursor-icon v1.2.0
+MIT OR Apache-2.0 OR Zlib: fontdue v0.9.3
+MIT OR Apache-2.0 OR Zlib: xkeysym v0.2.1
+MIT OR Apache-2.0: ahash v0.8.12
+MIT OR Apache-2.0: allocator-api2 v0.2.21
+MIT OR Apache-2.0: arrayvec v0.7.6
+MIT OR Apache-2.0: bitflags v1.3.2
+MIT OR Apache-2.0: bitflags v2.10.0
+MIT OR Apache-2.0: cfg-if v1.0.4
+MIT OR Apache-2.0: crc32fast v1.5.0
+MIT OR Apache-2.0: deranged v0.5.5
+MIT OR Apache-2.0: downcast-rs v1.2.1
+MIT OR Apache-2.0: env_logger v0.10.2
+MIT OR Apache-2.0: errno v0.3.14
+MIT OR Apache-2.0: fdeflate v0.3.7
+MIT OR Apache-2.0: flate2 v1.1.5
+MIT OR Apache-2.0: hashbrown v0.14.5
+MIT OR Apache-2.0: hashbrown v0.15.5
+MIT OR Apache-2.0: hecs v0.10.5
+MIT OR Apache-2.0: hermit-abi v0.5.2
+MIT OR Apache-2.0: humantime v2.3.0
+MIT OR Apache-2.0: itoa v1.0.15
+MIT OR Apache-2.0: libc v0.2.177
+MIT OR Apache-2.0: log v0.4.28
+MIT OR Apache-2.0: memmap2 v0.9.9
+MIT OR Apache-2.0: num-conv v0.1.0
+MIT OR Apache-2.0: num_threads v0.1.7
+MIT OR Apache-2.0: once_cell v1.21.3
+MIT OR Apache-2.0: png v0.17.16
+MIT OR Apache-2.0: powerfmt v0.2.0
+MIT OR Apache-2.0: pretty_env_logger v0.5.0
+MIT OR Apache-2.0: proc-macro2 v1.0.103
+MIT OR Apache-2.0: quote v1.0.42
+MIT OR Apache-2.0: regex v1.12.2
+MIT OR Apache-2.0: regex-automata v0.4.13
+MIT OR Apache-2.0: regex-syntax v0.8.8
+MIT OR Apache-2.0: sd-notify v0.4.5
+MIT OR Apache-2.0: smallvec v1.15.1
+MIT OR Apache-2.0: syn v2.0.111
+MIT OR Apache-2.0: thiserror v2.0.17
+MIT OR Apache-2.0: time v0.3.44
+MIT OR Apache-2.0: time-core v0.1.6
+MIT OR Apache-2.0: ttf-parser v0.21.1
+MIT OR Apache-2.0: ttf-parser v0.25.1
+MIT OR Apache-2.0: windows-link v0.2.1
+MIT OR Apache-2.0: windows-sys v0.61.2
+MIT OR Apache-2.0: xcb-util-cursor v0.4.0
+MIT OR Apache-2.0: xcb-util-cursor-sys v0.2.0
+MIT OR Zlib OR Apache-2.0: miniz_oxide v0.8.9
+MIT: dlib v0.5.2
+MIT: fontconfig v0.10.0
+MIT: hostname v0.4.2
+MIT: is-terminal v0.4.17
+MIT: simd-adler32 v0.3.7
+MIT: smithay-client-toolkit v0.20.0
+MIT: spin v0.9.8
+MIT: strict-num v0.1.1
+MIT: syslog v7.0.0
+MIT: wayland-backend v0.3.11
+MIT: wayland-client v0.31.11
+MIT: wayland-csd-frame v0.3.0
+MIT: wayland-cursor v0.31.11
+MIT: wayland-protocols v0.32.9
+MIT: wayland-protocols-experimental v20250721.0.1
+MIT: wayland-protocols-misc v0.3.9
+MIT: wayland-protocols-wlr v0.3.9
+MIT: wayland-server v0.31.10
+MIT: wayland-sys v0.31.7
+MIT: xcb v1.7.0
+MIT: xcursor v0.3.10
+MIT: yeslogic-fontconfig-sys v6.0.0
+MPL-2.0: xwayland-satellite v0.8.3
+Unlicense OR MIT: aho-corasick v1.1.4
+Unlicense OR MIT: memchr v2.7.6
+Unlicense OR MIT: termcolor v1.4.1
+Unlicense OR MIT: winapi-util v0.1.11
+Zlib OR Apache-2.0 OR MIT: bytemuck v1.24.0
+Zlib: foldhash v0.1.5
