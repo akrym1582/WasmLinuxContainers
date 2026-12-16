@@ -59,9 +59,13 @@ try {
   );
   let passed = false;
   let verified = !ssh;
-  vm.stderr.resume();
+  let guestTail = "";
+  vm.stderr.on("data", (chunk) => {
+    guestTail = (guestTail + chunk).slice(-12_000);
+  });
   const done = once(vm, "close");
   for await (const line of createInterface({ input: vm.stdout })) {
+    guestTail = (guestTail + line + "\n").slice(-12_000);
     const match = line.match(/WLC (stage|result|passed) [a-z0-9 ._-]+$/);
     if (match) {
       console.log(match[0]);
@@ -127,6 +131,7 @@ try {
   const [code] = await done;
   assert(!vm.killed, "timeout: inconclusive");
   assert.equal(code, 0, "guest startup or shutdown failed");
+  if (!verified || !passed) console.error(guestTail);
   assert(verified && passed, "guest probe incomplete; see last stage");
   if (ssh) {
     const restart = spawn(
