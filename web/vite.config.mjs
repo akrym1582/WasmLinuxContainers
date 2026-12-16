@@ -11,6 +11,15 @@ export default defineConfig({
   base: "./",
   plugins: [
     relayPlugin(process.env.WLC_RELAY_ALLOW, {
+      onDenied:
+        process.env.WLC_TEST_DEVCONTAINER === "1"
+          ? (host, port) =>
+              console.warn(
+                "Relay denied Dev Container destination:",
+                host ?? "(not DNS)",
+                port,
+              )
+          : undefined,
       lan: process.env.WLC_RELAY_LAN,
     }),
   ],
