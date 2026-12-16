@@ -40,3 +40,5 @@ jobs:
         env:
           WLC_TEST_EGRESS: "1"
         run: npm run test:e2e -- test/egress.spec.mjs
+      - name: Pull and run official Docker Hub ARM64 image inside Chromium Debian
+        run: bash probes/browser-docker/run-hub.sh

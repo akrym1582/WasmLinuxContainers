@@ -27,3 +27,15 @@ Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use a locally available Chromium he
 - For the dev-server smoke only, use Debian's own loopback to bind `127.0.0.1:5173` and verify the transformed JSX through unkernel's browser `vm.fetch`. No host OS Docker socket, daemon TCP listener, or host port forward is used.
 
 Engine files, image layers and the disposable development fixture are **ephemeral guest tmpfs data** for this test. An earlier attempt to store the full engine plus a duplicated Node layer on OPFS exceeded Chromium's quota and made the ext4 data filesystem read-only. The test kernel reports no Docker-enforced CPU or memory quotas; the VM itself has the configured memory limit. OPFS-backed Docker data persistence, production sandboxing, general images, Docker Hub/Compose/BuildKit, arbitrary mounts, and Vite HMR through the UI are not covered. This setup requires separate product and redistribution review before publishing any binary payload; see [distribution notes](../../../docs/distribution.md).
+
+### Optional Docker Hub pull
+
+With the runtime assets prepared and Playwright Chromium installed, run
+`bash probes/browser-docker/run-hub.sh` from `web/`. This uses the same
+local-only Wisp relay and default allowlist as the workspace. A disposable
+Debian guest starts Docker with empty storage, pulls the pinned official
+Linux ARM64 BusyBox image anonymously, checks the digest and architecture,
+then runs it with container networking disabled. It also checks that an
+unlisted HTTPS host stays blocked. The browser does not request the image
+directly. This probe does not verify networking from running containers,
+private registries, or persistent Docker storage.

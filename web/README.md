@@ -50,7 +50,7 @@ Set `WLC_RELAY_ALLOW` to a comma-separated list of exact domains to **replace** 
 
 - The relay is available on the local Vite dev or preview server only. It refuses non-loopback binding and requires the page's exact origin and an unguessable per-launch endpoint. Static hosting remains offline; do not expose this local service through a public reverse proxy.
 - Public DNS names over TCP port 80 or 443 only. IP literals, private/link-local/internal/special-use IPs, mixed public/private DNS answers, UDP and other ports are refused even with `*`. The server checks the allowlist and resolves each connection, then dials the checked IP. It does not terminate guest TLS. HTTP is not encrypted; use HTTPS for tokens or private data. The relay does not inspect encrypted URLs or limit what content an allowed site serves.
-- Registry redirects need their own allowed domains. Docker Engine pulls, authenticated registries, and a remote shared relay are not part of this change. Do not assume every tool or registry will work. No connection payloads or credentials are written to relay logs.
+- Registry redirects need their own allowed domains. The Docker Hub probe below only covers an anonymous pull of an official ARM64 image. Authenticated registries and a remote shared relay are not part of this change. Do not assume every tool or registry will work. No connection payloads or credentials are written to relay logs.
 
 Tests: `npm run test:relay` runs deterministic policy tests. With prepared assets and a built site, run the opt-in browser test against the public npm registry:
 
