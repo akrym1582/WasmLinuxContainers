@@ -8,7 +8,7 @@
   },
   "scripts": {
     "probe": "node scripts/probe.mts",
-    "test": "tsc && node scripts/core.test.mts",
+    "test": "tsc && node --test --test-isolation=none --test-reporter=spec \"scripts/*.test.mts\"",
     "package": "npm test && vsce package --allow-missing-repository --skip-license",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",

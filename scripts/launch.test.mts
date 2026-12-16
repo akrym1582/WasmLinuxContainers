@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer } from "node:net";
+import { test } from "node:test";
+import { checkPort, launchArgs, ports, runtime } from "../out/launch.js";
+
+test("Windows paths remain separate arguments in a read-only session", () => {
+  const root = "C:\\開発 dir\\a & b";
+  assert.deepEqual(launchArgs("cli", root, false, ["18081:8080"]), [
+    "cli",
+    "--distro",
+    "debian",
+    "--mem",
+    "2048",
+    "--cpus",
+    "1",
+    "--mount",
+    root + ":/work:ro",
+    "--forward",
+    "18081:8080",
+  ]);
+});
+
+test("a writable session can mount a persistent disk and multiple forwards", () => {
+  const root = "/work dir";
+  const disk = "/data dir/data.img";
+  assert.deepEqual(
+    launchArgs("cli", root, true, ["123:80", "456:80"], disk).slice(7),
+    [
+      "--mount",
+      root + ":/work",
+      "--data",
+      disk,
+      "--forward",
+      "123:80",
+      "--forward",
+      "456:80",
+    ],
+  );
+});
+
+test("ambiguous mount paths are rejected", () => {
+  for (const root of ["/line\nbreak", "/ambiguous:/path"])
+    assert.throws(() => launchArgs("cli", root, false, []), /path/);
+});
+
+test("port validation accepts boundary ports and repeated guest ports", () => {
+  assert.deepEqual(ports([]), []);
+  assert.deepEqual(ports(["1:65535", "65535:65535"]), [
+    "1:65535",
+    "65535:65535",
+  ]);
+});
+
+test("port validation rejects malformed values and duplicate host ports", () => {
+  for (const value of [
+    null,
+    "1:2",
+    [10],
+    ["1:2", "1:3"],
+    ["0:80"],
+    ["65536:1"],
+    ["1:65536"],
+    ["1:2:3"],
+    ["-1:80"],
+  ]) {
+    assert.throws(() => ports(value), /ports/, JSON.stringify(value));
+  }
+});
+
+test("loopback port check rejects a busy port and succeeds after release", async () => {
+  const server = createServer();
+  server.listen({ host: "127.0.0.1", port: 0 });
+  await once(server, "listening");
+  const address = server.address();
+  assert(address && typeof address === "object");
+  const forward = address.port + ":8080";
+  try {
+    await assert.rejects(checkPort(forward), { code: "EADDRINUSE" });
+  } finally {
+    await new Promise<void>((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
+  }
+  await checkPort(forward);
+});
+
+test("runtime accepts the current absolute Node executable with JSPI", async () => {
+  assert.deepEqual(await runtime(process.execPath, process.cwd()), {
+    path: process.execPath,
+    version: process.versions.node,
+  });
+});
+
+test("runtime rejects a relative executable setting", async () => {
+  await assert.rejects(runtime("relative/node", process.cwd()), /node/);
+});
