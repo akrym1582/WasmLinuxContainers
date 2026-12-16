@@ -1,0 +1,5 @@
+{
+  "name": "WLC ARM64 smoke test",
+  "image": "debian:13-slim",
+  "postCreateCommand": "uname -m && test -r /etc/debian_version"
+}
