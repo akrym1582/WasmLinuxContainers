@@ -1,6 +1,6 @@
 # 利用ガイド
 
-[README に戻る](../README.md)
+[README に戻る](../README.ja.md)
 
 ## Node.js の指定
 
@@ -29,7 +29,7 @@ npm run package:offline -- ./wasm-linux-containers-offline.vsix
 
 対象 OS のデスクトップ版 VS Code で「VSIX からのインストール」からこのファイルを選び、**Start Linux** を実行します。通常版と拡張 ID が同じなので、別々にはインストールされず置き換わります。オフライン版の表示名は **Wasm Linux Containers (Offline local build)** です。起動先には Node.js、パッケージキャッシュ、インターネット接続は不要です。必要な同梱ファイルが欠けているかハッシュが不一致なら、ダウンロードに切り替えず起動を中止します。
 
-読み取り専用のファイル共有、起動オプションの永続化、設定済みのループバック転送は使えます。オフライン版ではゲストの外部ネットワークを無効にするため、apt 等による依存の取得や **Start Linux with Docker** は利用できません。Docker Engine、コンテナイメージ、開発ツールチェーンは同梱されません。オンライン版に戻すには通常の VSIX を再インストールしてください。
+読み取り専用のファイル共有、起動オプションの永続化、設定済みのループバック転送は使えます。オフライン版ではゲストの外部ネットワークを無効にするため、apt 等による依存の取得や **Start Linux with Docker** は利用できません。Docker Engine、コンテナイメージ、開発ツールチェーンは同梱されません。オンライン版に戻すには[ブラウザ同梱版 VSIX](../web/README.md#package-the-browser-workspace-as-a-vsix)を再インストールしてください。
 
 ## Docker を使う
 
@@ -144,10 +144,8 @@ docker run --rm -p 8080:80 nginx:alpine
 
 Server のバージョンと docker-ok を確認し、nginx の起動後にホストで http://127.0.0.1:18081 を開きます。Ctrl+C で nginx を停止し、sudo poweroff で終了します。ゲストには信頼できる ARM64 対応イメージを使用してください。
 
-## VS Code 拡張機能の発行準備
+## VS Code 拡張機能の配布候補を確認する
 
-Actions → **Prepare or publish VS Code extension** を `main` で実行します。既定は準備のみです。`bump` で候補バージョン、または `retry_tag` で既存の `vX.Y.Z` タグを指定し、チェック・VSIX 作成・内容とチェックサムの確認を行います。既定では VSIX のアップロード、コミット、タグ作成、公開は行いません。
+配布候補はブラウザワークスペース同梱版の1本です。Actions の **Verify browser VSIX candidate** では、その VSIX をビルドし、両方の起動コマンドと同梱物を検証します。公開、アップロード、タグ作成、バージョン更新は行いません。標準ビルドとオフラインビルドはローカルの開発・検証用です。
 
-外部配布は [配布チェックリスト](distribution.md) の確認が完了するまでブロックされます。確認後に `publish_github` を明示すると GitHub Release に VSIX を付けられ、`publish_marketplace` も指定した場合だけ Marketplace に進みます。Marketplace の Trusted Publishing は発行元 `ymknr1582`、リポジトリ `akrym1582/WasmLinuxContainers`、ワークフロー `publish-extension.yml` に設定します。発行には PAT は不要です。
-
-タグ作成後に失敗した場合はバージョンを上げず、同じ `retry_tag` と公開先で再実行します。GitHub 側にドラフトや添付なしのリリースが残っている場合は、同じ VSIX を添付・照合してから完了します。既存添付の内容が異なる場合、自動で上書きせず、確認が必要なエラーにします。
+公開は [同梱版の配布チェックリスト](distribution.md) の確認が終わるまで停止しています。旧ワークフローの公開フラグやタグの再試行は使いません。
