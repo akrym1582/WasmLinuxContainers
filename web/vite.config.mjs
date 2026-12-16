@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { relayPlugin } from "./relay/server.mjs";
 
 const headers = {
   "Cross-Origin-Opener-Policy": "same-origin",
@@ -8,6 +9,7 @@ const headers = {
 
 export default defineConfig({
   base: "./",
-  server: { headers },
-  preview: { headers },
+  plugins: [relayPlugin(process.env.WLC_RELAY_ALLOW)],
+  server: { headers, host: "127.0.0.1" },
+  preview: { headers, host: "127.0.0.1" },
 });

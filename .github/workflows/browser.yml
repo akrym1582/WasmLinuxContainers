@@ -27,9 +27,18 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --ignore-scripts
+      - run: npm run test:relay
       - run: npm run prepare:assets
       - run: npm run prepare:react
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Boot and exercise Debian in Chromium
+      - name: Pull and run official Docker Hub ARM64 image inside Chromium Debian
+        run: bash probes/browser-docker/run-hub.sh
+      - name: Boot and exercise Debian in Chromium with the relay disabled
+        env:
+          WLC_RELAY_ALLOW: ""
         run: npm run test:e2e
+      - name: Verify opt-in egress against npm
+        env:
+          WLC_TEST_EGRESS: "1"
+        run: npm run test:e2e -- test/egress.spec.mjs

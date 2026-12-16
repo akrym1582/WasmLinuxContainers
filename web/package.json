@@ -12,12 +12,14 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --strictPort",
     "test:e2e": "playwright test",
-    "prepare:react": "node scripts/prepare-react.mjs"
+    "prepare:react": "node scripts/prepare-react.mjs",
+    "test:relay": "node --test relay/*.test.mjs"
   },
   "dependencies": {
     "@xterm/addon-fit": "0.10.0",
     "@xterm/xterm": "5.5.0",
-    "unkernel": "0.3.0-261211-8c60aa6"
+    "unkernel": "0.3.0-261211-8c60aa6",
+    "ws": "8.23.2"
   },
   "devDependencies": {
     "@playwright/test": "1.60.0",

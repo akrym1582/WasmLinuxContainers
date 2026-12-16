@@ -31,7 +31,14 @@
       <output id="status" role="status" aria-live="polite"
         >Debian is not running.</output
       >
-      <span class="pill">Guest network off</span>
+      <span id="network-pill" class="pill">Guest network off</span>
+    </div>
+    <div id="network-options" class="note network-options" hidden>
+      <label
+        ><input id="network-enable" type="checkbox" /> Enable outbound relay for
+        this boot</label
+      >
+      <span id="network-scope"></span>
     </div>
     <main>
       <section class="pane editor" aria-labelledby="editor-heading">

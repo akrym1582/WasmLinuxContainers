@@ -187,3 +187,11 @@ footer {
   max-height: 9rem;
   overflow: auto;
 }
+
+.network-options {
+  margin: 0.35rem 1rem;
+  overflow-wrap: anywhere;
+}
+.network-options label {
+  margin-inline-end: 0.6rem;
+}

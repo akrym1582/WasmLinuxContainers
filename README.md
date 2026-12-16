@@ -1,22 +1,53 @@
 # Wasm Linux Containers
 
-**VS Code のターミナルで Debian を起動。WSL、Hyper-V、Docker Desktop は不要です。**
+**ブラウザで Debian を起動し、コードを編集してその場で確認できます。**
 
-Windows 11 x64 / Linux x64 のデスクトップ版 VS Code で使える、非公式の試作拡張です。普段どおりホスト側でファイルを編集し、Debian 13 ARM64 のターミナルから同じフォルダーを `/work` として参照できます。
+ブラウザ版がこのプロジェクトのメインです。エディタ、Debian 13 ARM64 ターミナル、プレビューを1画面にまとめています。Linux はサーバーではなく、ブラウザの Web Worker 内で動きます。通常の起動に WSL、Hyper-V、Docker Desktop や VS Code は不要です。
+
+これは独立した Web アプリです。既存の VSIX や `vscode.dev` 向け拡張ではありません。
+
+## ブラウザ版を試す
+
+ソースから準備するマシンには Node.js 24.20 以上とネット接続が必要です。
+
+```sh
+cd web
+npm ci
+npm run prepare:assets
+npm run prepare:react # React/Vite も試す場合
+npm run dev
+```
+
+1. ブラウザで `http://127.0.0.1:5173` を開き、**Start Debian** を押します。
+2. ターミナルで `uname -m` を実行すると `aarch64` と表示されます。エディタで `index.html` を編集して **Save file** を押し、**Start sample server** でプレビューを開きます。
+3. React/Vite の素材も準備した場合は、**Set up React/Vite** でサンプルを編集できます。保存後に **Build React preview** を押すと、Debian 内でビルドして表示を更新します。
+4. 終了時は **Stop Debian**。同じブラウザプロファイル・同じ URL で開くと、保存済みファイルを使えます。ブラウザの保存領域はバックアップではありません。
+
+準備済みサイトを開く側に Node.js は不要です。対応ブラウザ、React/Vite の追加方法、保存やプレビューの制限は [ブラウザ版ガイド](web/README.md) にあります。
+
+### ネット接続・Docker の扱い
+
+- **ゲストの外向き通信は既定で無効です。** 必要なときだけ、手元の Vite サーバーが提供する中継を、起動前のチェックボックスで有効にできます。接続先は許可リストで制限されます。静的配信にはこの中継はなく、公開中継も対象外です。[ローカル中継の詳細](web/README.md#optional-outbound-relay-for-local-development)
+- **ブラウザ内 Docker は実証段階です。** Debian 内の Docker で固定の ARM64 イメージや React/Vite を動かす検証があり、通常のブラウザ画面の機能ではありません。Dev Containers 対応は次の目標です。[Docker 実証の範囲](web/probes/browser-docker/README.md)
+- **ブラウザ版は未公開です。** 生成済みイメージを他の人に配信する前に、[再配布条件](docs/distribution.md)を確認してください。
+
+## デスクトップ VS Code 拡張
+
+ローカルのフォルダーを VS Code で普段どおり編集し、そのまま Debian から `/work` として使いたい場合は、Windows 11 x64 / Linux x64 向けのデスクトップ拡張も使えます。
 
 ![利用イメージ。VS Code のコマンドパレットで Start Linux を選ぶと、統合ターミナルで Debian が起動。uname -m は aarch64 を返し、/work にローカルフォルダーが見える。](docs/media/start-linux.png)
 
-_利用イメージ（手順を示す再現図です。実画面のスクリーンショットではありません）。_
+_デスクトップ拡張の利用イメージ（手順を示す再現図です。実画面のスクリーンショットではありません）。_
 
-## まずは Linux を起動する
+### VS Code で Linux を起動する
 
-1. **VSIX をインストール。** デスクトップ版 VS Code 1.96 以上の拡張機能ビューで「…」→「VSIX からのインストール」を選びます。VSIX が手元になければ、下の[ローカルビルド](#ローカルビルド)で作成できます。
+1. **VSIX をインストール。** デスクトップ版 VS Code 1.96 以上の拡張機能ビューで「…」→「VSIX からのインストール」を選びます。VSIX が手元になければ、下の[VSIX のローカルビルド](#vsix-のローカルビルド)で作成できます。
 2. **信頼できるローカルフォルダーを1つ開く。** `Ctrl+Shift+P` でコマンドパレットを開き、**Start Linux** を選びます。初回だけ専用 Node.js と Debian をダウンロードし、次回からはキャッシュを使います。システムへの Node.js のインストールは不要です。
 3. **Debian が起動したら、ターミナルで確認。** `uname -m` は `aarch64` を返し、`ls /work` でホストと共有しているファイルが見えます。終了はゲスト側で `sudo poweroff`。ターミナルが閉じるまで待ってください。
 
 既定は **`/work` が読み取り専用の一時ゲスト**です。ホスト側では普段どおり編集できます。ゲスト内だけの変更は終了すると残りません。
 
-## 用途で選ぶ
+### 用途で選ぶ
 
 - **Linux コマンドを試す：Start Linux**。読み取り専用・一時利用です。
 - **ゲストから編集する／再起動後も状態を残す：Start Linux (Choose Options)**。読み書きと永続化は別々に選べます。
@@ -24,11 +55,7 @@ _利用イメージ（手順を示す再現図です。実画面のスクリー�
 - **初回からネット接続なしで起動する：オフライン VSIX**。[手順](docs/usage.md#ローカル専用のオフライン-vsix)に沿って接続できるマシンで作り、対象 OS にインストールします。Docker と開発ツールは同梱しません。
 - **ゲストの Web アプリをホストで開く：ポート転送**。[設定手順](docs/usage.md#ポート転送)に沿って、ホストの `127.0.0.1` から接続します。
 
-## 実験的なブラウザ版
-
-[ブラウザ版](web/README.md)はデスクトップ拡張とは別の試作です。エディタ、Debian ターミナル、HTML プレビューを1画面で使います。必要なファイルは静的配信し、Linux はブラウザ内で実行します。既存の VSIX や `vscode.dev` で動く拡張ではありません。
-
-## ローカルビルド
+### VSIX のローカルビルド
 
 ソースのビルドには Node.js 24.20 以上が必要です。リポジトリのルートで実行します。
 
@@ -41,5 +68,5 @@ npm run package
 
 ## 詳しい使い方と検証範囲
 
-- [利用ガイド](docs/usage.md)：CPU・メモリ、Vite/.NET のファイル監視、永続化、ポート転送、Remote - SSH と Dev Containers の試験手順。
+- [デスクトップ拡張の利用ガイド](docs/usage.md)：CPU・メモリ、Vite/.NET のファイル監視、永続化、ポート転送、Remote - SSH と Dev Containers の試験手順。
 - [検証記録](docs/verification.md)：Windows・Linux で確認した内容と未検証の項目。通常起動では言語サーバーとデバッガーはホスト側のままです。
