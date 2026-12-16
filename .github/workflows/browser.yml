@@ -32,6 +32,8 @@ jobs:
       - run: npm run prepare:react
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - name: Pull and run official Docker Hub ARM64 image inside Chromium Debian
+        run: bash probes/browser-docker/run-hub.sh
       - name: Boot and exercise Debian in Chromium with the relay disabled
         env:
           WLC_RELAY_ALLOW: ""
@@ -40,5 +42,3 @@ jobs:
         env:
           WLC_TEST_EGRESS: "1"
         run: npm run test:e2e -- test/egress.spec.mjs
-      - name: Pull and run official Docker Hub ARM64 image inside Chromium Debian
-        run: bash probes/browser-docker/run-hub.sh

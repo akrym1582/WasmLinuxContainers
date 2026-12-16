@@ -50,7 +50,12 @@ try {
     configFile: false,
     root: dir,
     publicDir,
-    plugins: [relayPlugin(undefined)],
+    plugins: [
+      relayPlugin(undefined, {
+        onDenied: (hostname, port) =>
+          console.log("Relay denied:", hostname ?? "(non-DNS address)", port),
+      }),
+    ],
     server: {
       host,
       port,

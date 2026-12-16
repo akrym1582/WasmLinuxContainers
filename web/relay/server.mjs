@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { createConnection } from "node:net";
 import { WebSocketServer } from "ws";
-import { destination, parseAllowList } from "./policy.mjs";
+import { canonicalHost, destination, parseAllowList } from "./policy.mjs";
 
 const CONNECT = 1,
   DATA = 2,
@@ -29,7 +29,7 @@ function credits(n) {
   return buffer;
 }
 
-function serveClient(ws, policy) {
+function serveClient(ws, policy, onDenied) {
   const streams = new Map();
   let sent = 0;
   let abuse = 0;
@@ -77,19 +77,17 @@ function serveClient(ws, policy) {
     streams.set(id, s);
     s.connectTimer = setTimeout(() => finish(id, 0x43), 10_000);
     const port = frame.readUInt16LE(6);
+    const host = frame.subarray(8).toString("utf8");
     let address;
     try {
-      address = await destination(
-        policy,
-        frame.subarray(8).toString("utf8"),
-        port,
-      );
+      address = await destination(policy, host, port);
     } catch {
       finish(id, 0x42);
       return;
     }
     if (streams.get(id) !== s) return;
     if (!address) {
+      onDenied?.(canonicalHost(host), port);
       finish(id, 0x48);
       return;
     }
@@ -172,7 +170,7 @@ function serveClient(ws, policy) {
   send(CONTINUE, 0, credits(CREDIT));
 }
 
-export function relayPlugin(value) {
+export function relayPlugin(value, { onDenied } = {}) {
   const policy = parseAllowList(value);
   const path = `${prefix}${randomBytes(24).toString("hex")}/`;
   function install(server, host) {
@@ -231,7 +229,7 @@ export function relayPlugin(value) {
         return;
       }
       ws.handleUpgrade(req, socket, head, (client) =>
-        serveClient(client, policy),
+        serveClient(client, policy, onDenied),
       );
     });
     http.on("close", () => {
