@@ -11,3 +11,6 @@ eslint.config.mjs
 offline-assets/**
 
 web/**
+
+AGENTS.md
+.agents/**
