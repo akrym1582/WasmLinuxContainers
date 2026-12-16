@@ -19,7 +19,7 @@ npm test は strict コンパイルと Node 標準テスト15件。起動引数�
 
 ## Windows 11 x64 での再現
 
-README の npm 手順を使用。18081 を空け、ディスクの空きとタスクマネージャーで node.exe のピークメモリを記録する。--manual は2回起動する。各回に表示される sh コマンドを実行し PASS-first / PASS-restart を目視確認。sleep 30 を Ctrl+C で中断し、端末の幅を変えて stty size を再確認、sudo poweroff で終了する。VSIX でも別の信頼済みフォルダーを使い、同一フォルダーでの二重起動拒否と別フォルダーでのホーム分離を確認する。
+[利用ガイドの npm 手順](usage.md)を使用。18081 を空け、ディスクの空きとタスクマネージャーで node.exe のピークメモリを記録する。--manual は2回起動する。各回に表示される sh コマンドを実行し PASS-first / PASS-restart を目視確認。sleep 30 を Ctrl+C で中断し、端末の幅を変えて stty size を再確認、sudo poweroff で終了する。VSIX でも別の信頼済みフォルダーを使い、同一フォルダーでの二重起動拒否と別フォルダーでのホーム分離を確認する。
 
 ## 失敗の切り分け
 
@@ -66,7 +66,7 @@ Extension CI の Run workflow で通常試験は mode を none、起動試験は
 
 - [Windows での VSIX 試験](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49715496475) では、一時プロファイルへのインストールと拡張 ID の列挙、Debian の起動・再起動、TCP 転送が成功した。
 - [Windows での SSH 試験](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49715386182) では、OpenSSH 導入、一時鍵による認証、ホスト鍵の照合、リモートでの aarch64 確認と /work の読み書きが成功した。ホストの 127.0.0.1:18222 からゲストの 127.0.0.1:2222 に転送した。
-- VS Code の Remote - SSH 画面、VS Code Server、補完、デバッグ、Attach、Reopen in Container は [手動手順](../README.md) で確認する。SSH の自動試験は OpenSSH クライアントを使用する。現在の試験は専用ディスク内で Debian 既定のサービスの起動を阻止し、初回と再起動後にポート 22 の待受と SysV 起動リンクがないことを確認する。手動手順では一時ゲストだけを使う。
+- VS Code の Remote - SSH 画面、VS Code Server、補完、デバッグ、Attach、Reopen in Container は [手動手順](usage.md#vs-code-から接続する) で確認する。SSH の自動試験は OpenSSH クライアントを使用する。現在の試験は専用ディスク内で Debian 既定のサービスの起動を阻止し、初回と再起動後にポート 22 の待受と SysV 起動リンクがないことを確認する。手動手順では一時ゲストだけを使う。
 
 Docker の自動試験は、初回インストールとイメージ取得に同意した場合に Extension CI で mode に docker を指定するか、ホストで `npm run probe:dev -- docker` を実行する。専用ディスクで空き、DNS、apt、Server バージョン、BusyBox の pull と実行、nginx の pull と起動を順に確認し、ホストの 127.0.0.1:18081 から nginx の応答本文を照合する。終了時に試験ディスクを削除する。
 
