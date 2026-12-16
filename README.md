@@ -88,6 +88,43 @@ npm run probe -- --manual
 - PR の作成・更新時に Windows Server（windows-latest）と Ubuntu で上記チェックを行い、VSIX を作成し拡張本体、CLI、WASM の同梱を確認します。公開やアップロードは行いません。
 - 既定ブランチにワークフローが入ったら GitHub の Actions → Extension CI → Run workflow で boot にチェックを入れると、両 OS で Debian の起動、共有、永続化と最小ゲストでの TCP 転送も試せます。初回に GitHub Releases からイメージを取得します。Windows 11 の VS Code 画面操作は対象外です。別の Docker guest smoke は Linux のパッケージ済みランチャーで初回導入と永続ディスクからの再起動を検証します。
 
+## Remote - SSH と Dev Containers の試験
+
+この試験には、信頼できるこのリポジトリの専用チェックアウトと、一時利用の Debian を使います。永続ディスクや既存の SSH 設定があるゲストでは試さないでください。自動試験はホスト側の OpenSSH クライアントと ssh-keygen が必要です。`npm run probe:dev -- ssh` または Extension CI の手動実行で mode に ssh を選ぶと、一時ディスクに OpenSSH を導入し、一時鍵で /work を読み書きします。再起動後にも Debian 既定の SSH サービスが無効であることを確認して終了します。ホストの秘密鍵は共有外に置きます。
+
+### VS Code から接続する
+
+1. ホストで `ssh-keygen -t ed25519 -f ~/.ssh/wlc_ed25519` を実行し専用鍵を作ります。既存の鍵がある場合はその公開鍵を使います。ユーザー設定の wasmLinuxContainers.forwards に `18222:2222` を追加します。
+2. **Start Linux** で読み取り専用・一時利用の Debian を起動し、ゲストで `bash /work/fixtures/ssh.sh manual` を実行します。ホストの wlc_ed25519.pub の内容を貼り付けます。最後に表示されるホスト鍵の SHA256 指紋を控え、端末を開いたままにします。
+3. ホストの SSH 設定に以下を追加し、別ウィンドウで Remote - SSH から wlc に接続します。初回は指紋が一致することを確認します。
+
+```sshconfig
+Host wlc
+    HostName 127.0.0.1
+    Port 18222
+    User user
+    IdentityFile ~/.ssh/wlc_ed25519
+    IdentitiesOnly yes
+```
+
+4. /work を開き、統合端末で `uname -m` が aarch64 になること、VS Code Server の起動時間、ARM64 拡張の補完とブレークポイントを確認します。共有ファイルの編集も試す場合は、専用チェックアウトを使い、先に **Start Linux (Choose Options)** で一時利用と読み書きを選んでください。
+5. 一時ゲストの空き容量に余裕があり、Docker の導入に同意した場合に限り、[Docker 試験](docs/verification.md) の Server 欄とコンテナ起動を確認します。続けて `docker run -d --rm --name wlc-test debian:13-slim sleep 1800` を実行し、Dev Containers の Attach to Running Container で wlc-test を選びます。終了後は SSH 端末で `docker stop wlc-test` を実行します。
+6. SSH 端末で `mkdir -p ~/wlc-example/.devcontainer` と `cp /work/fixtures/container/devcontainer.json ~/wlc-example/.devcontainer/` を実行し、~/wlc-example を開いて Reopen in Container を試します。Docker はゲストのローカルソケットを使用します。
+7. リモートウィンドウを閉じ、起動元で Ctrl+C により試験用 sshd を終了してから `sudo poweroff` を実行します。ゲストの SSH 設定と鍵は残りません。
+
+## Docker と HTTP 転送の試験
+
+Windows Server の GitHub Actions で [BusyBox と nginx の起動、HTTP 転送を確認](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49716081612) しました。拡張から試す場合は転送に `18081:8080` を設定して **Start Linux with Docker** で起動します。イメージのダウンロードに同意する場合に限り、ゲストで以下を実行してください。
+
+```sh
+df -h /
+docker version
+docker run --rm busybox echo docker-ok
+docker run --rm -p 8080:80 nginx:alpine
+```
+
+Server のバージョンと docker-ok を確認し、nginx の起動後にホストで http://127.0.0.1:18081 を開きます。Ctrl+C で nginx を停止し、sudo poweroff で終了します。ゲストには信頼できる ARM64 対応イメージを使用してください。
+
 ## VS Code 拡張機能の発行準備
 
 Actions → **Prepare or publish VS Code extension** を `main` で実行します。既定は準備のみです。`bump` で候補バージョン、または `retry_tag` で既存の `vX.Y.Z` タグを指定し、チェック・VSIX 作成・内容とチェックサムの確認を行います。既定では VSIX のアップロード、コミット、タグ作成、公開は行いません。

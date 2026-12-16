@@ -5,7 +5,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [none, vite, dotnet]
+        options: [none, vite, dotnet, ssh, docker]
         default: none
       boot:
         description: Run Debian and TCP probes on both hosts
@@ -71,7 +71,7 @@ jobs:
         if: inputs.boot
         run: npm run probe:tcp
   guest:
-    if: inputs.mode == 'vite' || inputs.mode == 'dotnet'
+    if: inputs.mode == 'vite' || inputs.mode == 'dotnet' || inputs.mode == 'ssh' || inputs.mode == 'docker'
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -82,4 +82,6 @@ jobs:
         with:
           node-version: "24.22.3"
       - run: npm ci --ignore-scripts
-      - run: npm run probe:dev -- ${{ inputs.mode }}
+      - run: npm run probe:dev -- $env:WLC_MODE
+        env:
+          WLC_MODE: ${{ inputs.mode }}
