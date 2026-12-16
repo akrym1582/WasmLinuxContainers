@@ -37,3 +37,14 @@ These were downloaded and hashed for recipe verification; they are not automatic
 | Zstandard image host dependency                    | [1.5.7](https://github.com/facebook/zstd/releases/tag/v1.5.7)                                                                                                                                       | `eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3` |
 
 Verified recipe mapping is not a proven rebuild: the exact hosted Rust compiler for the stripped Naga and Lightning CSS outputs is not established. Rolldown embeds the exact Rust 1.100.1 compiler identity. A publisher should retain exact upstream release build instructions and make the two matching source downloads and final unpack/build notes visible beside the binary.
+
+## Local replay results
+
+The baseline was packed twice independently with GNU tar 1.35 and gzip 1.13, compared byte-for-byte, and read back with the independent archive verifier. These are audit outputs, not public release asset hashes.
+
+| Archive                           | Pinned originals |       Bytes | SHA-256                                                            |
+| --------------------------------- | ---------------: | ----------: | ------------------------------------------------------------------ |
+| `wlc-audit-debian-sources.tar.gz` |              375 | 456,398,436 | `b48244b5435aa51667779b2a608f237643e35e374371eefa5ba37d285451851a` |
+| `wlc-audit-other-sources.tar.gz`  |              505 | 719,203,445 | `3074ba0e48d1761cae30fe0638ca32e712da6e8605999f220b50eaca9f239288` |
+
+The optional `linux-git` scope in a feature branch's Debian manifest is supported. At the reviewed Git branch snapshot the inventory has 389 originals (+14); its approved source commit, VSIX contents and correspondingly updated audit hashes must still be checked together.

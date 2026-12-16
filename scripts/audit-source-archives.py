@@ -75,7 +75,7 @@ def load_expected(debian_inventory, other_inventory):
         scopes = package["scope"]
         require(
             prefix and clean_path(directory) and directory.startswith(prefix)
-            and scopes and set(scopes) <= {"debian-guest", "browser-docker", "browser-git"},
+            and scopes and set(scopes) <= {"debian-guest", "browser-docker", "linux-git"},
             "Invalid Debian archive layout or scope",
         )
         key = (package["package"], package["version"])

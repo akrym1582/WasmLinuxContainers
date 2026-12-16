@@ -23,6 +23,24 @@ class AuditSourceArchives(unittest.TestCase):
         self.assertGreaterEqual(len(inventory["other"]), 505)
         self.assertIn("guest-graphics/libva-2.22.0.tar.gz", inventory["other"])
 
+    def test_custom_git_source_inventory(self):
+        data = S["read_json"](S["DEBIAN"])
+        item = {
+            "package": "test-git",
+            "version": "1",
+            "scope": ["linux-git"],
+            "archive": "debian",
+            "suite": "trixie",
+            "directory": "pool/main/t/test-git",
+            "files": [{"name": "test-git_1.dsc", "size": len(DATA), "sha256": sha(DATA)}],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "debian.json"
+            data["packages"].append(item)
+            path.write_text(json.dumps(data))
+            inventory = S["load_expected"](path, S["OTHER"])
+            self.assertIn("debian/pool/main/t/test-git/test-git_1.dsc", inventory["debian"])
+
     def test_regular_archives_reproducible_despite_metadata(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
