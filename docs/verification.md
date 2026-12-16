@@ -66,7 +66,7 @@ Extension CI の Run workflow で通常試験は mode を none、起動試験は
 
 - [Windows での VSIX 試験](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49715496475) では、一時プロファイルへのインストールと拡張 ID の列挙、Debian の起動・再起動、TCP 転送が成功した。
 - [Windows での SSH 試験](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49715386182) では、OpenSSH 導入、一時鍵による認証、ホスト鍵の照合、リモートでの aarch64 確認と /work の読み書きが成功した。ホストの 127.0.0.1:18222 からゲストの 127.0.0.1:2222 に転送した。
-- VS Code の Remote - SSH 画面、VS Code Server、補完、デバッグ、Attach、Reopen in Container は [手動手順](../README.md) で確認する。SSH の自動試験は OpenSSH クライアントを使用する。
+- VS Code の Remote - SSH 画面、VS Code Server、補完、デバッグ、Attach、Reopen in Container は [手動手順](../README.md) で確認する。SSH の自動試験は OpenSSH クライアントを使用する。現在の試験は専用ディスク内で Debian 既定のサービスの起動を阻止し、初回と再起動後にポート 22 の待受と SysV 起動リンクがないことを確認する。手動手順では一時ゲストだけを使う。
 
 Docker の自動試験は、初回インストールとイメージ取得に同意した場合に Extension CI で mode に docker を指定するか、ホストで `npm run probe:dev -- docker` を実行する。専用ディスクで空き、DNS、apt、Server バージョン、BusyBox の pull と実行、nginx の pull と起動を順に確認し、ホストの 127.0.0.1:18081 から nginx の応答本文を照合する。終了時に試験ディスクを削除する。
 

@@ -122,12 +122,44 @@ try {
         continue;
       }
     }
-    if (line === "WLC passed " + mode) passed = true;
+    if (match?.[0] === "WLC passed " + mode) passed = true;
   }
   const [code] = await done;
   assert(!vm.killed, "timeout: inconclusive");
   assert.equal(code, 0, "guest startup or shutdown failed");
   assert(verified && passed, "guest probe incomplete; see last stage");
+  if (ssh) {
+    const restart = spawn(
+      process.execPath,
+      [
+        resolve("node_modules/unkernel/dist/cli.mjs"),
+        "--distro",
+        "debian",
+        "--cpus",
+        "1",
+        "--mem",
+        "2048",
+        "--data",
+        "data.img",
+        "--mount",
+        share + ":/work:ro",
+        "--input-delay",
+        "10",
+        "--input",
+        "bash /work/run.sh restart; sudo poweroff\n",
+      ],
+      { cwd: dir, stdio: ["ignore", "pipe", "inherit"], timeout: 120_000 },
+    );
+    const closed = once(restart, "close");
+    let safe = false;
+    for await (const line of createInterface({ input: restart.stdout })) {
+      if (line.endsWith("WLC passed ssh-restart")) safe = true;
+    }
+    const [restartCode] = await closed;
+    assert.equal(restartCode, 0, "guest restart failed");
+    assert(safe, "stock SSH service or port 22 appeared after reboot");
+    console.log("WLC passed ssh-restart");
+  }
 } finally {
   await rm(dir, { recursive: true, force: true, maxRetries: 3 });
 }
