@@ -66,6 +66,12 @@ jobs:
         run: |
           export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
           npm run test:e2e -- test/browser.spec.mjs test/react.spec.mjs
+      - name: Verify the Docker Hub Dev Container through the packaged relay
+        env:
+          WLC_TEST_DEVCONTAINER: "1"
+        run: |
+          export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
+          npm run test:e2e -- test/devcontainer-browser.spec.mjs
   standard-devcontainer:
     name: Shared sample with the standard Dev Containers CLI
     runs-on: ubuntu-24.04
