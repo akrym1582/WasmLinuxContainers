@@ -4,7 +4,13 @@
 
 ## Node.js の指定
 
-通常版の初回起動では、専用 Node.js の SHA-256 を検証し、VS Code の拡張用ストレージに保存します。システムへのインストールや PATH の変更は行いません。承認済みの Node.js を使う場合は、ユーザー設定 `wasmLinuxContainers.nodePath` に JSPI が有効な Node.js 24.20 以上の絶対パスを指定してください。その場合は Node.js を自動取得しません。
+通常版の **Start Linux**（起動オプション付きも含む）は、VS Code の実行ファイルを Node.js モードで別プロセスとして起動し、Node.js 24.20 以上で unkernel の WebAssembly 一時停止・再開テスト（JSPI）に合格するか確認します。合格した場合だけ、統合端末でも同じモードを使います。ブラウザ版では拡張ホストが配信を担当し、ゲストはブラウザ内で実行されます。
+
+内蔵版の確認に失敗した場合と Docker / Dev Container の起動時は、Windows x64 / Linux x64 で拡張用ストレージの専用 Node.js を SHA-256 検証後に再利用します。有効なキャッシュがない場合は nodejs.org から取得します。Debian の初回取得は別途必要です。ゲスト起動後のエラーでは自動的に再起動しません。
+
+承認済みの Node.js を使う場合は、ユーザー設定 `wasmLinuxContainers.nodePath` に JSPI が有効な Node.js 24.20 以上の絶対パスを指定してください。その場合は Node.js を自動取得しません。
+
+Linux x64 で内蔵版の起動を検証するには、`npm run package` の後に `bash scripts/vscode-linux-host.sh ./*.vsix /path/to/VSCode-linux-x64/code` を実行してください（VSIX は1本、Xvfb と xauth が必要）。一時プロファイルにインストールし、外部 Node.js を PATH から除いて、統合端末で Debian の初回取得、読み取り専用共有、終了、再起動を確認します。Windows ではこの試験を実行していません。
 
 ## ポート転送
 

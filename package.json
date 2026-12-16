@@ -114,7 +114,7 @@
           "scope": "machine",
           "type": "string",
           "default": "",
-          "description": "Node.js の絶対パス。空欄なら専用ランタイムを初回に自動取得。"
+          "description": "Node.js の絶対パス。空欄なら Start Linux では互換性のある VS Code 内蔵版を優先し、利用できない場合や Docker 起動時は専用版を再利用または自動取得。"
         },
         "wasmLinuxContainers.cpus": {
           "scope": "machine",

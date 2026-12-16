@@ -2,7 +2,14 @@ import * as v from "vscode";
 import { realpath } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { allowed, Session } from "./session";
-import { checkPort, launchArgs, ports, resources, runtime } from "./launch";
+import {
+  bundledRuntime,
+  checkPort,
+  launchArgs,
+  ports,
+  resources,
+  runtime,
+} from "./launch";
 import { reserve, storageOutsideShare } from "./storage";
 import { assetFor, ensureManagedNode } from "./managed-node";
 import { dockerLaunchArgs } from "./docker";
@@ -129,6 +136,16 @@ export function activate(context: v.ExtensionContext) {
         persistent = storage.startsWith("永続");
       }
       const override = config.get<string>("nodePath", "");
+      const base = context.globalStorageUri.fsPath;
+      if (!offline && !override) {
+        stage = "共有パスまたは保存先を確認してください";
+        await storageOutsideShare(base, root);
+      }
+      // Docker and Dev Containers use a separate launcher.
+      const bundled =
+        !offline && !override && !docker
+          ? await bundledRuntime(context.extensionPath)
+          : undefined;
       let nodePath = override;
       let source = "nodePath";
       let offlineDistro: string | undefined;
@@ -142,10 +159,10 @@ export function activate(context: v.ExtensionContext) {
         nodePath = assets.node;
         offlineDistro = assets.distro;
         source = "オフライン同梱";
+      } else if (bundled) {
+        source = "VS Code 内蔵";
       } else if (!override) {
         stage = "専用 Node.js を準備できませんでした";
-        const base = context.globalStorageUri.fsPath;
-        await storageOutsideShare(base, root);
         const asset = assetFor(process.platform, process.arch);
         const managed = await v.window.withProgress(
           {
@@ -176,7 +193,7 @@ export function activate(context: v.ExtensionContext) {
       }
       stage =
         "Node.js 24.20 以上と JSPI を確認してください。設定 nodePath で絶対パスを指定できます";
-      const node = await runtime(nodePath, context.extensionPath);
+      const node = bundled ?? (await runtime(nodePath, context.extensionPath));
       log.appendLine(
         "Node " +
           node.version +
@@ -219,7 +236,10 @@ export function activate(context: v.ExtensionContext) {
         shellArgs: args,
         cwd: lease?.dir ?? context.extensionPath,
         isTransient: true,
-        env: { NODE_OPTIONS: null },
+        env: {
+          NODE_OPTIONS: null,
+          ...bundled?.env,
+        },
       });
       state.terminal = term;
       const close = v.window.onDidCloseTerminal(async (closed) => {
