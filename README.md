@@ -2,11 +2,19 @@
 
 [日本語で読む](README.ja.md)
 
-Run Debian 13 ARM64 without WSL, Hyper-V, or Docker Desktop. Install one VSIX in desktop VS Code, then choose where to work: your existing VS Code folder, or a separate workspace in a Chromium browser.
+Run Debian 13 ARM64 without WSL, Hyper-V, or Docker Desktop. **One VSIX installs into desktop VS Code** and includes both the integrated Linux terminal and a separate browser workspace.
+
+| Where you start                    | Support                   | Where you work                                                                                         |
+| ---------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Desktop VS Code                    | Included in the VSIX      | Edit a local folder in VS Code; run Debian in the integrated terminal.                                 |
+| Chromium opened by desktop VS Code | Included in the same VSIX | Work in a separate local browser tab with its own editor, terminal, and storage.                       |
+| `vscode.dev`                       | Not yet supported         | The current VSIX has no web extension entry point. The external browser workspace is not `vscode.dev`. |
+
+Support for installing the extension into `vscode.dev` is planned after the first GitHub release of the desktop VSIX.
 
 ## Install
 
-1. Download the combined `wasm-linux-containers-browser-*.vsix` from [GitHub Releases](https://github.com/akrym1582/WasmLinuxContainers/releases). If no VSIX is listed yet, you can [build it locally](web/README.md#package-the-browser-workspace-as-a-vsix).
+1. The first public VSIX is in preparation. To try it now, [build the combined VSIX locally](web/README.md#package-the-browser-workspace-as-a-vsix). Once released, download `wasm-linux-containers-browser-*.vsix` from [GitHub Releases](https://github.com/akrym1582/WasmLinuxContainers/releases).
 2. In desktop VS Code 1.96 or later, open **Extensions** → **…** → **Install from VSIX…** and select the file.
 3. Open a trusted local folder. Use the Command Palette to choose one of the commands below.
 
@@ -44,6 +52,8 @@ Local builds enable a restricted outbound relay by default, allowing npm, Docker
 
 ## Desktop VS Code: share files, run Docker, or forward a port
 
+To start your own image-based ARM64 `.devcontainer/devcontainer.json` in the desktop terminal, open a trusted project folder and run **Wasm Linux Containers: Start Linux with Dev Container**. This uses the same image-based configuration subset as the browser workspace. It does not attach the VS Code extension host to the container. See the [desktop project guide](docs/usage.md#自分のプロジェクトを-dev-container-で開く).
+
 ![Illustration of the VS Code command palette and Debian terminal showing the shared /work folder](docs/media/start-linux.png)
 
 _Illustration of the desktop workflow, not a screenshot._
@@ -67,6 +77,11 @@ To open the same React/Vite sample in Microsoft Dev Containers:
 3. Open port 5173 from the VS Code **Ports** view to test the actual HTTP UI and edit the source. The standard Dev Containers CLI sample is tested in CI; the combined Remote - SSH and Dev Containers GUI workflow is not yet verified.
 
 With the ordinary native terminal commands, the VS Code language server and debugger remain on the host.
+
+## Repository layout
+
+- [`src/`](src): desktop VS Code extension, commands, native guest and terminal lifecycle, and the local browser launcher.
+- [`web/`](web): standalone browser workspace UI, Debian Web Worker, browser storage, and local relay code. This code is bundled into the desktop VSIX; the directory is not a `vscode.dev` extension.
 
 ## More information
 

@@ -2,11 +2,19 @@
 
 [English](README.md)
 
-WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます。デスクトップ版 VS Code に VSIX を1本入れると、普段のフォルダーを使う方法と、ブラウザに独立した作業環境を開く方法を選べます。
+WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます。**デスクトップ版 VS Code に入れる VSIX は1本**です。統合ターミナルでの Linux 起動と、外部ブラウザでの開発画面の両方が入ります。
+
+| 起点                                     | 対応状況         | 作業する場所                                                                  |
+| ---------------------------------------- | ---------------- | ----------------------------------------------------------------------------- |
+| デスクトップ版 VS Code                   | VSIX に同梱      | ローカルフォルダーを VS Code で編集し、統合ターミナルで Debian を使います。   |
+| デスクトップ版 VS Code から開く Chromium | 同じ VSIX に同梱 | 別タブのエディター、ターミナル、保存領域を使います。                          |
+| `vscode.dev`                             | 未対応           | 現在の VSIX に Web 拡張の入口はありません。外部ブラウザの開発画面とは別です。 |
+
+`vscode.dev` に直接インストールできるようにする対応は、デスクトップ向け単一 VSIX の初回公開後に進める予定です。
 
 ## インストール
 
-1. [GitHub Releases](https://github.com/akrym1582/WasmLinuxContainers/releases) から同梱版の `wasm-linux-containers-browser-*.vsix` を入手します。まだ VSIX が掲載されていない場合は、[手元でビルド](web/README.md#package-the-browser-workspace-as-a-vsix)できます。
+1. 初回の公開版は準備中です。今すぐ試す場合は [同梱版 VSIX を手元でビルド](web/README.md#package-the-browser-workspace-as-a-vsix)してください。公開後は [GitHub Releases](https://github.com/akrym1582/WasmLinuxContainers/releases) から `wasm-linux-containers-browser-*.vsix` を入手できます。
 2. デスクトップ版 VS Code 1.96 以上で「拡張機能」→「…」→「VSIX からのインストール」を選びます。
 3. 信頼できるローカルフォルダーを開き、コマンドパレットから次のどちらかを選びます。
 
@@ -44,6 +52,10 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 
 ## デスクトップで同じ Dev Container と HTTP を試す
 
+自分のプロジェクトを直接起動するなら、信頼できるフォルダーを開き、**Wasm Linux Containers: Start Linux with Dev Container** を実行します。ブラウザと同じく、ARM64 イメージを指定する `.devcontainer/devcontainer.json` に対応します。VS Code 拡張自体がコンテナ内で動くわけではありません。[デスクトップでの起動手順](docs/usage.md#自分のプロジェクトを-dev-container-で開く)
+
+標準の Dev Containers 拡張を使う場合は、次の別手順です。
+
 1. [Remote - SSH の手順](docs/usage.md#ブラウザ版と同じ-reactvite-プロジェクトを試す)でゲスト Docker に接続し、`~/react-vite` を開きます。Microsoft の **Dev Containers: Reopen in Container** を実行します。
 2. コンテナの端末で `npm ci` → `npm run dev -- --host 0.0.0.0`。VS Code の［ポート］ビューから 5173 を開き、実際の HTTP 画面を確認します。標準 Dev Containers CLI では確認済みですが、Remote - SSH と Reopen in Container の組み合わせは GUI 未検証です。
 3. Dev Container を使わず、デスクトップ側の Debian で直接 HTTP サーバーを試す場合は、起動前に `"wasmLinuxContainers.forwards": ["18081:8080"]` を設定します。ゲストの 8080 でアプリを別途起動し、ホストのブラウザで `http://127.0.0.1:18081/` を開きます。
@@ -76,11 +88,18 @@ _デスクトップ拡張の利用イメージ（手順を示す再現図です�
 
 Linux の準備マシンで [同梱版のビルド手順](web/README.md#package-the-browser-workspace-as-a-vsix)を実行します。生成した `wasm-linux-containers-browser.vsix` は **Start Linux** と **Open Browser Workspace** の両方を含みます。拡張を変更して試したいときはこちらを使います。
 
+## リポジトリの構成
+
+- [`src/`](src)：デスクトップ版 VS Code 拡張。コマンド、Debian と統合ターミナルの起動・終了、外部ブラウザを開く処理を担当します。
+- [`web/`](web)：外部ブラウザで動く開発画面。Debian を動かす Web Worker、ブラウザでの保存、ローカル通信中継を含みます。デスクトップ向け VSIX に組み込まれますが、`vscode.dev` 用の拡張ではありません。
+
 ## 詳しい使い方と検証範囲
 
 - [ブラウザワークスペースの詳細](web/README.md)：対応ブラウザ、保存、プレビュー、通信の制限。
 - [デスクトップ拡張の利用ガイド](docs/usage.md)：CPU・メモリ、Vite/.NET のファイル監視、永続化、ポート転送、Remote - SSH と Dev Containers の試験手順。
 - [検証記録](docs/verification.md)：Windows・Linux で確認した内容と未検証の項目。通常起動では言語サーバーとデバッガーはホスト側のままです。
+
+- [配布チェックリスト](docs/distribution.md)：同梱 VSIX の公開状況と手順。
 
 ## ライセンス
 
