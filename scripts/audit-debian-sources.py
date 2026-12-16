@@ -30,6 +30,7 @@ RELEASES = {
     ),
 }
 DEBIAN_LOCK = Path(__file__).resolve().parent.parent / "web/probes/browser-docker/debs.lock"
+GIT_LOCK = DEBIAN_LOCK.parents[2] / "git-debs.lock"
 
 
 def digest(path):
@@ -121,12 +122,23 @@ def read_docker(notices):
     return {(row["source"], row["source_version"]) for row in rows}
 
 
+def read_git(notices):
+    expected = {tuple(line.split("\t")) for line in GIT_LOCK.read_text().splitlines()}
+    with notices.open(encoding="utf-8") as contents:
+        rows = list(csv.DictReader(contents, delimiter="\t"))
+    fields = ("package", "version", "architecture", "deb_sha256", "deb_path")
+    if len(rows) != len(expected) or {tuple(row[f] for f in fields) for row in rows} != expected:
+        raise RuntimeError("Git notices don't match the exact Debian pins")
+    return {(row["source"], row["source_version"]) for row in rows}
+
+
 def inventory(args):
     guest = read_guest(args.erofs, args.dump)
     docker = read_docker(args.docker_notices)
-    if len(guest) != 106 or len(docker) != 6:
-        raise RuntimeError("Unexpected source metadata count for the pinned guest or Docker")
-    requested = guest | docker
+    git = read_git(args.git_notices)
+    if len(guest) != 106 or len(docker) != 6 or len(git) != 6:
+        raise RuntimeError("Unexpected source metadata count for the guest, Docker, or Git")
+    requested = guest | docker | git
     matches = {}
     for suite, (archive, _) in RELEASES.items():
         for row in stanzas(index(args.cache, suite)):
@@ -144,7 +156,7 @@ def inventory(args):
                 "package": key[0],
                 "version": key[1],
                 "scope": [
-                    scope for scope, group in (("debian-guest", guest), ("browser-docker", docker))
+                    scope for scope, group in (("debian-guest", guest), ("browser-docker", docker), ("linux-git", git))
                     if key in group
                 ],
                 "archive": archive,
@@ -161,7 +173,7 @@ def inventory(args):
         "packages": [matches[key] for key in sorted(matches)],
     }
     args.output.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"{len(guest)} guest + {len(docker)} Docker source versions mapped")
+    print(f"{len(guest)} guest + {len(docker)} Docker + {len(git)} Git source versions mapped")
 
 
 def verify_sources(args):
@@ -178,10 +190,11 @@ def verify_sources(args):
             (package["package"], package["version"])
             for package in packages if scope in package["scope"]
         }
-        for scope in ("debian-guest", "browser-docker")
+        for scope in ("debian-guest", "browser-docker", "linux-git")
     }
     if (
         len(by_scope["debian-guest"]) != 106 or len(by_scope["browser-docker"]) != 6
+        or len(by_scope["linux-git"]) != 6 or len(packages) != 116
         or len(packages) != len(set.union(*by_scope.values()))
     ):
         raise RuntimeError("Missing pinned source package entries")
@@ -228,6 +241,7 @@ def main():
     make = commands.add_parser("inventory", help="Create source inventory from the verified guest inputs")
     make.add_argument("--erofs", type=Path, required=True)
     make.add_argument("--docker-notices", type=Path, required=True)
+    make.add_argument("--git-notices", type=Path, required=True)
     make.add_argument("--dump", default="dump.erofs")
     make.add_argument("--cache", type=Path, required=True)
     make.add_argument("--output", type=Path, required=True)

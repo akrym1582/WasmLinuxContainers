@@ -70,7 +70,7 @@ try {
   await mkdir(app);
   await mkdir(relay);
   await cp(dist, app, { recursive: true });
-  for (const file of ["server.mjs", "policy.mjs"])
+  for (const file of ["server.mjs", "policy.mjs", "inbound.mjs"])
     await cp(resolve(root, "web/relay", file), resolve(relay, file));
   // The desktop project launcher imports the exact same JSONC parser the
   // browser project compiles, not a separate implementation.

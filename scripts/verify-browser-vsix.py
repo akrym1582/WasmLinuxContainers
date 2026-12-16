@@ -31,6 +31,7 @@ required = {
     "extension/out/project-plan.mjs",
     "extension/out/project-share.mjs",
     "extension/out/browser-relay/server.mjs",
+    "extension/out/browser-relay/inbound.mjs",
     "extension/out/browser-web/index.html",
     "extension/out/browser-web/licenses/xterm.txt",
     "extension/out/browser-web/licenses/xterm-addon-fit.txt",
@@ -76,10 +77,30 @@ with ZipFile(package) as archive:
             raise SystemExit("Combined VSIX license or notice differs from source: " + source)
     if archive.read("extension/out/browser-relay/devcontainer.mjs") != (root / "web/src/devcontainer.mjs").read_bytes():
         raise SystemExit("Desktop and browser must use the same Dev Container parser")
-    for name, npm_package in (("xterm", "@xterm/xterm"), ("xterm-addon-fit", "@xterm/addon-fit")):
-        expected = (root / "web/node_modules" / npm_package / "LICENSE").read_bytes()
+    for name, npm_package, filename in (
+        ("xterm", "@xterm/xterm", "LICENSE"),
+        ("xterm-addon-fit", "@xterm/addon-fit", "LICENSE"),
+        ("vite", "vite", "LICENSE.md"),
+    ):
+        expected = (root / "web/node_modules" / npm_package / filename).read_bytes()
         if archive.read(f"extension/out/browser-web/licenses/{name}.txt") != expected:
             raise SystemExit("Browser dependency license does not match the locked package: " + npm_package)
+    runtime_notices = "extension/out/browser-web/licenses/runtime/"
+    notice_index = root / "web/licenses/runtime-notices.json"
+    index_bytes = notice_index.read_bytes()
+    if archive.read(runtime_notices + notice_index.name) != index_bytes:
+        raise SystemExit("Runtime notice index does not match checkout")
+    filenames = {notice_index.name}
+    for item in json.loads(index_bytes):
+        name = item["filename"]
+        if name != Path(name).name or name in filenames:
+            raise SystemExit("Unsafe or duplicate runtime notice: " + name)
+        filenames.add(name)
+        contents = archive.read(runtime_notices + name)
+        if hashlib.sha256(contents).hexdigest() != item["sha256"]:
+            raise SystemExit("Runtime notice digest mismatch: " + name)
+    if {name.removeprefix(runtime_notices) for name in entries if name.startswith(runtime_notices)} != filenames:
+        raise SystemExit("Unexpected or missing indexed runtime notices")
     for name in ("LICENSE", "LICENSE-MIT", "THIRD-PARTY.md",
                  "dist/unkernel.wasm", "dist/virgl.wasm", "dist/kwvk-naga.wasm"):
         desktop = archive.read("extension/node_modules/unkernel/" + name)

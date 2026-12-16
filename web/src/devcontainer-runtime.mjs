@@ -149,7 +149,7 @@ function logProcess(pty, limit = 4096) {
   return { stream, text: () => text };
 }
 
-async function prepareVm(vm, engineBytes, mountSource, signal) {
+async function prepareVm(vm, engineBytes, mountSource, signal, sample = true) {
   const { MemoryFs } = await loadSdk();
   const fs = new MemoryFs({
     "engine.tgz": engineBytes,
@@ -197,6 +197,7 @@ JSON
       signal,
       120_000,
     );
+    if (!sample) return;
     const seed = `
       set -eu
       umask 077
@@ -301,9 +302,7 @@ async function waitDocker(vm, process, signal) {
   throw new Error("The Docker daemon did not become ready.");
 }
 
-export async function openDevContainer(vm, session, status, signal) {
-  const config = parseDevContainer(configText);
-  requireSample(config);
+async function startEngine(vm, session, status, signal, sample) {
   status("Downloading and checking the optional Docker assets…");
   const fetchSignal = AbortSignal.any([signal, AbortSignal.timeout(120_000)]);
   const manifest = await expectedArchive(fetchSignal);
@@ -313,7 +312,7 @@ export async function openDevContainer(vm, session, status, signal) {
   // The kernel records this random source atomically when mount succeeds.
   // Cleanup must not tear down a pre-existing mount if setup is rejected.
   session.mountSource = "wlc-" + crypto.randomUUID();
-  await prepareVm(vm, bytes, session.mountSource, signal);
+  await prepareVm(vm, bytes, session.mountSource, signal, sample);
   session.daemon = await vm.spawn(
     `${ENGINE}/usr/sbin/dockerd`,
     ["--config-file", `${LAB}/daemon.json`],
@@ -325,21 +324,30 @@ export async function openDevContainer(vm, session, status, signal) {
   } catch (error) {
     throw new Error(`${error.message} ${daemonLog.text().trim()}`);
   }
+}
 
-  status("Pulling the pinned Linux ARM64 Node image…");
+async function pullImage(vm, image, status, signal) {
+  status("Pulling the Linux ARM64 image…");
   await docker(
     vm,
-    ["pull", "--platform", "linux/arm64", config.image],
+    ["pull", "--platform", "linux/arm64", image],
     signal,
     150_000,
   );
   const inspect = await docker(
     vm,
-    ["image", "inspect", "--format", "{{.Os}}/{{.Architecture}}", config.image],
+    ["image", "inspect", "--format", "{{.Os}}/{{.Architecture}}", image],
     signal,
   );
   if (inspect.trim() !== "linux/arm64")
     throw new Error("Docker pulled a non-Linux or non-ARM64 image.");
+}
+
+export async function openDevContainer(vm, session, status, signal) {
+  const config = parseDevContainer(configText);
+  requireSample(config);
+  await startEngine(vm, session, status, signal, true);
+  await pullImage(vm, config.image, status, signal);
 
   status("Starting the Dev Container and installing locked dependencies…");
   await docker(
@@ -454,13 +462,109 @@ export async function openDevContainer(vm, session, status, signal) {
   );
 }
 
-export function openContainerShell(vm, cols, rows) {
-  return vm.spawn(DOCKER, ["exec", "-it", NAME, "/bin/sh"], {
-    user: "root",
-    env,
-    cols,
-    rows,
+export async function openProjectContainer(
+  vm,
+  session,
+  directory,
+  status,
+  signal,
+) {
+  if (
+    !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(directory) ||
+    directory === "devcontainer"
+  )
+    throw new Error(
+      "Choose an existing direct child directory in the Debian workspace.",
+    );
+  const checkout = WORKSPACE + "/" + directory;
+  const read = `
+    set -eu
+    [ "$(realpath -e -- "$1")" = "$1" ] && [ "$(realpath -e -- "$2")" = "$2" ] &&
+      [ -f "$2" ] && [ -d "$1" ] && [ -w "$1" ] ||
+      { echo 'Checkout and config must be local, regular, writable paths without symlinks.' >&2; exit 1; }
+    head -c 65537 -- "$2"
+  `;
+  const file = checkout + "/.devcontainer/devcontainer.json";
+  const text = await exec(vm, "sh", ["-ec", read, "wlc", checkout, file], {
+    signal,
+    maxBuffer: 65537,
   });
+  if (new TextEncoder().encode(text).length > 65536)
+    throw new Error("devcontainer.json exceeds 64 KiB.");
+  const config = parseDevContainer(text, { project: true });
+  await startEngine(vm, session, status, signal, false);
+  await pullImage(vm, config.image, status, signal);
+  // Recheck after the network operation. No lifecycle executes before this.
+  await exec(vm, "sh", ["-ec", read, "wlc", checkout, file], {
+    signal,
+    maxBuffer: 65537,
+  });
+  await docker(
+    vm,
+    [
+      "run",
+      "--detach",
+      "--name",
+      NAME,
+      "--pull",
+      "never",
+      "--platform",
+      "linux/arm64",
+      "--network",
+      "host",
+      "--user",
+      "1000:1000",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--tmpfs",
+      "/tmp:rw,nosuid,nodev,size=192m",
+      "--mount",
+      `type=bind,source=${checkout},target=${config.workspaceFolder}`,
+      "--workdir",
+      config.workspaceFolder,
+      "--env",
+      "HOME=/tmp",
+      "--entrypoint",
+      "/bin/sleep",
+      config.image,
+      "infinity",
+    ],
+    signal,
+    35_000,
+  );
+  const id = await docker(
+    vm,
+    [
+      "exec",
+      "--user",
+      config.remoteUser,
+      NAME,
+      "/bin/sh",
+      "-ec",
+      '[ "$(id -u)" = 1000 ] && [ "$(id -g)" = 1000 ] && test -w .',
+    ],
+    signal,
+  );
+  void id;
+  session.project = { ...config, directory };
+  return config;
+}
+
+export function openContainerShell(vm, cols, rows, session) {
+  const user = session?.project?.remoteUser;
+  return vm.spawn(
+    DOCKER,
+    ["exec", "-it", ...(user ? ["--user", user] : []), NAME, "/bin/sh"],
+    {
+      user: "root",
+      env,
+      cols,
+      rows,
+    },
+  );
 }
 
 export async function buildDevContainer(vm, signal) {

@@ -1,0 +1,107 @@
+[
+  {
+    "filename": "emscripten.txt",
+    "sourceArchive": "https://github.com/emscripten-core/emscripten/archive/5f63ff2e370da7e6fffd8f54379860bdd18118f9.tar.gz",
+    "sourceSha256": "4d1819e3b296f20204197bb42d79597941f06b195925333979550e4e3f8b084b",
+    "originalPath": "LICENSE",
+    "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+  },
+  {
+    "filename": "emscripten-musl.txt",
+    "sourceArchive": "https://github.com/emscripten-core/emscripten/archive/5f63ff2e370da7e6fffd8f54379860bdd18118f9.tar.gz",
+    "sourceSha256": "4d1819e3b296f20204197bb42d79597941f06b195925333979550e4e3f8b084b",
+    "originalPath": "system/lib/libc/musl/COPYRIGHT",
+    "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b"
+  },
+  {
+    "filename": "emscripten-compiler-rt.txt",
+    "sourceArchive": "https://github.com/emscripten-core/emscripten/archive/5f63ff2e370da7e6fffd8f54379860bdd18118f9.tar.gz",
+    "sourceSha256": "4d1819e3b296f20204197bb42d79597941f06b195925333979550e4e3f8b084b",
+    "originalPath": "system/lib/compiler-rt/LICENSE.TXT",
+    "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+  },
+  {
+    "filename": "virglrenderer.txt",
+    "sourceArchive": "https://gitlab.freedesktop.org/virgl/virglrenderer/-/archive/ca50e008863837e094747a69974dde3ae148aeaa/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa.tar.gz",
+    "sourceSha256": "e7c512469a207444103ead88a8992a7077173e21771623845d4567f8128b5dc1",
+    "originalPath": "COPYING",
+    "sha256": "3b32caf16e2402c2aff2b716858713f3e1feded85c25e71bf829816ee5009402"
+  },
+  {
+    "filename": "vulkan-headers.txt",
+    "sourceArchive": "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.309.tar.gz",
+    "sourceSha256": "437925ada160d86ed763d29dcb9318c1bb0d024d7deaf77bc7c170b8eb6b6f10",
+    "originalPath": "LICENSE.md",
+    "sha256": "ac24e5ea920e4318e4d02c4086ae51f53cfb03feed06c18df1019e7ada1ec7bc"
+  },
+  {
+    "filename": "vulkan-headers-apache.txt",
+    "sourceArchive": "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.309.tar.gz",
+    "sourceSha256": "437925ada160d86ed763d29dcb9318c1bb0d024d7deaf77bc7c170b8eb6b6f10",
+    "originalPath": "LICENSES/Apache-2.0.txt",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "filename": "vulkan-headers-mit.txt",
+    "sourceArchive": "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.309.tar.gz",
+    "sourceSha256": "437925ada160d86ed763d29dcb9318c1bb0d024d7deaf77bc7c170b8eb6b6f10",
+    "originalPath": "LICENSES/MIT.txt",
+    "sha256": "1ca3502222d967f3be5751c55f6b7ee735b5383909c3b501495f54b216dbf227"
+  },
+  {
+    "filename": "wland.LICENSE",
+    "sourceArchive": "https://codeload.github.com/pithings/wland/tar.gz/refs/tags/v0.1.0-261208-e72f4c9",
+    "sourceSha256": "d8045697a23f8daa6819349cc14520fb39ae12d7c8e78be2bef9bf04c4c7030a",
+    "originalPath": "wland-0.1.0-261208-e72f4c9/LICENSE",
+    "sha256": "ff51d9dc16119bbb953d237046ca1d814bafd4cb1911a13f50197d73beaa8869"
+  },
+  {
+    "filename": "xwayland-satellite.LICENSE",
+    "sourceArchive": "https://kojipkgs.fedoraproject.org/packages/xwayland-satellite/0.8.3/1.fc43/aarch64/xwayland-satellite-0.8.3-1.fc43.aarch64.rpm",
+    "sourceSha256": "0ddf1e8d5071d54d3edc407a5d9f855a784625c46b6ba7a74f8062f8ac7cf0ea",
+    "originalPath": "./usr/share/licenses/xwayland-satellite/LICENSE",
+    "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+  },
+  {
+    "filename": "xwayland-satellite.LICENSE.dependencies",
+    "sourceArchive": "https://kojipkgs.fedoraproject.org/packages/xwayland-satellite/0.8.3/1.fc43/aarch64/xwayland-satellite-0.8.3-1.fc43.aarch64.rpm",
+    "sourceSha256": "0ddf1e8d5071d54d3edc407a5d9f855a784625c46b6ba7a74f8062f8ac7cf0ea",
+    "originalPath": "./usr/share/licenses/xwayland-satellite/LICENSE.dependencies",
+    "sha256": "1d00be962bad83b55f0243ec86bcd760b3cc32b244b890909f57e4a4b2f57cd4"
+  },
+  {
+    "filename": "xwayland-satellite.cargo-vendor.txt",
+    "sourceArchive": "https://kojipkgs.fedoraproject.org/packages/xwayland-satellite/0.8.3/1.fc43/aarch64/xwayland-satellite-0.8.3-1.fc43.aarch64.rpm",
+    "sourceSha256": "0ddf1e8d5071d54d3edc407a5d9f855a784625c46b6ba7a74f8062f8ac7cf0ea",
+    "originalPath": "./usr/share/licenses/xwayland-satellite/cargo-vendor.txt",
+    "sha256": "39392d2a43be26c3aa328fb9199a9f63228df3f3bfbda65263035f86ea03e363"
+  },
+  {
+    "filename": "libva.txt",
+    "sourceArchive": "https://github.com/intel/libva/archive/refs/tags/2.22.0.tar.gz",
+    "sourceSha256": "467c418c2640a178c6baad5be2e00d569842123763b80507721ab87eb7af8735",
+    "originalPath": "libva-2.22.0/COPYING",
+    "sha256": "c86a782ee845b52472dae9b9d79fb915d333628ac0efe49cdce63644814931de"
+  },
+  {
+    "filename": "rspirv.txt",
+    "sourceArchive": "https://codeload.github.com/gfx-rs/rspirv/tar.gz/8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4",
+    "sourceSha256": "bcaf936ea30bcb927e3463f2ffe13265eb6eb33e50e3294f72de4b0a17c9a920",
+    "originalPath": "rspirv-8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4/LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "filename": "base-encode.txt",
+    "sourceArchive": "https://codeload.github.com/janispritzkau/rust-base-encode/tar.gz/f39502f00592de42d3ebd504dd648ebdf24f3fa8",
+    "sourceSha256": "9ed9c59d594bb2151beca0ed956ea9518dc20721d4b73cf34b697b6b531a9d23",
+    "originalPath": "LICENSE",
+    "sha256": "77244d72878245d467fafaf19b7d654687012f40b953ec237686288a3ad89ee6"
+  },
+  {
+    "filename": "seahash.txt",
+    "sourceArchive": "https://gitlab.redox-os.org/api/v4/projects/redox-os%2Fseahash/repository/archive.tar.gz?sha=3088c5c912b70b586d27bf553fbe964e025a2c89",
+    "sourceSha256": "557a0be3b1b920c643f020b41a21e9eb169ce404578113fc995c3d3d3f919f41",
+    "originalPath": "LICENSE",
+    "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+  }
+]
