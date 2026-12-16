@@ -9,7 +9,7 @@
   "scripts": {
     "probe": "node scripts/probe.mts",
     "test": "tsc && node --test --test-isolation=none --test-reporter=spec \"scripts/*.test.mts\"",
-    "package": "npm test && vsce package --allow-missing-repository --skip-license",
+    "package": "npm test && vsce package --skip-license",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -36,8 +36,26 @@
   },
   "displayName": "Wasm Linux Containers",
   "description": "WSL なしでローカルの Debian ARM64 端末を起動する非公式 unkernel 統合",
-  "publisher": "local-preview",
-  "repository": "https://github.com/akrym1582/WasmLinuxContainers",
+  "publisher": "ymknr1582",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/akrym1582/WasmLinuxContainers.git"
+  },
+  "homepage": "https://github.com/akrym1582/WasmLinuxContainers#readme",
+  "bugs": {
+    "url": "https://github.com/akrym1582/WasmLinuxContainers/issues"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "webassembly",
+    "wasm",
+    "linux",
+    "debian",
+    "terminal",
+    "unkernel"
+  ],
   "main": "./out/extension.js",
   "extensionKind": [
     "ui"

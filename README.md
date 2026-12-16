@@ -124,3 +124,11 @@ docker run --rm -p 8080:80 nginx:alpine
 ```
 
 Server のバージョンと docker-ok を確認し、nginx の起動後にホストで http://127.0.0.1:18081 を開きます。Ctrl+C で nginx を停止し、sudo poweroff で終了します。ゲストには信頼できる ARM64 対応イメージを使用してください。
+
+## VS Code 拡張機能の発行準備
+
+Actions → **Prepare or publish VS Code extension** を `main` で実行します。既定は準備のみです。`bump` で候補バージョン、または `retry_tag` で既存の `vX.Y.Z` タグを指定し、チェック・VSIX 作成・内容とチェックサムの確認を行います。既定では VSIX のアップロード、コミット、タグ作成、公開は行いません。
+
+外部配布は [配布チェックリスト](docs/distribution.md) の確認が完了するまでブロックされます。確認後に `publish_github` を明示すると GitHub Release に VSIX を付けられ、`publish_marketplace` も指定した場合だけ Marketplace に進みます。Marketplace の Trusted Publishing は発行元 `ymknr1582`、リポジトリ `akrym1582/WasmLinuxContainers`、ワークフロー `publish-extension.yml` に設定します。発行には PAT は不要です。
+
+タグ作成後に失敗した場合はバージョンを上げず、同じ `retry_tag` と公開先で再実行します。GitHub 側にドラフトや添付なしのリリースが残っている場合は、同じ VSIX を添付・照合してから完了します。既存添付の内容が異なる場合、自動で上書きせず、確認が必要なエラーにします。
