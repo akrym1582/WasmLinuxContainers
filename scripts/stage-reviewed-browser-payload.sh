@@ -25,6 +25,7 @@ python3 "$gate" evidence --record "$record" --source "$candidate"
   npm ci --ignore-scripts
   npm ci --ignore-scripts --prefix web
   npm run prepare:assets --prefix web
+  npm run prepare:git --prefix web
   npm run prepare:react --prefix web
   npm run prepare:devcontainer --prefix web
   npm run build --prefix web

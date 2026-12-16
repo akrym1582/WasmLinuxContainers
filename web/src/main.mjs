@@ -13,6 +13,7 @@ import {
   saveSource,
   startSampleServer,
 } from "./linux.mjs";
+import { prepareGit } from "./git-runtime.mjs";
 import { makePassivePreview, readGuestPreview } from "./preview.mjs";
 import {
   buildReact,
@@ -350,6 +351,8 @@ async function startSession(openContainer = false) {
     );
     s.controller.signal.throwIfAborted();
     const arch = await initializeWorkspace(s.vm);
+    setStatus("Preparing the Debian workspace…");
+    await prepareGit(s.vm, signal);
     s.controller.signal.throwIfAborted();
     s.react = await reactReady(s.vm);
     s.devFiles = await devcontainerFilesReady(s.vm);
