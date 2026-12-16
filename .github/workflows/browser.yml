@@ -34,6 +34,10 @@ jobs:
       - run: npm run prepare:devcontainer
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - name: Start, edit and reopen the shared React workspace inside the browser Dev Container
+        env:
+          WLC_TEST_DEVCONTAINER: "1"
+        run: npm run test:e2e -- test/devcontainer-browser.spec.mjs
       - name: Pull and run official Docker Hub ARM64 image inside Chromium Debian
         run: bash probes/browser-docker/run-hub.sh
       - name: Boot and exercise Debian in Chromium with the relay disabled
@@ -44,10 +48,6 @@ jobs:
         env:
           WLC_TEST_EGRESS: "1"
         run: npm run test:e2e -- test/egress.spec.mjs
-      - name: Start, edit and reopen the shared React workspace inside the browser Dev Container
-        env:
-          WLC_TEST_DEVCONTAINER: "1"
-        run: npm run test:e2e -- test/devcontainer-browser.spec.mjs
   standard-devcontainer:
     name: Shared sample with the standard Dev Containers CLI
     runs-on: ubuntu-24.04

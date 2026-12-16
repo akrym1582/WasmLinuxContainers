@@ -58,9 +58,28 @@ Tests: `npm run test:relay` runs deterministic policy tests. With prepared asset
 WLC_TEST_EGRESS=1 npm run test:e2e -- test/egress.spec.mjs
 ```
 
-## Optional Docker experiment
+## Try the shared React Dev Container (local only)
 
-The [browser Docker probe](probes/browser-docker/README.md) runs a fixed React/Vite fixture inside Docker in the browser's Debian VM. It is for local verification only; it does not install or enable Docker in the normal browser workspace. An optional public-registry pull probe is separate from the offline proof and is not a general container networking guarantee. Dev Containers support is a next goal, not a shipped browser feature.
+This opt-in workflow reads the same [`devcontainer.json`](react-starter/.devcontainer/devcontainer.json) as the desktop [VS Code procedure](../docs/usage.md#ブラウザ版と同じ-reactvite-プロジェクトを試す). It is limited to the bundled, digest-pinned ARM64 Node/React/Vite sample: no project import, arbitrary images, lifecycle hooks, Features, Dockerfile or Compose. No Docker Desktop or host Docker Engine is needed for this browser workflow.
+
+On a Linux build machine with Bash, `curl`, `dpkg-deb`, and Node.js, prepare the local, optional Docker assets:
+
+```sh
+npm run prepare:assets
+npm run prepare:devcontainer
+npm run dev
+```
+
+1. At `http://127.0.0.1:5173`, enable the **outbound relay** and the **experimental React Dev Container** before starting Debian. The default allowlist covers npm and Docker Hub.
+2. Press **Start React Dev Container**. Docker runs inside Debian, pulls the pinned image, installs lockfile dependencies, and starts Vite on the Debian guest's loopback port 5173. The workspace checks that it serves transformed JSX; it does not open a host port.
+3. Edit `devcontainer/src/App.jsx` or CSS, **Save file**, then **Build container preview**. This renders a Vite build made inside the container in the browser's sandboxed preview, not a live HMR tunnel. The source files remain in the browser profile after **Stop Debian**; the Docker layers and dependencies are temporary and are fetched again in a new Debian session. Use the editor (or the Debian filesystem) to change source; the container mounts that source read-only.
+4. **Dev Container shell** opens a non-root shell in the running container. Use distinct, trusted browser origins for real projects; the local relay is not a public service.
+
+The optional artifacts are for local verification only, not for redistribution. To run the integration test after building and installing Playwright Chromium, use `WLC_TEST_DEVCONTAINER=1 npm run test:e2e -- test/devcontainer-browser.spec.mjs`.
+
+## Older Docker proof of concept
+
+The [browser Docker probe](probes/browser-docker/README.md) runs a fixed React/Vite fixture inside Docker in the browser's Debian VM. It is for local verification only; it does not install or enable Docker in the normal browser workspace. Use the separate opt-in workflow above to test the shared Dev Container. An optional public-registry pull probe is separate from the offline proof and is not a general container networking guarantee. Dev Containers support is a next goal, not a shipped browser feature.
 
 ## Static hosting and limits
 

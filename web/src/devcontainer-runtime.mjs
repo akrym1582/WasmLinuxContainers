@@ -83,14 +83,17 @@ async function archiveBytes(manifest, signal) {
     signal,
     redirect: "error",
   });
+  const length = r.headers.get("content-length");
   if (
     !r.ok ||
     !r.body ||
-    Number(r.headers.get("content-length")) !== manifest.size ||
+    (length !== null && Number(length) !== manifest.size) ||
     r.headers.get("content-type")?.startsWith("text/html")
   ) {
     void r.body?.cancel().catch(() => {});
-    throw new Error("Docker archive missing or length mismatch.");
+    throw new Error(
+      `Docker archive unavailable (HTTP ${r.status}, length ${length ?? "not sent"}; expected ${manifest.size} bytes).`,
+    );
   }
   const output = new Uint8Array(manifest.size);
   const reader = r.body.getReader();
@@ -196,7 +199,10 @@ JSON
     const seed = `
       set -eu
       umask 077
-      if [ -f "$1/.wlc-devcontainer-v1" ]; then exit 0; fi
+      if [ -f "$1/.wlc-devcontainer-v1" ]; then
+        test ! -L "$1" && test ! -L "$1/src" && test -d "$1/src"
+        exit 0
+      fi
       if [ -e "$1" ] || [ -L "$1" ]; then
         echo 'An existing Dev Container workspace was not overwritten' >&2; exit 1
       fi
