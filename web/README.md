@@ -1,6 +1,6 @@
 # Wasm Linux Containers: browser workspace
 
-This experimental browser workspace runs Debian 13 ARM64 in a Web Worker. All Linux processes run inside the tab. Once static files are served, there is no application server, WebSocket relay, separate local runtime, Docker, or WSL. This is a separate app, not an installable `vscode.dev` extension.
+This browser workspace is the project's main entry point. It runs Debian 13 ARM64 in a Web Worker: all Linux processes run inside the tab. The standard workspace needs only a static file server, not a guest network relay, host Docker, or WSL. The local Vite server can provide the optional outbound relay described below. This is a separate web app, not an installable `vscode.dev` extension.
 
 ## Run locally
 
@@ -60,7 +60,7 @@ WLC_TEST_EGRESS=1 npm run test:e2e -- test/egress.spec.mjs
 
 ## Optional Docker experiment
 
-The [browser Docker probe](probes/browser-docker/README.md) runs a fixed React/Vite fixture inside Docker in the browser's Debian VM. It is for local verification only; it does not install or enable Docker in the normal browser workspace.
+The [browser Docker probe](probes/browser-docker/README.md) runs a fixed React/Vite fixture inside Docker in the browser's Debian VM. It is for local verification only; it does not install or enable Docker in the normal browser workspace. An optional public-registry pull probe is separate from the offline proof and is not a general container networking guarantee. Dev Containers support is a next goal, not a shipped browser feature.
 
 ## Static hosting and limits
 
