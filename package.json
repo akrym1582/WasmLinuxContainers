@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm test",
-    "probe:tcp": "node scripts/tcp.mts"
+    "probe:tcp": "node scripts/tcp.mts",
+    "probe:dev": "node scripts/development.mts"
   },
   "dependencies": {
     "tar-stream": "3.1.7",
