@@ -5,6 +5,7 @@ import { allowed, Session } from "./session";
 import { checkPort, launchArgs, ports, resources, runtime } from "./launch";
 import { reserve, storageOutsideShare } from "./storage";
 import { assetFor, ensureManagedNode } from "./managed-node";
+import { dockerLaunchArgs } from "./docker";
 
 export function activate(context: v.ExtensionContext) {
   const key = "wasmLinuxContainers";
@@ -25,9 +26,14 @@ export function activate(context: v.ExtensionContext) {
     return roots[0].uri.fsPath;
   };
 
-  async function start(chooseOptions: boolean) {
+  async function start(mode: "default" | "options" | "docker") {
+    const docker = mode === "docker";
     if (!state.begin()) {
       state.terminal?.show();
+      if (docker)
+        void v.window.showInformationMessage(
+          "起動中の Debian を sudo poweroff で終了してから Start Linux with Docker を実行してください。",
+        );
       return;
     }
     let stage = "信頼済みのローカルフォルダーを1つ開いてください";
@@ -42,9 +48,10 @@ export function activate(context: v.ExtensionContext) {
         config.get("cpus", 1),
         config.get("memoryMiB", 2048),
       );
-      log.appendLine(
-        `Debian: ${allocation.cpus} vCPU / ${allocation.memoryMiB} MiB`,
-      );
+      const memoryMiB = docker
+        ? Math.max(2048, allocation.memoryMiB)
+        : allocation.memoryMiB;
+      log.appendLine(`Debian: ${allocation.cpus} vCPU / ${memoryMiB} MiB`);
       if (allocation.cpus > availableParallelism())
         log.appendLine(
           "ホストで利用できる論理 CPU より多くの vCPU を指定しています。処理が遅くなることがあります",
@@ -53,8 +60,8 @@ export function activate(context: v.ExtensionContext) {
       const list = ports(config.get("forwards", []));
       for (const pair of list) await checkPort(pair);
       let write = false;
-      let persistent = false;
-      if (chooseOptions) {
+      let persistent = docker;
+      if (mode === "options") {
         const mode = await v.window.showQuickPick(
           ["読み取り専用", "読み書き"],
           {
@@ -130,16 +137,27 @@ export function activate(context: v.ExtensionContext) {
         lease = await reserve(context.globalStorageUri.fsPath, root);
       if (folder() !== original || (await realpath(original)) !== root)
         throw Error("changed");
-      const args = launchArgs(
-        context.asAbsolutePath("node_modules/unkernel/dist/cli.mjs"),
-        root,
-        write,
-        list,
-        lease?.disk,
-        allocation,
-      );
+      const args =
+        docker && lease
+          ? dockerLaunchArgs(
+              context.asAbsolutePath("out/docker-terminal.mjs"),
+              root,
+              lease.disk,
+              list,
+              allocation,
+            )
+          : launchArgs(
+              context.asAbsolutePath("node_modules/unkernel/dist/cli.mjs"),
+              root,
+              write,
+              list,
+              lease?.disk,
+              allocation,
+            );
       const term = v.window.createTerminal({
-        name: "Debian ARM64 · " + (write ? "読み書き" : "読み取り専用"),
+        name: docker
+          ? "Debian ARM64 · Docker"
+          : "Debian ARM64 · " + (write ? "読み書き" : "読み取り専用"),
         shellPath: node.path,
         shellArgs: args,
         cwd: lease?.dir ?? context.extensionPath,
@@ -211,8 +229,9 @@ export function activate(context: v.ExtensionContext) {
   }
   context.subscriptions.push(
     log,
-    register("start", () => start(false)),
-    register("startWithOptions", () => start(true)),
+    register("start", () => start("default")),
+    register("startWithOptions", () => start("options")),
+    register("startDocker", () => start("docker")),
     register("stop", stop),
     register("showLog", () => log.show()),
   );
