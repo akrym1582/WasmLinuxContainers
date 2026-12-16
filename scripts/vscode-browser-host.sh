@@ -79,5 +79,5 @@ timeout 90 xvfb-run -a /usr/bin/env \
   --extensions-dir "$WLC_VSCODE_EXTENSIONS" \
   --extensionDevelopmentPath="$stage/harness" \
   --extensionTestsPath="$root/vscode-browser-host.cjs" \
-  --disable-workspace-trust --skip-welcome --skip-release-notes --disable-gpu \
+  --force-disable-user-env --disable-workspace-trust --skip-welcome --skip-release-notes --disable-gpu \
   --no-sandbox
