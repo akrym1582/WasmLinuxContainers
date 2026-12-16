@@ -6,12 +6,26 @@ code=$(realpath -- "${2:?Missing VS Code binary}")
 chromium=$(realpath -- "${3:?Missing Chromium binary}")
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 stage=$(mktemp -d)
-trap 'rm -rf -- "$stage"' EXIT
+cleanup() {
+  local status=$?
+  if ((status != 0)); then
+    tail -40 "$stage/browser.stderr" 2>/dev/null || true
+  fi
+  local pid
+  if read -r pid 2>/dev/null < "$stage/browser.pid" &&
+     [[ "$pid" =~ ^[0-9]+$ ]] &&
+     grep -Fzqx -- "--user-data-dir=$WLC_CHROMIUM_PROFILE" "/proc/$pid/cmdline" 2>/dev/null; then
+    kill "$pid" 2>/dev/null || true
+  fi
+  rm -rf -- "$stage"
+}
+trap cleanup EXIT
 
 export WLC_VSCODE_PROFILE="$stage/profile"
 export WLC_VSCODE_EXTENSIONS="$stage/extensions"
 export WLC_BROWSER_OPENED="$stage/opened"
-export WLC_BROWSER_DOCUMENT="$stage/document"
+export WLC_BROWSER_STDERR="$stage/browser.stderr"
+export WLC_BROWSER_PID="$stage/browser.pid"
 export WLC_CHROMIUM="$chromium"
 export WLC_CHROMIUM_PROFILE="$stage/chromium"
 export XDG_CONFIG_HOME="$stage/config"
@@ -52,14 +66,13 @@ cat > "$stage/bin/xdg-open" <<'OPENER'
 set -eu
 [ "$#" -eq 1 ] && [ "$1" = http://127.0.0.1:41724/ ]
 printf '%s\n' "$1" > "$WLC_BROWSER_OPENED"
-"$WLC_CHROMIUM" --headless --no-sandbox --disable-dev-shm-usage \
+printf '%s\n' "$$" > "$WLC_BROWSER_PID"
+exec "$WLC_CHROMIUM" --headless --no-sandbox --disable-dev-shm-usage \
   --disable-background-networking --no-first-run --no-default-browser-check \
-  --user-data-dir="$WLC_CHROMIUM_PROFILE" --dump-dom "$1" \
-  > "$WLC_BROWSER_DOCUMENT.part"
-mv "$WLC_BROWSER_DOCUMENT.part" "$WLC_BROWSER_DOCUMENT"
+  --remote-debugging-address=127.0.0.1 --remote-debugging-port=0 \
+  --user-data-dir="$WLC_CHROMIUM_PROFILE" "$1" 2> "$WLC_BROWSER_STDERR"
 OPENER
 chmod +x "$stage/bin/xdg-open"
-ln -s /usr/bin/mv "$stage/bin/mv"
 
 home="$stage/home"
 cli="$(dirname -- "$code")/bin/code"
@@ -71,7 +84,7 @@ HOME="$home" "$cli" --user-data-dir "$WLC_VSCODE_PROFILE" \
 
 # Xvfb itself still uses the runner's tool PATH. The actual Electron process,
 # embedded extension host and launched browser inherit only this tiny PATH.
-timeout 90 xvfb-run -a /usr/bin/env \
+timeout 120 xvfb-run -a /usr/bin/env \
   -u DBUS_SESSION_BUS_ADDRESS -u ELECTRON_RUN_AS_NODE -u NODE_OPTIONS \
   HOME="$home" PATH="$stage/bin" BROWSER="$stage/bin/xdg-open" \
   GTK_USE_PORTAL=0 WLC_RELAY_ALLOW= "$code" \
