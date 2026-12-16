@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Container terminal">
+ <defs>
+  <linearGradient id="tile" x2="1" y2="1"><stop stop-color="#202450"/><stop offset="1" stop-color="#10142E"/></linearGradient>
+  <linearGradient id="lid" x2="1" y2="1"><stop stop-color="#A3B3FF"/><stop offset="1" stop-color="#8470FF"/></linearGradient>
+  <linearGradient id="body" x2=".9" y2="1"><stop stop-color="#6657EF"/><stop offset="1" stop-color="#3E35BB"/></linearGradient>
+ </defs>
+ <rect x="3" y="3" width="122" height="122" rx="27" fill="url(#tile)"/>
+ <rect x="3.5" y="3.5" width="121" height="121" rx="26.5" fill="none" stroke="#ADB1FF" stroke-opacity=".25"/>
+ <path fill="#090B22" opacity=".5" d="m25 96 39 18 39-18-39-17z"/>
+ <path fill="url(#body)" d="M22 47 64 64 106 47v39a6 6 0 0 1-4 6l-36 16a6 6 0 0 1-4 0L26 92a6 6 0 0 1-4-6Z"/>
+ <path fill="#302A92" d="M64 64 106 47v39a6 6 0 0 1-4 6l-36 16-2 .4Z"/>
+ <path fill="url(#lid)" d="M23 41 61 23a7 7 0 0 1 6 0l38 18a4 4 0 0 1 0 7L67 66a7 7 0 0 1-6 0L23 48a4 4 0 0 1 0-7Z"/>
+ <path d="m46 41 11 5-11 5m18 3 14-7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#151747" stroke-width="5"/>
+ <path d="m75 81 19-9m-19 20 19-9" fill="none" stroke="#8F82FF" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="36" cy="71" r="3.2" fill="#DBDDFF"/>
+</svg>
