@@ -13,10 +13,15 @@ from zipfile import ZipFile
 
 REPOSITORY = "akrym1582/WasmLinuxContainers"
 EVIDENCE = {
-    "LICENSE", "THIRD-PARTY-NOTICES.md", "release/CORRESPONDING-SOURCE.md",
+    "LICENSE", "THIRD-PARTY-NOTICES.md", "release/CORRESPONDING-SOURCE.template.md",
     "release/browser-source-inputs.json", "docs/audit/debian-sources.json",
-    "package-lock.json", "web/package-lock.json", "web/react-starter/package-lock.json",
+    "package.json", "package-lock.json", "web/package.json", "web/package-lock.json",
+    "web/react-starter/package.json", "web/react-starter/package-lock.json",
     "web/probes/browser-docker/debs.lock", "web/git-debs.lock",
+    "web/scripts/prepare-assets.mjs", "web/scripts/prepare-react.mjs",
+    "web/scripts/prepare-devcontainer.sh", "web/scripts/prepare-git.sh",
+    "web/probes/browser-docker/prepare-assets.sh", "scripts/package-browser.mts",
+    ".vscodeignore", "web/vite.config.mjs", "web/licenses",
 }
 COMPONENTS = {
     "unkernel", "linux", "alpine-busybox", "virgl", "emscripten-llvm",
@@ -80,70 +85,96 @@ def asset_names(version):
     }
 
 
-def record_data(path):
+def review_data(path):
     require(path.is_file(), f"Missing reviewed browser redistribution record: {path}")
     data = read_json(path)
     require(
-        isinstance(data, dict) and set(data) == {
-            "format", "sourceCommit", "version", "evidence", "assets",
-        } and data["format"] == "wlc-browser-redistribution-v1",
-        "Only a reviewed combined-browser release record is accepted",
-    )
-    commit, version = data["sourceCommit"], data["version"]
-    require(isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit), "Invalid source commit")
-    require(
-        isinstance(version, str) and re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version),
-        "Invalid release version",
+        isinstance(data, dict) and set(data) == {"format", "evidence"}
+        and data["format"] == "wlc-browser-redistribution-v2",
+        "Only a reviewed combined-browser dependency record is accepted",
     )
     evidence = data["evidence"]
     require(
         isinstance(evidence, dict) and set(evidence) == EVIDENCE and all(map(valid_digest, evidence.values())),
         "Incomplete or invalid browser release evidence record",
     )
-    assets = data["assets"]
-    require(isinstance(assets, dict) and set(assets) == asset_names(version), "Incorrect browser release asset names")
-    for item in assets.values():
-        require(
-            isinstance(item, dict) and set(item) == {"size", "sha256"}
-            and file_spec(item["size"], item["sha256"]),
-            "Invalid exact browser release asset size or SHA-256",
-        )
-    return data
+    return evidence
 
 
 def expected_download(version, name):
     return f"https://github.com/{REPOSITORY}/releases/download/v{version}/{name}"
 
 
-def verify_source_instructions(record, source):
-    relative = "release/CORRESPONDING-SOURCE.md"
-    instructions = (source / relative).read_text(encoding="utf-8")
-    version = record["version"]
-    for name in asset_names(version):
-        if name.endswith(".tar.gz"):
-            url = expected_download(version, name)
-            require(
-                f"]({url})" in instructions,
-                f"{relative} must link to the exact public source asset: {url}",
-            )
+def checked_file(path, source):
+    require(
+        path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(source.resolve())
+        and path.stat().st_size > 0,
+        "Missing or unsafe release evidence: " + str(path),
+    )
+    return path
 
 
-def verify_evidence(record, source):
+def evidence_digest(source, name):
+    path = source / name
+    if name == "web/licenses":
+        require(path.is_dir() and not path.is_symlink(), "Missing notice directory")
+        files = {
+            item.relative_to(path).as_posix(): digest(checked_file(item, source))
+            for item in path.rglob("*") if not item.is_dir() or item.is_symlink()
+        }
+        require(files, "Empty notice directory")
+        payload = files
+    elif name in {"package.json", "package-lock.json"}:
+        # A version-only release must not require reapproval of unchanged dependencies.
+        payload = read_json(checked_file(path, source))
+        payload.pop("version", None)
+        if name == "package-lock.json":
+            payload["packages"][""].pop("version", None)
+    else:
+        return digest(checked_file(path, source))
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def version_for(source):
+    version = read_json(source / "package.json").get("version")
+    require(
+        isinstance(version, str) and re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version),
+        "Invalid release version in package.json",
+    )
+    return version
+
+
+def verify_evidence(evidence, source, expected_sha):
+    require(re.fullmatch(r"[0-9a-f]{40}", expected_sha), "Invalid workflow revision")
     revision = subprocess.check_output(
         ["git", "-C", str(source), "rev-parse", "HEAD"], text=True,
     ).strip()
-    require(revision == record["sourceCommit"], "Candidate is not the reviewed source commit")
-    for path, sha in record["evidence"].items():
-        evidence = source / path
-        require(
-            evidence.is_file() and not evidence.is_symlink()
-            and evidence.resolve().is_relative_to(source.resolve())
-            and evidence.stat().st_size > 0 and digest(evidence) == sha,
-            "Missing or changed reviewed browser evidence: " + path,
-        )
-    manifest = read_json(source / "package.json")
-    require(manifest.get("version") == record["version"], "Candidate package version does not match approval")
-    verify_source_instructions(record, source)
+    require(revision == expected_sha, "Candidate is not the exact workflow commit")
+    for path, sha in evidence.items():
+        require(evidence_digest(source, path) == sha, "Changed reviewed browser evidence: " + path)
+
+
+def write_source_instructions(source, version):
+    notes = source / "release/CORRESPONDING-SOURCE.md"
+    template = checked_file(source / "release/CORRESPONDING-SOURCE.template.md", source)
+    links = [f"- [{name}]({expected_download(version, name)})"
+             for name in sorted(asset_names(version)) if name.endswith(".tar.gz")]
+    with notes.open("x", encoding="utf-8") as f:
+        f.write(template.read_text(encoding="utf-8").rstrip() + "\n\n## Corresponding-source downloads\n\n"
+                + "\n".join(links) + "\n")
+
+
+def asset_receipt(version, source_commit, directory):
+    require(directory.is_dir(), "The release payload directory is missing")
+    require({item.name for item in directory.iterdir()} == asset_names(version),
+            "Release payload has missing or unexpected assets")
+    assets = {}
+    for name in sorted(asset_names(version)):
+        path = checked_file(directory / name, directory)
+        size = path.stat().st_size
+        require(0 < size < 2**31, "Release asset exceeds GitHub's per-file limit: " + name)
+        assets[name] = {"size": size, "sha256": digest(path)}
+    return {"sourceCommit": source_commit, "version": version, "assets": assets}
 
 
 def source_inputs(path):
@@ -203,21 +234,19 @@ def download_other_sources(source, out):
 
 
 def verify_assets(record, source, directory):
-    require(directory.is_dir(), "The release payload directory is missing")
-    require({item.name for item in directory.iterdir()} == set(record["assets"]), "Release payload has missing or unexpected assets")
-    for name, row in record["assets"].items():
-        path = directory / name
-        require(
-            not path.is_symlink() and path.is_file()
-            and path.stat().st_size == row["size"] and digest(path) == row["sha256"],
-            "Missing or changed exact release asset: " + name,
-        )
-    with ZipFile(directory / f"wasm-linux-containers-browser-{record['version']}.vsix") as vsix:
+    require(record == asset_receipt(record["version"], record["sourceCommit"], directory),
+            "Release assets differ from the verified build receipt")
+    verify_vsix(record["version"], source, directory)
+
+
+def verify_vsix(version, source, directory):
+    with ZipFile(directory / f"wasm-linux-containers-browser-{version}.vsix") as vsix:
         names = vsix.namelist()
         require(len(names) == len(set(names)), "Duplicate VSIX archive entries")
         require(
             not {"extension/release/" + name for name in (
                 "redistribution.json", "browser-redistribution.json", "browser-source-inputs.json",
+                "CORRESPONDING-SOURCE.template.md",
             )}.intersection(names),
             "The VSIX must not embed release review controls",
         )
@@ -225,8 +254,8 @@ def verify_assets(record, source, directory):
         require(
             manifest.get("name") == "wasm-linux-containers"
             and manifest.get("publisher") == "ymknr1582"
-            and manifest.get("version") == record["version"],
-            "The VSIX identity and version must match the browser release record",
+            and manifest.get("version") == version,
+            "The VSIX identity and version must match the workflow source",
         )
         require(
             vsix.read("extension/release/CORRESPONDING-SOURCE.md")
@@ -237,29 +266,27 @@ def verify_assets(record, source, directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("select", "evidence", "fetch-other", "payload"))
-    parser.add_argument("--record", required=True, type=Path)
-    parser.add_argument("--source", type=Path)
+    parser.add_argument("mode", choices=("prepare", "fetch-other", "receipt"))
+    parser.add_argument("--source", required=True, type=Path)
+    parser.add_argument("--revision", required=True)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     try:
-        record = record_data(args.record)
-        if args.mode == "select":
-            print("source=" + record["sourceCommit"])
-            print("version=" + record["version"])
-            return
-        require(args.source is not None, "--source is required")
-        verify_evidence(record, args.source)
-        source_inputs(args.source / "release/browser-source-inputs.json")
-        if args.mode == "evidence":
-            print("Reviewed browser record matches the candidate evidence")
+        evidence = review_data(args.source / "release/browser-redistribution.json")
+        verify_evidence(evidence, args.source, args.revision)
+        version = version_for(args.source)
+        if args.mode == "prepare":
+            source_inputs(args.source / "release/browser-source-inputs.json")
+            write_source_instructions(args.source, version)
+            print(version)
         elif args.mode == "fetch-other":
             require(args.out is not None, "--out is required")
             download_other_sources(args.source, args.out)
         else:
             require(args.out is not None, "--out is required")
-            verify_assets(record, args.source, args.out)
-            print("Exact combined browser VSIX and both source archives verified")
+            record = asset_receipt(version, args.revision, args.out)
+            verify_vsix(version, args.source, args.out)
+            print(json.dumps(record, sort_keys=True))
     except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         parser.exit(1, f"Browser release blocked: {exc}\n")
 

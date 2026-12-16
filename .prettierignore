@@ -12,3 +12,5 @@ web/playwright-report/
 /docs/audit/browser-source-inputs-draft.json
 
 docs/audit/other-source-audit.json
+
+/release/CORRESPONDING-SOURCE.md

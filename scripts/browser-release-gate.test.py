@@ -1,6 +1,5 @@
 """Regression tests for the combined-browser-only release gate."""
 
-import hashlib
 import importlib.util
 import json
 import subprocess
@@ -23,32 +22,29 @@ class TestBrowserReleaseGate(unittest.TestCase):
         self.path = self.root / "approval.json"
         self.version = "0.0.2"
         self.vsix = "wasm-linux-containers-browser-0.0.2.vsix"
-        self.record = {
-            "format": "wlc-browser-redistribution-v1",
-            "sourceCommit": "a" * 40,
-            "version": self.version,
-            "evidence": {name: "a" * 64 for name in gate.EVIDENCE},
-            "assets": {name: {"size": 12, "sha256": "b" * 64}
-                       for name in gate.asset_names(self.version)},
-        }
+        self.revision = "a" * 40
+        self.record = {"format": "wlc-browser-redistribution-v2",
+                       "evidence": {key: "a" * 64 for key in gate.EVIDENCE}}
 
     def save(self, record):
         self.path.write_text(json.dumps(record), encoding="utf-8")
 
-    def test_missing_and_old_standard_record_fail_closed(self):
+    def test_missing_and_old_records_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "Missing reviewed browser"):
-            gate.record_data(self.path)
-        self.save({"runtimeLockSha256": "a" * 64, "files": {}})
-        with self.assertRaisesRegex(ValueError, "combined-browser"):
-            gate.record_data(self.path)
+            gate.review_data(self.path)
+        for old in ({"runtimeLockSha256": "a" * 64, "files": {}},
+                    {"format": "wlc-browser-redistribution-v1", "sourceCommit": self.revision}):
+            self.save(old)
+            with self.assertRaisesRegex(ValueError, "combined-browser"):
+                gate.review_data(self.path)
 
-    def test_record_requires_both_exact_source_archives_and_review(self):
+    def test_review_record_is_reusable_but_requires_all_evidence(self):
         self.save(self.record)
-        self.assertEqual(gate.record_data(self.path), self.record)
-        self.record["assets"].pop("wasm-linux-containers-debian-sources-0.0.2.tar.gz")
+        self.assertEqual(gate.review_data(self.path), self.record["evidence"])
+        self.record["evidence"].pop("web/git-debs.lock")
         self.save(self.record)
-        with self.assertRaisesRegex(ValueError, "asset names"):
-            gate.record_data(self.path)
+        with self.assertRaisesRegex(ValueError, "evidence"):
+            gate.review_data(self.path)
 
     def test_non_debian_input_scope_and_url_are_checked_without_fetching(self):
         rows = [
@@ -85,100 +81,100 @@ class TestBrowserReleaseGate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not permitted"):
             gate.source_inputs(self.path)
 
-    def test_review_record_requires_explicit_git_package_lock(self):
-        self.record["evidence"].pop("web/git-debs.lock")
-        self.save(self.record)
-        with self.assertRaisesRegex(ValueError, "evidence"):
-            gate.record_data(self.path)
+    def write_lock(self, source, version, dependency="1.0.0"):
+        (source / "package-lock.json").write_text(json.dumps({
+            "version": version, "packages": {"": {"version": version},
+                                             "node_modules/example": {"version": dependency}},
+        }), encoding="utf-8")
 
-    def test_checks_git_source_version_and_evidence_content(self):
-        source = self.root / "source"
-        source.mkdir()
-        for key in gate.EVIDENCE:
-            f = source / key
+    def test_version_changes_do_not_require_a_new_dependency_review(self):
+        self.write_lock(self.root, "0.0.1")
+        result = gate.evidence_digest(self.root, "package-lock.json")
+        self.write_lock(self.root, "0.0.2")
+        self.assertEqual(result, gate.evidence_digest(self.root, "package-lock.json"))
+        self.write_lock(self.root, "0.0.2", dependency="1.0.1")
+        self.assertNotEqual(result, gate.evidence_digest(self.root, "package-lock.json"))
+
+    def test_review_requires_exact_checkout_and_rejects_changed_notices(self):
+        source = self.root
+        for name in gate.EVIDENCE:
+            f = source / name
+            if name == "web/licenses":
+                f = f / "notice.txt"
             f.parent.mkdir(parents=True, exist_ok=True)
-            text = "synthetic " + key
-            if key == "release/CORRESPONDING-SOURCE.md":
-                text += "\n" + "\n".join(
-                    f"[{name}]({gate.expected_download(self.version, name)})"
-                    for name in gate.asset_names(self.version) if name.endswith(".tar.gz")
-                )
-            f.write_text(text, encoding="utf-8")
-            self.record["evidence"][key] = gate.digest(f)
+            f.write_text("synthetic evidence", encoding="utf-8")
+        self.write_lock(source, self.version)
         (source / "package.json").write_text('{"version":"0.0.2"}', encoding="utf-8")
+        evidence = {name: gate.evidence_digest(source, name) for name in gate.EVIDENCE}
         subprocess.run(["git", "init", "-q", str(source)], check=True)
         subprocess.run(["git", "-C", str(source), "add", "."], check=True)
         subprocess.run(
             ["git", "-C", str(source), "-c", "user.name=Fixture", "-c",
-             "user.email=fixture@example.invalid", "commit", "-qm", "Fixture evidence"],
-            check=True,
+             "user.email=fixture@example.invalid", "commit", "-qm", "Fixture evidence"], check=True,
         )
-        self.record["sourceCommit"] = subprocess.check_output(
-            ["git", "-C", str(source), "rev-parse", "HEAD"], text=True,
-        ).strip()
-        gate.verify_evidence(self.record, source)
-        (source / "THIRD-PARTY-NOTICES.md").write_text("different", encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "changed reviewed browser evidence"):
-            gate.verify_evidence(self.record, source)
+        revision = subprocess.check_output(["git", "-C", str(source), "rev-parse", "HEAD"], text=True).strip()
+        gate.verify_evidence(evidence, source, revision)
+        with self.assertRaisesRegex(ValueError, "exact workflow commit"):
+            gate.verify_evidence(evidence, source, "0" * 40)
+        (source / "web/licenses/notice.txt").write_text("different", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "changed reviewed browser evidence|Changed reviewed browser evidence"):
+            gate.verify_evidence(evidence, source, revision)
 
-    def test_source_instructions_require_both_exact_public_links(self):
+    def test_exact_source_links_generated_from_reviewed_template(self):
         release = self.root / "release"
         release.mkdir()
-        instructions = release / "CORRESPONDING-SOURCE.md"
-        links = [
-            f"[{name}]({gate.expected_download(self.version, name)})"
-            for name in gate.asset_names(self.version) if name.endswith(".tar.gz")
-        ]
-        instructions.write_text("\n".join(links), encoding="utf-8")
-        gate.verify_source_instructions(self.record, self.root)
-        instructions.write_text(links[0], encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "must link to the exact public source asset"):
-            gate.verify_source_instructions(self.record, self.root)
+        template = release / "CORRESPONDING-SOURCE.template.md"
+        template.write_text("Exact rebuild instructions.\n", encoding="utf-8")
+        gate.write_source_instructions(self.root, self.version)
+        instructions = (release / "CORRESPONDING-SOURCE.md").read_text()
+        self.assertIn(template.read_text(), instructions)
+        for name in gate.asset_names(self.version):
+            if name.endswith(".tar.gz"):
+                self.assertIn(f"]({gate.expected_download(self.version, name)})", instructions)
+        with self.assertRaises(FileExistsError):
+            gate.write_source_instructions(self.root, self.version)
 
-    def test_payload_rejects_embedded_review_control_even_if_digest_matches(self):
-        out = self.root / "payload"
+    def fixture_payload(self, extra=None):
+        release = self.root / "release"
+        release.mkdir()
+        (release / "CORRESPONDING-SOURCE.md").write_text("Synthetic instructions\n", encoding="utf-8")
+        out = self.root / "assets"
         out.mkdir()
-        for name in self.record["assets"]:
-            asset = out / name
-            if name == self.vsix:
-                with ZipFile(asset, "w") as z:
-                    z.writestr("extension/release/browser-redistribution.json", "{}")
-            else:
-                asset.write_bytes(b"synthetic source")
-            self.record["assets"][name] = {"size": asset.stat().st_size, "sha256": gate.digest(asset)}
-        with self.assertRaisesRegex(ValueError, "must not embed release review controls"):
-            gate.verify_assets(self.record, self.root, out)
-
-    def test_checks_exact_payload_and_embedded_corresponding_source(self):
-        out = self.root / "payload"
-        out.mkdir()
-        evidence = self.root / "release"
-        evidence.mkdir()
-        (evidence / "CORRESPONDING-SOURCE.md").write_text("Synthetic instructions\n", encoding="utf-8")
-        for name in self.record["assets"]:
+        for name in gate.asset_names(self.version):
             asset = out / name
             if name == self.vsix:
                 with ZipFile(asset, "w") as z:
                     z.writestr("extension/release/CORRESPONDING-SOURCE.md", "Synthetic instructions\n")
                     z.writestr("extension/package.json", json.dumps({
-                        "name": "wasm-linux-containers",
-                        "publisher": "ymknr1582",
-                        "version": self.version,
+                        "name": "wasm-linux-containers", "publisher": "ymknr1582", "version": self.version,
                     }))
+                    if extra:
+                        z.writestr("extension/release/" + extra, "{}")
             else:
                 asset.write_bytes(b"synthetic source")
-            self.record["assets"][name] = {"size": asset.stat().st_size, "sha256": gate.digest(asset)}
-        gate.verify_assets(self.record, self.root, out)
+        return out
+
+    def test_payload_must_contain_both_archives_and_no_review_controls(self):
+        out = self.fixture_payload(extra="browser-redistribution.json")
+        record = gate.asset_receipt(self.version, self.revision, out)
+        with self.assertRaisesRegex(ValueError, "must not embed release review controls"):
+            gate.verify_assets(record, self.root, out)
+        (out / "wasm-linux-containers-other-sources-0.0.2.tar.gz").unlink()
+        with self.assertRaisesRegex(ValueError, "missing or unexpected assets"):
+            gate.asset_receipt(self.version, self.revision, out)
+
+    def test_one_build_receipt_and_embedded_corresponding_source_are_checked(self):
+        out = self.fixture_payload()
+        record = gate.asset_receipt(self.version, self.revision, out)
+        gate.verify_assets(record, self.root, out)
         source = out / "wasm-linux-containers-other-sources-0.0.2.tar.gz"
         source.write_bytes(b"tampered source!")
-        with self.assertRaisesRegex(ValueError, "changed exact release asset"):
-            gate.verify_assets(self.record, self.root, out)
-        contents = b"another artifact"
-        source.write_bytes(contents)
-        self.record["assets"][source.name]["sha256"] = hashlib.sha256(contents).hexdigest()
-        (evidence / "CORRESPONDING-SOURCE.md").write_text("Different instructions\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "differ from the verified build receipt"):
+            gate.verify_assets(record, self.root, out)
+        record = gate.asset_receipt(self.version, self.revision, out)
+        (self.root / "release/CORRESPONDING-SOURCE.md").write_text("Different instructions\n", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "reviewed corresponding-source"):
-            gate.verify_assets(self.record, self.root, out)
+            gate.verify_assets(record, self.root, out)
 
 
 if __name__ == "__main__":

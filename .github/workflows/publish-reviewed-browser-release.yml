@@ -1,12 +1,7 @@
-name: Publish reviewed browser VSIX to GitHub Releases
+name: Publish browser VSIX to GitHub Releases
 
 on:
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Explicitly confirm the reviewed version tag (for example, v0.0.2)
-        type: string
-        required: true
 
 permissions: {}
 concurrency:
@@ -14,98 +9,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  preflight:
+  build:
     if: github.repository == 'akrym1582/WasmLinuxContainers' && github.ref == 'refs/heads/main'
     permissions:
-      actions: read
-      contents: read
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - name: Require pre-existing reviewer rules and the explicitly confirmed tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CONFIRM_RELEASE_TAG: ${{ inputs.tag }}
-        run: |
-          selection=$(python3 scripts/browser-release-gate.py select --record release/browser-redistribution.json)
-          version=$(sed -n 's/^version=//p' <<< "$selection")
-          test "$CONFIRM_RELEASE_TAG" = "v$version"
-          python3 scripts/publish-reviewed-browser-release.py check-environment
-
-  prepare:
-    needs: preflight
-    environment: browser-release
-    permissions:
-      actions: read
       contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    outputs:
-      source: ${{ steps.payload.outputs.source }}
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Require reviewed browser approval and protected environment
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 scripts/browser-release-gate.py select --record release/browser-redistribution.json
-          python3 scripts/publish-reviewed-browser-release.py check-environment
       - uses: actions/setup-node@v5
         with:
           node-version: "24.22.3"
-      - name: Assemble and verify the exact binary and corresponding sources
-        id: payload
-        env:
-          CONFIRM_RELEASE_TAG: ${{ inputs.tag }}
+      - name: Build and verify the VSIX and its corresponding source once
         run: bash scripts/stage-reviewed-browser-payload.sh
-      - name: Recheck the reviewer rule and current main before transfer
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 scripts/publish-reviewed-browser-release.py check-environment
-          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
-      - name: Transfer only the three reviewed, verified files
+      - name: Transfer the verified release files to the publish job
         uses: actions/upload-artifact@v4
         with:
-          name: reviewed-browser-release-payload
-          path: ${{ steps.payload.outputs.payload }}/
+          name: browser-release-payload
+          path: ${{ runner.temp }}/browser-release-assets/
           if-no-files-found: error
           retention-days: 1
+          compression-level: 0
 
   publish:
-    # The protected prepare job must succeed before any transfer or write.
-    needs: prepare
+    needs: build
     permissions:
-      actions: read
       contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: reviewed-browser-release-payload
-          path: ${{ runner.temp }}/reviewed-browser-payload
-      - name: Revalidate and publish the immutable draft
+          name: browser-release-payload
+          path: ${{ runner.temp }}/browser-release-assets
+      - name: Publish the same verified files without moving tags or replacing assets
         env:
           GH_TOKEN: ${{ github.token }}
           GH_PROMPT_DISABLED: "1"
-          SOURCE: ${{ needs.prepare.outputs.source }}
-          CONFIRM_RELEASE_TAG: ${{ inputs.tag }}
         run: |
-          git merge-base --is-ancestor "$SOURCE" "$GITHUB_SHA"
-          git worktree add --detach "$RUNNER_TEMP/reviewed-browser-source" "$SOURCE"
-          python3 scripts/publish-reviewed-browser-release.py publish \
-            --record release/browser-redistribution.json \
-            --source "$RUNNER_TEMP/reviewed-browser-source" \
-            --payload "$RUNNER_TEMP/reviewed-browser-payload" \
-            --tag "$CONFIRM_RELEASE_TAG"
+          dir="$RUNNER_TEMP/browser-release-assets"
+          mv "$dir/receipt.json" "$RUNNER_TEMP/browser-release-receipt.json"
+          python3 scripts/publish-reviewed-browser-release.py \
+            --source "$GITHUB_WORKSPACE" \
+            --receipt "$RUNNER_TEMP/browser-release-receipt.json" \
+            --payload "$dir"

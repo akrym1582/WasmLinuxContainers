@@ -17,24 +17,11 @@ gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
 
 REPOSITORY = gate.REPOSITORY
-ENVIRONMENT = "browser-release"
 
 
 class Publisher:
     def command(self, args):
         return subprocess.check_output(args, text=True)
-
-    def check_environment(self):
-        data = json.loads(self.command(["gh", "api", f"repos/{REPOSITORY}/environments/{ENVIRONMENT}"]))
-        gate.require(data.get("name") == ENVIRONMENT, "A preconfigured browser-release environment is required")
-        gate.require(
-            any(
-                rule.get("type") == "required_reviewers"
-                and isinstance(rule.get("reviewers"), list) and rule["reviewers"]
-                for rule in data.get("protection_rules", [])
-            ),
-            "The browser-release environment must have a nonempty required-reviewers rule",
-        )
 
     def remote_refs(self, *refs):
         lines = self.command(["git", "ls-remote", "origin", *refs]).splitlines()
@@ -106,7 +93,6 @@ class Publisher:
             )
 
     def publish(self, record, source, payload, workflow_sha, tag):
-        self.check_environment()
         self.assert_current_main(workflow_sha)
         self.ensure_tag(tag, record["sourceCommit"], workflow_sha)
         instructions = source / "release/CORRESPONDING-SOURCE.md"
@@ -142,7 +128,6 @@ class Publisher:
             and not self.missing_assets(release, record),
             "Draft is missing exact approved assets or source instructions",
         )
-        self.check_environment()
         self.assert_current_main(workflow_sha)
         gate.require(self.tag_commit(tag) == record["sourceCommit"], "Release tag changed")
         if release["draft"]:
@@ -163,11 +148,9 @@ class Publisher:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("check-environment", "publish"))
-    parser.add_argument("--record", type=Path)
-    parser.add_argument("--source", type=Path)
-    parser.add_argument("--payload", type=Path)
-    parser.add_argument("--tag")
+    parser.add_argument("--receipt", required=True, type=Path)
+    parser.add_argument("--source", required=True, type=Path)
+    parser.add_argument("--payload", required=True, type=Path)
     args = parser.parse_args()
     try:
         gate.require(
@@ -175,19 +158,20 @@ def main():
             and os.environ.get("GITHUB_REF") == "refs/heads/main",
             "The publisher only runs for this repository's main branch",
         )
-        service = Publisher()
-        if args.mode == "check-environment":
-            service.check_environment()
-            return
         revision = os.environ.get("GITHUB_SHA", "")
-        gate.require(re.fullmatch(r"[0-9a-f]{40}", revision), "Missing immutable workflow commit")
-        gate.require(args.record is not None and args.source is not None and args.payload is not None, "Approved payload details are required")
-        record = gate.record_data(args.record)
-        gate.require(args.tag == f"v{record['version']}", "Explicit tag does not match the reviewed browser release")
-        gate.verify_evidence(record, args.source)
+        evidence = gate.review_data(args.source / "release/browser-redistribution.json")
+        gate.verify_evidence(evidence, args.source, revision)
+        version = gate.version_for(args.source)
         gate.source_inputs(args.source / "release/browser-source-inputs.json")
+        gate.write_source_instructions(args.source, version)
+        record = gate.read_json(args.receipt)
+        gate.require(
+            isinstance(record, dict) and record.get("sourceCommit") == revision
+            and record.get("version") == version,
+            "The build receipt does not match this run's commit and version",
+        )
         gate.verify_assets(record, args.source, args.payload)
-        service.publish(record, args.source, args.payload, revision, args.tag)
+        Publisher().publish(record, args.source, args.payload, revision, f"v{version}")
     except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         parser.exit(1, f"GitHub Release halted or verification incomplete: {exc}\n")
 
