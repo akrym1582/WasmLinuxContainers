@@ -29,30 +29,30 @@ async function download(signal) {
       "React starter is unavailable. Run npm run prepare:react before building the web site.",
     );
   }
-  const size = Number(response.headers.get("content-length"));
-  if (!Number.isSafeInteger(size) || size <= 0 || size > maxArchive)
-    throw new Error(
-      "The static host must serve the starter archive with a valid Content-Length (at most 96 MiB).",
-    );
-  // With no transfer compression for the already compressed tarball, size is exact.
-  const bytes = new Uint8Array(size);
+  const chunks = [];
   const reader = response.body.getReader();
-  let offset = 0;
+  let size = 0;
   try {
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
-      if (offset + value.length > size)
-        throw new Error("React starter exceeds its advertised size.");
-      bytes.set(value, offset);
-      offset += value.length;
+      size += value.length;
+      if (size > maxArchive)
+        throw new Error("React starter exceeds the 96 MiB limit.");
+      chunks.push(value);
     }
   } finally {
     await reader.cancel().catch(() => {});
     reader.releaseLock();
   }
-  if (offset !== size || bytes[0] !== 0x1f || bytes[1] !== 0x8b)
-    throw new Error("The React starter is not a complete gzip archive.");
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b)
+    throw new Error("The React starter is not a gzip archive.");
   return bytes;
 }
 
