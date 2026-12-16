@@ -10,6 +10,7 @@ On a Linux build machine with Node.js 24.20+, Bash, curl, dpkg-deb and network a
 npm ci --ignore-scripts
 npm ci --ignore-scripts --prefix web
 npm run prepare:assets --prefix web
+npm run prepare:git --prefix web
 npm run prepare:react --prefix web
 npm run prepare:devcontainer --prefix web
 npm run build --prefix web
@@ -58,7 +59,7 @@ The terminal build writes a regular `dist/` directory inside Debian. The in-page
 
 ## Optional outbound relay for local development
 
-In the local Vite app and the bundled VSIX, **Enable outbound relay for this boot** is checked by default when a restricted relay is available. Uncheck it before starting Debian to stay offline. Start the local dev server with `npm run dev` and open `http://127.0.0.1:5173` (not the hostname `localhost`). When enabled, the default allowlist permits the public npm registry and the [Docker Hub registry, token and image layer delivery endpoints](https://docs.docker.com/desktop/enterprise/allow-list/#domain-urls-to-allow).
+In the local Vite app and the bundled VSIX, **Enable outbound relay for this boot** is checked by default when a restricted relay is available. Uncheck it before starting Debian to stay offline. Start the local dev server with `npm run dev` and open `http://127.0.0.1:5173` (not the hostname `localhost`). When enabled, the default allowlist permits the public npm registry, the [Docker Hub registry, token and image layer delivery endpoints](https://docs.docker.com/desktop/enterprise/allow-list/#domain-urls-to-allow), GitHub (`github.com`), and Azure Repos (`dev.azure.com`). These last two entries permit network access to the primary Git-over-HTTPS hosts; the relay neither signs in to these providers nor stores credentials. SSH, separate identity hosts, and organization-specific or older hostnames are not enabled by these entries.
 
 ```sh
 WLC_RELAY_ALLOW='registry.npmjs.org' npm run dev
@@ -72,7 +73,7 @@ The same checkbox also enables TCP connections to **literal private LAN IPv4 add
 - Public DNS names remain limited to TCP port 80 or 443. Names resolving to any private, link-local or other special-use IP are refused even with `*`. The LAN exception is for RFC1918 IPv4 literals only. Public IP literals, IPv6, loopback, link-local (including cloud metadata), carrier-grade NAT, UDP, and other special-use destinations remain blocked. The server checks the allowlist and resolves each connection, then dials the checked IP. It does not terminate guest TLS. HTTP is not encrypted; use HTTPS for tokens or private data. The relay does not inspect encrypted URLs or limit what content an allowed site serves.
 - Registry redirects need their own allowed domains. The Docker Hub probe below only covers an anonymous pull of an official ARM64 image. Authenticated registries and a remote shared relay are not part of this change. Do not assume every tool or registry will work. No connection payloads or credentials are written to relay logs.
 
-Tests: `npm run test:relay` runs deterministic policy tests. With prepared assets and a built site, run the browser test against the public npm registry:
+Tests: `npm run test:relay` runs deterministic policy tests. With prepared assets and a built site, run the browser test against the public npm registry and both Git hosts:
 
 ```sh
 WLC_TEST_EGRESS=1 npm run test:e2e -- test/egress.spec.mjs
@@ -125,7 +126,7 @@ For an existing JSPI-compatible Chromium binary, set `PLAYWRIGHT_CHROMIUM_EXECUT
 ## Start a Dev Container for your own project
 
 Put a trusted project folder under `~/workspace` inside Debian (for example,
-from a Git checkout when Git is available). This does not read or mount a
+from a Git checkout using the bundled Git). This does not read or mount a
 folder from your PC. Before starting Debian, enable **Dev Containers for
 this boot**, then start Debian. Enter the folder name under **Project
 directory in Debian**, then choose **Start Project Dev Container**. The
@@ -136,8 +137,8 @@ The browser supports an image-based subset of `.devcontainer/devcontainer.json`:
 `image` (a trusted Linux ARM64 image with `/bin/sh` and `/bin/sleep`),
 `workspaceFolder` (under `/work`, `/workspace`, or `/workspaces`),
 `remoteUser` (must resolve to UID/GID 1000), `name`, and one optional
-numeric `forwardPorts` entry. The port is a hint, not an automatic
-exposure. The image registry must be reachable through the configured
+numeric `forwardPorts` entry. The VSIX-launched workspace preselects it
+for **Forward guest port** without starting the forward automatically. The image registry must be reachable through the configured
 relay. Start app commands yourself in the terminal; there is no automatic
 dependency install, lifecycle execution, Compose, Dockerfile build,
 arbitrary mount, or privileged setting. Container image layers and the
@@ -147,4 +148,19 @@ list; Git-tracked files are preferred when Git is available. The editor
 does not follow links or show hidden files, dependency/build directories, or
 arbitrary binary files. If the terminal or container changes a file since
 you opened it, copy your unsaved edits and reload before saving. The sample
-rebuild preview does not run this checkout; start your app in its terminal.
+rebuild preview does not run this checkout. Start the app in its terminal,
+select **Forward guest port** → **Open forwarded app**, then save changes in
+the editor. A Vite app can update through its live WebSocket. On a
+browser-hosted filesystem, Vite may need polling
+(`CHOKIDAR_USEPOLLING=true CHOKIDAR_INTERVAL=300`) to detect changes.
+
+## Open a running guest app locally
+
+The VSIX-launched workspace can forward a guest web server without enabling
+outbound networking. In the Debian terminal, start the server listening on
+guest loopback (for example, run Vite with `--host 127.0.0.1` on port 5173).
+Enter its port and click **Forward guest port**, then **Open forwarded app**.
+This opens a separate local origin with a temporary port and forwards HTTP and
+WebSocket traffic. Stop forwarding or stop Debian to close that port. Do not
+run untrusted applications. This feature does not expose the app to the LAN or
+Internet, does not share browser cookies, and is unavailable on static hosting.

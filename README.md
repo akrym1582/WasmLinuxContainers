@@ -34,7 +34,7 @@ You can use the Debian terminal to run Linux commands and create new files witho
 2. Edit `devcontainer/src/App.jsx`, click **Save file**, then **Build container preview**. The right pane shows the build in a sandboxed preview. Use **Stop Debian** before closing the VS Code window that launched it. Saved source survives a restart in the same browser profile and URL; Docker state does not.
 3. For a lighter workflow without Docker, choose **Start Debian** → **Set up React/Vite**, then save changes and use **Build React preview**.
 
-Local builds enable a restricted outbound relay by default, including npm and Docker Hub. Uncheck it before boot to go offline. Static hosting has no relay. Run only trusted workspace code. See the [relay policy](web/README.md#optional-outbound-relay-for-local-development) and [shared sample guide](web/README.md#try-the-shared-react-dev-container-local-only).
+Local builds enable a restricted outbound relay by default, allowing npm, Docker Hub, and the primary HTTPS hosts for GitHub and Azure Repos. Uncheck it before boot to go offline. Static hosting has no relay. Run only trusted workspace code. See the [relay policy](web/README.md#optional-outbound-relay-for-local-development) and [shared sample guide](web/README.md#try-the-shared-react-dev-container-local-only).
 
 ## Desktop VS Code: share files, run Docker, or forward a port
 

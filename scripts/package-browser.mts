@@ -52,10 +52,13 @@ for (const file of [
   "devcontainer/engine.tgz",
   "devcontainer/runtime.json",
   "devcontainer/notices/packages.tsv",
+  "git-runtime/packages.tgz",
+  "git-runtime/runtime.json",
+  "git-runtime/notices/packages.tsv",
 ]) {
   if (!(await stat(resolve(dist, file)).catch(() => null))?.isFile())
     throw new Error(
-      "Incomplete web/dist. Prepare Debian, React and Dev Container assets on Linux, then run the web build.",
+      "Incomplete web/dist. Prepare Debian, Git, React and Dev Container assets on Linux, then run the web build.",
     );
 }
 for (const dir of [app, relay, provenance]) {
@@ -67,13 +70,14 @@ try {
   await mkdir(app);
   await mkdir(relay);
   await cp(dist, app, { recursive: true });
-  for (const file of ["server.mjs", "policy.mjs"])
+  for (const file of ["server.mjs", "policy.mjs", "inbound.mjs"])
     await cp(resolve(root, "web/relay", file), resolve(relay, file));
   const inputs = await hashes([
     "package-lock.json",
     "web/package-lock.json",
     "web/react-starter/package-lock.json",
     "web/probes/browser-docker/debs.lock",
+    "web/git-debs.lock",
   ]);
   const files = await hashes([
     ...(await inventory("out/browser-web")),

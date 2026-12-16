@@ -34,7 +34,7 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 2. `devcontainer/src/App.jsx` を編集し、**Save file** → **Build container preview** を押します。コンテナ内でビルドした結果が右側のプレビューに出ます。
 3. Docker を使わず軽く試すなら、**Start Debian** → **Set up React/Vite**。編集・保存後に **Build React preview** を押します。
 
-ローカルでは npm と Docker Hub を許可した通信中継が既定でオンです。オフラインで起動したい場合は、起動前にチェックを外してください。静的サイトとして配信する場合は中継がありません。[通信中継の詳細](web/README.md#optional-outbound-relay-for-local-development)・[ブラウザのサンプル手順](web/README.md#try-the-shared-react-dev-container-local-only)
+ローカルでは通信中継が既定でオンです。npm、Docker Hub、GitHub と Azure Repos の主要 HTTPS ホストを許可します。オフラインで起動したい場合は、起動前にチェックを外してください。静的サイトとして配信する場合は中継がありません。[通信中継の詳細](web/README.md#optional-outbound-relay-for-local-development)・[ブラウザのサンプル手順](web/README.md#try-the-shared-react-dev-container-local-only)
 
 ## デスクトップで同じ Dev Container と HTTP を試す
 

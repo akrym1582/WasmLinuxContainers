@@ -7,8 +7,10 @@ test.skip(
 
 test("a non-bundled Debian checkout runs and remains writable in its ARM64 project container", async ({
   page,
+  context,
+  request,
 }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(540_000);
   page.on("dialog", (dialog) => {
     void dialog.accept();
   });
@@ -90,6 +92,74 @@ test("a non-bundled Debian checkout runs and remains writable in its ARM64 proje
   );
   await page.getByRole("button", { name: /Reload file/ }).click();
   await expect(editor).toHaveValue("saved");
+
+  if (process.env.WLC_TEST_PACKAGED_EXTENSION) {
+    const seed = (file, value) => {
+      const base64 = Buffer.from(value).toString("base64");
+      return `printf %s '${base64}' | base64 -d > ${file}`;
+    };
+    await send(seed("package.json", '{"private":true,"type":"module"}'));
+    await send(
+      seed(
+        "index.html",
+        '<h1>Non-bundled Vite project</h1><script type="module" src="/main.js"></script>',
+      ),
+    );
+    await send(seed("main.js", 'import "./project.css";'));
+    await send(seed("project.css", "body { background: rgb(15, 21, 29); }"));
+    await send(
+      'npm install --save-exact --ignore-scripts --no-audit --no-fund vite@8.4.4 > /tmp/wlc-project-npm.log 2>&1 && printf "VITE_%s\\n" INSTALLED',
+    );
+    await expect(terminal).toContainText("VITE_INSTALLED", {
+      timeout: 120_000,
+    });
+    await send(
+      "CHOKIDAR_USEPOLLING=true CHOKIDAR_INTERVAL=300 ./node_modules/.bin/vite --host 127.0.0.1 --port 3000 --strictPort > /tmp/wlc-project-vite.log 2>&1 &",
+    );
+    await page.getByRole("button", { name: "Refresh project files" }).click();
+    await expect(
+      picker.locator('option[value="project:project.css"]'),
+    ).toHaveCount(1);
+    await expect(page.getByLabel("Guest port", { exact: true })).toHaveValue(
+      "3000",
+    );
+    await page
+      .getByRole("button", { name: "Forward guest port", exact: true })
+      .click();
+    const link = page.getByRole("link", { name: "Open forwarded app" });
+    await expect(link).toBeVisible();
+    const url = await link.getAttribute("href");
+    await expect
+      .poll(async () => (await request.get(url)).status(), { timeout: 30000 })
+      .toBe(200);
+    const opened = context.waitForEvent("page");
+    await link.click();
+    const app = await opened;
+    await expect(app.getByRole("heading")).toHaveText(
+      "Non-bundled Vite project",
+    );
+    await expect(app.locator("body")).toHaveCSS(
+      "background-color",
+      "rgb(15, 21, 29)",
+    );
+    await app.evaluate(() => {
+      globalThis.wlcProjectDocument = "still open";
+    });
+    await picker.selectOption("project:project.css");
+    await page
+      .getByRole("textbox", { name: "project.css source" })
+      .fill("body { background: rgb(52, 63, 74); }");
+    await page.getByRole("button", { name: "Save file", exact: true }).click();
+    await expect(app.locator("body")).toHaveCSS(
+      "background-color",
+      "rgb(52, 63, 74)",
+      { timeout: 30_000 },
+    );
+    expect(await app.evaluate(() => globalThis.wlcProjectDocument)).toBe(
+      "still open",
+    );
+    await app.close();
+  }
   await stop();
   await expect(page.locator("#status")).toContainText(
     "Saved files stay in this browser.",
