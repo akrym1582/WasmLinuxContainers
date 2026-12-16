@@ -47,6 +47,21 @@ jobs:
               if (!$zip.GetEntry("extension/$item").Length) { throw "Missing $item" }
             }
           } finally { $zip.Dispose() }
+      - name: Install VSIX in an isolated Windows profile
+        if: runner.os == 'Windows' && inputs.boot
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'wlc-vscode'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $archive = Join-Path $root 'vscode.zip'
+          Invoke-WebRequest https://update.code.visualstudio.com/latest/win32-x64-archive/stable -OutFile $archive
+          Expand-Archive $archive -DestinationPath $root
+          $cli = Join-Path $root 'bin/code.cmd'
+          $profileArgs = @('--user-data-dir', "$root/profile", '--extensions-dir', "$root/extensions")
+          & $cli @profileArgs --install-extension (Get-Item *.vsix).FullName
+          if ($LASTEXITCODE) { throw "VSIX installation failed" }
+          $installed = & $cli @profileArgs --list-extensions
+          if ($installed -notcontains 'local-preview.wasm-linux-containers') { throw "Missing extension" }
       - name: Boot Debian twice and verify shared files
         if: inputs.boot
         run: npm run probe
