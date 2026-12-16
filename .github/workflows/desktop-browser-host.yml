@@ -4,6 +4,8 @@ on:
     paths:
       - ".github/workflows/desktop-browser-host.yml"
       - "scripts/vscode-browser-host.*"
+      - "scripts/vscode-linux-host.*"
+      - "src/launch.ts"
       - "scripts/package-browser.mts"
       - "scripts/verify-browser-vsix.py"
       - "src/browser-workspace.mts"
@@ -59,3 +61,7 @@ jobs:
           chromium=$(node -p 'require("./web/node_modules/@playwright/test").chromium.executablePath()')
           bash scripts/vscode-browser-host.sh wasm-linux-containers-browser.vsix \
             "$RUNNER_TEMP/wlc-vscode/code" "$chromium"
+      - name: Start Debian twice from the same VSIX with no Node on PATH
+        run: |
+          bash scripts/vscode-linux-host.sh wasm-linux-containers-browser.vsix \
+            "$RUNNER_TEMP/wlc-vscode/code"

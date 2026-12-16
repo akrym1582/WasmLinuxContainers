@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { tmpdir } from "node:os";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import { test } from "node:test";
@@ -91,8 +92,8 @@ test("loopback port check rejects a busy port and succeeds after release", async
   await checkPort(forward);
 });
 
-test("runtime accepts the current absolute Node executable with JSPI", async () => {
-  assert.deepEqual(await runtime(process.execPath, process.cwd()), {
+test("standalone runtime checks JSPI without requiring an installed unkernel package", async () => {
+  assert.deepEqual(await runtime(process.execPath, tmpdir()), {
     path: process.execPath,
     version: process.versions.node,
   });

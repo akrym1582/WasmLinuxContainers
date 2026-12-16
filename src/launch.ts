@@ -80,37 +80,43 @@ export async function bundledRuntime(cwd: string) {
   if (!process.versions.electron) return undefined;
   const env = { ELECTRON_RUN_AS_NODE: "1" };
   try {
-    return { ...(await runtime(process.execPath, cwd, env)), env };
+    const node = await probeRuntime(
+      process.execPath,
+      cwd,
+      [
+        "--input-type=module",
+        "-e",
+        'import { checkSupport } from "unkernel"; if ((await checkSupport()).ok) console.log(process.versions.node);',
+      ],
+      env,
+    );
+    return { ...node, env };
   } catch {
     // An older Electron or a disabled RunAsNode fuse can fail this probe.
     return undefined;
   }
 }
 
-export async function runtime(
+export async function runtime(path: string, cwd: string) {
+  return probeRuntime(path, cwd, [
+    "-p",
+    'typeof WebAssembly.Suspending==="function" && typeof WebAssembly.promising==="function" && process.versions.node',
+  ]);
+}
+
+async function probeRuntime(
   path: string,
   cwd: string,
+  args: string[],
   env: NodeJS.ProcessEnv = {},
 ) {
   if (!isAbsolute(path)) throw Error("node");
-  const { stdout } = await promisify(execFile)(
-    path,
-    [
-      "--input-type=module",
-      "-e",
-      'import { checkSupport } from "unkernel"; if ((await checkSupport()).ok) console.log(process.versions.node);',
-    ],
-    {
-      cwd,
-      timeout: 8000,
-      windowsHide: true,
-      env: {
-        ...process.env,
-        NODE_OPTIONS: "",
-        ...env,
-      },
-    },
-  );
+  const { stdout } = await promisify(execFile)(path, args, {
+    cwd,
+    timeout: 8000,
+    windowsHide: true,
+    env: { ...process.env, ...env, NODE_OPTIONS: "" },
+  });
   const version = stdout.trim();
   const [major, minor] = version.split(".").map(Number);
   if (
