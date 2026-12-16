@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm test",
-    "probe:tcp": "node scripts/tcp.mts"
+    "probe:tcp": "node scripts/tcp.mts",
+    "probe:dev": "node scripts/development.mts"
   },
   "dependencies": {
     "unkernel": "0.3.0-261211-8c60aa6"
