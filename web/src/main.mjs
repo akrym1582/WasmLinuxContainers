@@ -1,3 +1,4 @@
+import { forwardGuestPort } from "./inbound.mjs";
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
@@ -205,7 +206,58 @@ function renderControls() {
   containerShell.disabled =
     !running || !s?.devRunning || !!s?.opening || state.fileBusy;
   term.options.disableStdin = !running || !s?.pty;
+  forwardPanel.hidden = !inboundEnabled || !running;
 }
+
+const forwardPanel = document.createElement("section");
+forwardPanel.hidden = true;
+forwardPanel.innerHTML = `<label>Guest port <input aria-label="Guest port" type="number" min="1" max="65535" value="5173"></label>
+  <button type="button">Forward guest port</button> <a target="_blank" rel="noopener noreferrer" hidden>Open forwarded app</a>
+  <span role="status"></span>`;
+document.querySelector("#terminal").before(forwardPanel);
+const [forwardPort, forwardButton, forwardLink, forwardStatus] = [
+  "input",
+  "button",
+  "a",
+  "span",
+].map((selector) => forwardPanel.querySelector(selector));
+let inboundEnabled = false;
+void fetch(new URL("/__wlc/inbound-enabled", location.href), {
+  cache: "no-store",
+})
+  .then((response) => {
+    inboundEnabled = response.status === 204;
+    renderControls();
+  })
+  .catch(() => {});
+forwardButton.addEventListener("click", () => {
+  const s = state.session;
+  if (!s || !active(s)) return;
+  if (s.forward) {
+    s.forward();
+    s.forward = null;
+    return;
+  }
+  const port = forwardPort.valueAsNumber;
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    forwardStatus.textContent = "Enter a guest port from 1 to 65535.";
+    return;
+  }
+  forwardButton.textContent = "Stop forwarding";
+  forwardStatus.textContent = "Opening local forward…";
+  s.forward = forwardGuestPort(s.vm, port, (url) => {
+    forwardLink.hidden = !url;
+    if (url) forwardLink.href = url;
+    else {
+      forwardLink.removeAttribute("href");
+      s.forward = null;
+      forwardButton.textContent = "Forward guest port";
+    }
+    forwardStatus.textContent = url
+      ? "Open the running app in a separate local origin."
+      : "Forward closed.";
+  });
+});
 
 function active(s) {
   return state.session === s && state.phase === "running";
@@ -222,6 +274,7 @@ function cleanPreview(s) {
 function finish(s, result) {
   if (state.session !== s) return;
   s.devSetup?.abort();
+  s.forward?.();
   s.release?.();
   cleanPreview(s);
   state.session = null;
@@ -400,6 +453,7 @@ async function stopSession() {
     return;
   }
   state.phase = "stopping";
+  s.forward?.();
   setStatus("Flushing the guest disk and stopping Debian…");
   renderControls();
   cleanPreview(s);
