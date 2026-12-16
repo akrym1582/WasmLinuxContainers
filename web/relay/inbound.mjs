@@ -23,8 +23,7 @@ export function attachInbound(workspace, getOrigin) {
       !origin ||
       req.socket.remoteAddress !== host ||
       req.headers.host !== new URL(origin).host ||
-      req.headers.origin !== origin ||
-      req.headers["sec-fetch-site"] !== "same-origin"
+      req.headers.origin !== origin
     ) {
       socket.destroy();
       return;
