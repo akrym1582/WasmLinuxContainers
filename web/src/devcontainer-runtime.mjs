@@ -200,7 +200,10 @@ JSON
       set -eu
       umask 077
       if [ -f "$1/.wlc-devcontainer-v1" ]; then
-        test ! -L "$1" && test ! -L "$1/src" && test -d "$1/src"
+        if [ -L "$1" ] || [ -L "$1/src" ] || [ ! -d "$1/src" ]; then
+          echo 'The saved Dev Container source is not a regular directory' >&2
+          exit 1
+        fi
         exit 0
       fi
       if [ -e "$1" ] || [ -L "$1" ]; then
