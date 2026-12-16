@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("packaged Chromium Debian forwards HTTP and Vite HMR on an isolated origin", async ({
+test("packaged Chromium Debian independently forwards Vite and an API with outbound disabled", async ({
   page,
   context,
   request,
@@ -15,6 +15,7 @@ test("packaged Chromium Debian forwards HTTP and Vite HMR on an isolated origin"
   await expect(page.locator("#status")).toContainText("Debian is running", {
     timeout: 45_000,
   });
+  await expect(page.locator("#network-pill")).toHaveText("Guest network off");
   await page.getByRole("button", { name: "Set up React/Vite" }).click();
   await expect(
     page.getByRole("button", { name: "Build React preview" }),
@@ -28,11 +29,52 @@ test("packaged Chromium Debian forwards HTTP and Vite HMR on an isolated origin"
   await run(
     'cd react && PATH="$PWD/.node/bin:$PATH" CHOKIDAR_USEPOLLING=true CHOKIDAR_INTERVAL=300 npm run dev -- --host 127.0.0.1 > /tmp/wlc-hmr.log 2>&1 &',
   );
-  await page.getByRole("button", { name: "Forward guest port" }).click();
-  const link = page.getByRole("link", { name: "Open forwarded app" });
-  await expect(link).toBeVisible();
+  await run(
+    `~/workspace/react/.node/bin/node -e 'require("node:http").createServer((_req,res)=>res.end("second guest API")).listen(3001,"127.0.0.1")' > /tmp/wlc-api.log 2>&1 &`,
+  );
+  const portInput = page.getByRole("spinbutton", {
+    name: "Guest port",
+    exact: true,
+  });
+  const forward = async (port) => {
+    await portInput.fill(String(port));
+    await page
+      .getByRole("button", { name: "Forward guest port", exact: true })
+      .click();
+    const item = page.locator(`[data-guest-port="${port}"]`).getByRole("link");
+    await expect(item).toBeVisible();
+    return item;
+  };
+  const link = await forward(5173);
+  const api = await forward(3001);
+  const apiUrl = await api.getAttribute("href");
+  await expect
+    .poll(async () => (await request.get(apiUrl)).text())
+    .toBe("second guest API");
+  await forward(3333);
+  await forward(3334);
+  await portInput.fill("3335");
+  await page
+    .getByRole("button", { name: "Forward guest port", exact: true })
+    .click();
+  await expect(
+    page.getByText("Stop a forward before opening a fifth."),
+  ).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: "Stop forwarding guest port 3333",
+      exact: true,
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Stop forwarding guest port 3334",
+      exact: true,
+    })
+    .click();
   const url = await link.getAttribute("href");
   expect(new URL(url).origin).not.toBe(new URL(page.url()).origin);
+  expect(new URL(url).origin).not.toBe(new URL(apiUrl).origin);
   await expect
     .poll(async () => (await request.get(url)).status(), { timeout: 30_000 })
     .toBe(200);
@@ -64,7 +106,12 @@ test("packaged Chromium Debian forwards HTTP and Vite HMR on an isolated origin"
       await request.get(url, { headers: { Origin: "http://example.org" } })
     ).status(),
   ).toBe(403);
-  await page.getByRole("button", { name: "Stop forwarding" }).click();
+  await page
+    .getByRole("button", {
+      name: "Stop forwarding guest port 5173",
+      exact: true,
+    })
+    .click();
   await expect(link).toBeHidden();
   await expect
     .poll(async () => {
@@ -76,5 +123,29 @@ test("packaged Chromium Debian forwards HTTP and Vite HMR on an isolated origin"
       }
     })
     .toBe(true);
-  await page.getByRole("button", { name: "Stop Debian", exact: true }).click();
+  expect(await (await request.get(apiUrl)).text()).toBe("second guest API");
+  const reopenedUrl = await (await forward(5173)).getAttribute("href");
+  expect(reopenedUrl).not.toBe(url);
+  expect((await request.get(reopenedUrl)).status()).toBe(200);
+  await page.reload();
+  await expect
+    .poll(async () => {
+      try {
+        await request.get(apiUrl, { timeout: 1000 });
+        return false;
+      } catch {
+        return true;
+      }
+    })
+    .toBe(true);
+  await expect
+    .poll(async () => {
+      try {
+        await request.get(reopenedUrl, { timeout: 1000 });
+        return false;
+      } catch {
+        return true;
+      }
+    })
+    .toBe(true);
 });

@@ -160,7 +160,13 @@ The VSIX-launched workspace can forward a guest web server without enabling
 outbound networking. In the Debian terminal, start the server listening on
 guest loopback (for example, run Vite with `--host 127.0.0.1` on port 5173).
 Enter its port and click **Forward guest port**, then **Open forwarded app**.
+Repeat for another guest port (for example a Vite frontend and API) to run up
+to four forwards at once. Each has a separate temporary local address. For
+browser JavaScript that needs the API, prefer your development server's
+same-origin proxy, such as Vite forwarding `/api` within Debian. Pages on
+one forwarded origin cannot make arbitrary requests to another.
 This opens a separate local origin with a temporary port and forwards HTTP and
-WebSocket traffic. Stop forwarding or stop Debian to close that port. Do not
+WebSocket traffic. Stop individual forwards from the list, or stop Debian
+or reload the workspace to close them all. Do not
 run untrusted applications. This feature does not expose the app to the LAN or
 Internet, does not share browser cookies, and is unavailable on static hosting.
