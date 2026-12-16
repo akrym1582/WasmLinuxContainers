@@ -72,7 +72,13 @@ class TestBrowserReleaseGate(unittest.TestCase):
         for key in gate.EVIDENCE:
             f = source / key
             f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text("synthetic " + key, encoding="utf-8")
+            text = "synthetic " + key
+            if key == "release/CORRESPONDING-SOURCE.md":
+                text += "\n" + "\n".join(
+                    f"[{name}]({gate.expected_download(self.version, name)})"
+                    for name in gate.asset_names(self.version) if name.endswith(".tar.gz")
+                )
+            f.write_text(text, encoding="utf-8")
             self.record["evidence"][key] = gate.digest(f)
         (source / "package.json").write_text('{"version":"0.0.2"}', encoding="utf-8")
         subprocess.run(["git", "init", "-q", str(source)], check=True)
@@ -89,6 +95,20 @@ class TestBrowserReleaseGate(unittest.TestCase):
         (source / "THIRD-PARTY-NOTICES.md").write_text("different", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "changed reviewed browser evidence"):
             gate.verify_evidence(self.record, source)
+
+    def test_source_instructions_require_both_exact_public_links(self):
+        release = self.root / "release"
+        release.mkdir()
+        instructions = release / "CORRESPONDING-SOURCE.md"
+        links = [
+            f"[{name}]({gate.expected_download(self.version, name)})"
+            for name in gate.asset_names(self.version) if name.endswith(".tar.gz")
+        ]
+        instructions.write_text("\n".join(links), encoding="utf-8")
+        gate.verify_source_instructions(self.record, self.root)
+        instructions.write_text(links[0], encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "must link to the exact public source asset"):
+            gate.verify_source_instructions(self.record, self.root)
 
     def test_payload_rejects_embedded_review_control_even_if_digest_matches(self):
         out = self.root / "payload"
