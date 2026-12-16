@@ -1,6 +1,15 @@
 import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
-import { cp, mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
+import { constants, createReadStream } from "node:fs";
+import {
+  copyFile,
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -22,6 +31,40 @@ function run(cmd, args, cwd = temp) {
   });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`${cmd} failed (${result.status})`);
+}
+
+async function preserveRolldownArm64Notice(project) {
+  const nodeModules = join(project, "node_modules");
+  const jsPackage = join(nodeModules, "rolldown");
+  const nativePackage = join(nodeModules, "@rolldown/binding-linux-arm64-gnu");
+  for (const path of [jsPackage, nativePackage]) {
+    const manifest = JSON.parse(
+      await readFile(join(path, "package.json"), "utf8"),
+    );
+    if (manifest.version !== "1.5.0") {
+      throw new Error(
+        "Review the Rolldown native notice for the new package version.",
+      );
+    }
+  }
+  // The 1.5.0 npm binding does not ship its own LICENSE. Its npm
+  // provenance and the JS package point to the same exact Rolldown source.
+  const license = join(jsPackage, "LICENSE");
+  const sha = createHash("sha256")
+    .update(await readFile(license))
+    .digest("hex");
+  if (
+    sha !== "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734"
+  ) {
+    throw new Error(
+      "The original Rolldown source license did not match the reviewed bytes.",
+    );
+  }
+  await copyFile(
+    license,
+    join(nativePackage, "LICENSE"),
+    constants.COPYFILE_EXCL,
+  );
 }
 
 try {
@@ -69,6 +112,7 @@ try {
     ],
     project,
   );
+  await preserveRolldownArm64Notice(project);
   await mkdir(output, { recursive: true });
   candidate = join(output, `.react-starter-${process.pid}.part`);
   const stableTar =

@@ -5,6 +5,7 @@ import csv
 import hashlib
 import io
 import json
+import tarfile
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -77,6 +78,8 @@ with ZipFile(package) as archive:
     for name in ("redistribution.json", "browser-redistribution.json", "browser-source-inputs.json"):
         if "extension/release/" + name in entries:
             raise SystemExit("The VSIX must not embed release review controls: " + name)
+    if "extension/docs/audit/browser-source-inputs-draft.json" in entries:
+        raise SystemExit("The VSIX must not embed the source audit draft")
     if any(path.startswith("extension/offline-assets/") for path in entries):
         raise SystemExit("Offline-only assets must not be in the combined VSIX")
     if archive.testzip() is not None:
@@ -118,6 +121,25 @@ with ZipFile(package) as archive:
         with archive.open(notices + row["package"] + ".copyright") as contents:
             if hashlib.file_digest(contents, "sha256").hexdigest() != row["copyright_sha256"]:
                 raise SystemExit("Docker package notice hash mismatch: " + row["package"])
+    starter_notices = {
+        "project/node_modules/rolldown/LICENSE": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734",
+        "project/node_modules/@rolldown/binding-linux-arm64-gnu/LICENSE": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734",
+        "project/node_modules/lightningcss-linux-arm64-gnu/LICENSE": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
+    }
+    found_notices = set()
+    with archive.open("extension/out/browser-web/react-starter.tgz") as contents:
+        with tarfile.open(fileobj=contents, mode="r|gz") as starter:
+            for member in starter:
+                if member.name not in starter_notices:
+                    continue
+                if not member.isfile() or member.name in found_notices:
+                    raise SystemExit("Invalid or duplicate React starter notice: " + member.name)
+                with starter.extractfile(member) as notice:
+                    if hashlib.file_digest(notice, "sha256").hexdigest() != starter_notices[member.name]:
+                        raise SystemExit("React starter notice hash mismatch: " + member.name)
+                found_notices.add(member.name)
+    if found_notices != set(starter_notices):
+        raise SystemExit("Missing original React starter native notices")
     manifest = json.loads(archive.read("extension/package.json"))
     commands = {command["command"] for command in manifest["contributes"]["commands"]}
     if missing_commands := required_commands - commands:

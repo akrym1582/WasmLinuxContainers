@@ -22,3 +22,5 @@ GitHub Actions の **Verify browser VSIX candidate** を実行すると、Linux 
 **Verify reviewed browser release payload** は `main` でのみ、レビュー済みのブラウザ版専用記録 `release/browser-redistribution.json` がある場合に検証を進めます（記録は未作成）。その記録が指定するソースを取り出し、VSIX と Debian／その他の対応ソースの2アーカイブを再構築し、事前にレビューしたサイズ・SHA-256 と照合します。旧標準版の配布記録は使えません。このワークフローにアップロード、タグ作成、公開権限はありません。
 
 [ブラウザ版の公開検証設計](audit/browser-release-design.md)に記録形式と残条件を説明しています。[unkernel のバイナリと対応ソースの監査](audit/unkernel-sources.md)も参照してください。
+
+[React/Vite の Node/npm とネイティブ依存の監査](audit/react-native-sources.md)と[非 Debian のソース候補一覧](https://github.com/akrym1582/WasmLinuxContainers/blob/main/docs/audit/browser-source-inputs-draft.json)は公開レビューの候補資料です。候補一覧は公開用レコードと別形式であり、確認済みの配布承認には使えません。
