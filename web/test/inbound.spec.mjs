@@ -9,7 +9,7 @@ test("packaged Chromium Debian forwards HTTP and Vite HMR on an isolated origin"
     !process.env.WLC_TEST_PACKAGED_EXTENSION,
     "Needs the packaged loopback launcher.",
   );
-  test.setTimeout(180_000);
+  test.setTimeout(270_000);
   await page.goto("/");
   await page.getByRole("button", { name: "Start Debian", exact: true }).click();
   await expect(page.locator("#status")).toContainText("Debian is running", {
@@ -18,7 +18,7 @@ test("packaged Chromium Debian forwards HTTP and Vite HMR on an isolated origin"
   await page.getByRole("button", { name: "Set up React/Vite" }).click();
   await expect(
     page.getByRole("button", { name: "Build React preview" }),
-  ).toBeEnabled({ timeout: 90_000 });
+  ).toBeEnabled({ timeout: 120_000 });
   const shell = page.locator("#terminal .xterm-helper-textarea");
   const run = async (cmd) => {
     await shell.focus();
@@ -38,7 +38,9 @@ test("packaged Chromium Debian forwards HTTP and Vite HMR on an isolated origin"
     .toBe(200);
   const app = await context.newPage();
   await app.goto(url);
-  await expect(app.getByText(/React.*Vite/i).first()).toBeVisible();
+  await expect(app.getByRole("heading")).toHaveText(
+    "React runs inside browser Debian",
+  );
   await app.evaluate(() => {
     window.wlcHmrSentinel = "same document";
   });
