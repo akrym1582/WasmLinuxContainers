@@ -46,6 +46,7 @@ jobs:
             foreach ($item in 'out/extension.js','out/docker-terminal.mjs','guest/setup-docker.sh','node_modules/unkernel/dist/cli.mjs','node_modules/unkernel/dist/unkernel.wasm') {
               if (!$zip.GetEntry("extension/$item").Length) { throw "Missing $item" }
             }
+            if ($zip.Entries | Where-Object { $_.FullName -like "extension/web/*" }) { throw "The browser app must not be bundled in the VSIX" }
           } finally { $zip.Dispose() }
       - name: Install VSIX in an isolated Windows profile
         if: runner.os == 'Windows' && inputs.boot

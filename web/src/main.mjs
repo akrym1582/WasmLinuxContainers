@@ -1,0 +1,502 @@
+import { Terminal } from "@xterm/xterm";
+import { FitAddon } from "@xterm/addon-fit";
+import "@xterm/xterm/css/xterm.css";
+import "./style.css";
+import {
+  bootLinux,
+  browserPrerequisite,
+  initializeWorkspace,
+  lockWorkspace,
+  openShell,
+  readSource,
+  saveSource,
+  startSampleServer,
+} from "./linux.mjs";
+import { makePassivePreview, readGuestPreview } from "./preview.mjs";
+import {
+  buildReact,
+  makeReactPreview,
+  reactReady,
+  setupReact,
+} from "./react.mjs";
+
+const get = (id) => document.getElementById(id);
+const {
+  start,
+  stop,
+  status,
+  terminal,
+  shell,
+  source,
+  save,
+  reload,
+  preview,
+  serve,
+  refresh,
+} = Object.fromEntries(
+  [
+    "start",
+    "stop",
+    "status",
+    "terminal",
+    "shell",
+    "source",
+    "save",
+    "reload",
+    "preview",
+    "serve",
+    "refresh",
+  ].map((id) => [id, get(id)]),
+);
+const previewStatus = get("preview-status");
+const filePicker = get("file-picker");
+const setupButton = get("setup-react");
+const buildButton = get("build-react");
+const unsupported = browserPrerequisite();
+const term = new Terminal({
+  disableStdin: true,
+  cursorBlink: true,
+  fontSize: 13,
+  scrollback: 2000,
+  theme: { background: "#111429", foreground: "#eeeaff", cursor: "#c6b2ff" },
+});
+const fit = new FitAddon();
+term.loadAddon(fit);
+term.open(terminal);
+term.writeln("Start Debian to open a shell.");
+
+const state = {
+  phase: "idle",
+  file: "index.html",
+  session: null,
+  fileBusy: false,
+  dirty: false,
+};
+const failureMessage = (error) =>
+  error instanceof Error ? error.message : String(error);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function setStatus(text, error = false) {
+  status.textContent = text;
+  status.classList.toggle("error", error);
+}
+
+function renderControls() {
+  const running = state.phase === "running";
+  const s = state.session;
+  start.disabled = !!unsupported || state.phase !== "idle";
+  stop.disabled =
+    state.fileBusy || (state.phase !== "starting" && state.phase !== "running");
+  source.readOnly = !running || state.fileBusy;
+  source.disabled = !running && !source.value;
+  reload.disabled = !running || state.fileBusy;
+  save.disabled = !running || state.fileBusy || !state.dirty;
+  shell.disabled = !running || !!s?.opening;
+  serve.disabled = !running || state.fileBusy || !!s?.server || !!s?.serving;
+  refresh.disabled = !running || state.fileBusy || !!s?.previewAbort;
+  filePicker.disabled = !running || state.fileBusy;
+  for (const option of filePicker.options)
+    option.disabled = option.value !== "index.html" && !s?.react;
+  setupButton.disabled =
+    !running ||
+    !!s?.previewAbort ||
+    state.fileBusy ||
+    !!s?.react ||
+    state.dirty;
+  buildButton.disabled =
+    !running || !!s?.previewAbort || state.fileBusy || !s?.react || state.dirty;
+  term.options.disableStdin = !running || !s?.pty;
+}
+
+function active(s) {
+  return state.session === s && state.phase === "running";
+}
+
+function cleanPreview(s) {
+  s.previewAbort?.abort();
+  preview.removeAttribute("srcdoc");
+  preview.setAttribute("sandbox", "");
+  previewStatus.textContent =
+    "Preview renders basic HTML only. Scripts and linked resources aren't run.";
+}
+
+function finish(s, result) {
+  if (state.session !== s) return;
+  s.release?.();
+  cleanPreview(s);
+  state.session = null;
+  state.phase = "idle";
+  state.fileBusy = false;
+  if (s.failure) {
+    setStatus(s.failure, true);
+  } else if (s.cancelled) {
+    setStatus("Start cancelled.");
+  } else if (!result || (result.kind === "halt" && result.code === 0)) {
+    setStatus(
+      state.dirty
+        ? "Debian stopped. This editor still has unsaved changes; copy them before restarting."
+        : "Debian stopped. Saved files stay in this browser.",
+    );
+  } else {
+    setStatus(`Debian stopped: ${result.reason ?? result.kind}.`, true);
+  }
+  term.writeln("\r\n[Debian stopped]");
+  renderControls();
+}
+
+function drain(pty, write) {
+  void pty.output.pipeTo(new WritableStream({ write })).catch(() => {
+    // Closing the VM or switching the shell can end the transport mid-read.
+  });
+}
+
+async function replaceShell(s) {
+  if (s.opening) return;
+  s.opening = true;
+  renderControls();
+  const previous = s.pty;
+  s.pty = null;
+  try {
+    if (previous) await previous.close();
+    fit.fit();
+    const pty = await openShell(s.vm, term.cols, term.rows);
+    if (
+      state.session !== s ||
+      s.controller.signal.aborted ||
+      state.phase === "stopping"
+    ) {
+      await pty.close();
+      return;
+    }
+    s.pty = pty;
+    drain(pty, (chunk) => {
+      if (state.session === s && s.pty === pty)
+        return new Promise((done) => term.write(chunk, done));
+    });
+    void pty.ended
+      .catch(() => {})
+      .finally(() => {
+        if (state.session !== s || s.pty !== pty) return;
+        s.pty = null;
+        term.writeln("\r\n[Shell exited. Choose New shell to reopen it.]");
+        renderControls();
+      });
+  } finally {
+    s.opening = false;
+    renderControls();
+  }
+}
+
+async function startSession() {
+  if (state.phase !== "idle" || unsupported) return;
+  if (
+    state.dirty &&
+    !confirm(
+      "Discard the unsaved editor changes and reopen the saved disk file?",
+    )
+  )
+    return;
+  const s = { controller: new AbortController(), input: Promise.resolve() };
+  state.session = s;
+  state.phase = "starting";
+  setStatus("Opening a private disk and booting Debian…");
+  renderControls();
+  try {
+    s.release = await lockWorkspace();
+    s.controller.signal.throwIfAborted();
+    const signal = AbortSignal.any([
+      s.controller.signal,
+      AbortSignal.timeout(90_000),
+    ]);
+    s.vm = await bootLinux(({ stage }) => {
+      if (state.session === s && state.phase === "starting")
+        setStatus(`Booting Debian… ${stage}`);
+    }, signal);
+    void s.vm.exited.then(
+      (result) => finish(s, result),
+      (error) => {
+        s.failure = failureMessage(error);
+        finish(s);
+      },
+    );
+    s.controller.signal.throwIfAborted();
+    const arch = await initializeWorkspace(s.vm);
+    s.controller.signal.throwIfAborted();
+    s.react = await reactReady(s.vm);
+    const saved = await readSource(s.vm);
+    s.controller.signal.throwIfAborted();
+    if (state.session !== s) return;
+    showFile("index.html", saved);
+    state.dirty = false;
+    term.clear();
+    await replaceShell(s);
+    s.controller.signal.throwIfAborted();
+    if (state.session !== s) return;
+    state.phase = "running";
+    setStatus(`Debian is running (${arch}).`);
+    renderControls();
+  } catch (error) {
+    if (state.session !== s) return;
+    if (!s.cancelled) s.failure = failureMessage(error);
+    if (s.vm) {
+      await s.vm.stop().catch(() => {});
+    }
+    finish(s);
+  }
+}
+
+async function stopSession() {
+  const s = state.session;
+  if (!s || state.phase === "stopping") return;
+  if (state.phase === "starting") {
+    s.cancelled = true;
+    state.phase = "stopping";
+    setStatus("Cancelling Debian startup…");
+    renderControls();
+    s.controller.abort();
+    return;
+  }
+  state.phase = "stopping";
+  setStatus("Flushing the guest disk and stopping Debian…");
+  renderControls();
+  cleanPreview(s);
+  try {
+    if (!(await s.vm.sync({ timeout: 4_000 })))
+      s.failure = "The guest disk flush did not complete before shutdown.";
+    s.vm.write("sudo poweroff\n");
+    const halted = await Promise.race([
+      s.vm.exited,
+      sleep(8_000).then(() => null),
+    ]);
+    if (!halted && state.session === s) {
+      s.failure ??=
+        "Debian did not power off in time; it was stopped. Check your saved files on next start.";
+      await s.vm.stop();
+    }
+  } catch (error) {
+    s.failure = failureMessage(error);
+    await s.vm.stop().catch(() => {});
+    finish(s);
+  }
+}
+
+function showFile(file, value) {
+  state.file = file;
+  filePicker.value = file;
+  source.setAttribute("aria-label", `${file} source`);
+  source.value = value;
+}
+
+async function fileAction(kind, next = state.file) {
+  const s = state.session;
+  if (!s || !active(s) || state.fileBusy) return;
+  if (
+    kind !== "save" &&
+    state.dirty &&
+    !confirm("Discard the unsaved editor changes and read the disk file?")
+  ) {
+    filePicker.value = state.file;
+    return;
+  }
+  state.fileBusy = true;
+  renderControls();
+  try {
+    if (kind === "save") {
+      await saveSource(s.vm, source.value, state.file);
+    } else {
+      const saved = await readSource(s.vm, next);
+      if (!active(s)) return;
+      showFile(next, saved);
+    }
+    if (!active(s)) return;
+    state.dirty = false;
+    setStatus(
+      kind === "save"
+        ? `Saved ${state.file} to Debian's disk.`
+        : `Reloaded ${state.file} from Debian's disk.`,
+    );
+  } catch (error) {
+    if (active(s)) {
+      filePicker.value = state.file;
+      setStatus(failureMessage(error), true);
+    }
+  } finally {
+    if (active(s)) {
+      state.fileBusy = false;
+      renderControls();
+    }
+  }
+}
+
+async function refreshPreview(s, retry = false) {
+  if (!active(s) || s.previewAbort || state.fileBusy) return;
+  const controller = new AbortController();
+  s.previewAbort = controller;
+  const signal = AbortSignal.any([
+    controller.signal,
+    AbortSignal.timeout(8_000),
+  ]);
+  previewStatus.textContent = "Reading guest port 5173…";
+  renderControls();
+  try {
+    let html;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        html = await readGuestPreview(s.vm, signal);
+        break;
+      } catch (error) {
+        if (
+          !retry ||
+          attempt >= 12 ||
+          signal.aborted ||
+          (error?.code !== "ECONNREFUSED" &&
+            error?.guestCode !== "ECONNREFUSED")
+        )
+          throw error;
+        await sleep(250);
+      }
+    }
+    if (!active(s) || signal.aborted) return;
+    preview.setAttribute("sandbox", "");
+    preview.srcdoc = makePassivePreview(html);
+    previewStatus.textContent =
+      "Guest HTML loaded (scripts and linked resources disabled).";
+  } catch (error) {
+    if (!active(s)) return;
+    preview.removeAttribute("srcdoc");
+    previewStatus.textContent = `Preview unavailable: ${failureMessage(error)} Start a guest HTTP server on port 5173.`;
+  } finally {
+    if (active(s)) {
+      s.previewAbort = null;
+      renderControls();
+    }
+  }
+}
+
+async function sample() {
+  const s = state.session;
+  if (!s || !active(s) || s.server || s.serving) return;
+  s.serving = true;
+  renderControls();
+  try {
+    const pty = await startSampleServer(s.vm);
+    if (!active(s)) {
+      await pty.close();
+      return;
+    }
+    s.server = pty;
+    drain(pty, () => {});
+    void pty.ended
+      .catch(() => {})
+      .finally(() => {
+        if (!active(s) || s.server !== pty) return;
+        s.server = null;
+        renderControls();
+      });
+    await refreshPreview(s, true);
+  } catch (error) {
+    if (active(s))
+      previewStatus.textContent = `Sample server failed: ${failureMessage(error)}`;
+  } finally {
+    if (active(s)) {
+      s.serving = false;
+      renderControls();
+    }
+  }
+}
+
+async function reactAction(kind) {
+  const s = state.session;
+  if (!s || !active(s) || state.fileBusy || state.dirty || s.previewAbort)
+    return;
+  state.fileBusy = true;
+  renderControls();
+  const message = (text) => {
+    if (active(s)) previewStatus.textContent = text;
+  };
+  try {
+    if (kind === "setup") {
+      await setupReact(s.vm, message);
+      if (!active(s)) return;
+      s.react = true;
+      const saved = await readSource(s.vm, "react/src/App.jsx");
+      if (!active(s)) return;
+      showFile("react/src/App.jsx", saved);
+      setStatus("React/Vite is ready in ~/workspace/react.");
+    }
+    message("Building React with Vite inside Debian…");
+    const bundle = await buildReact(s.vm);
+    if (!active(s)) return;
+    preview.removeAttribute("srcdoc");
+    preview.setAttribute("sandbox", "allow-scripts");
+    preview.srcdoc = makeReactPreview(bundle);
+    message(
+      "React build loaded. Save changes and build again to update the preview.",
+    );
+  } catch (error) {
+    message(
+      `React ${kind === "setup" ? "setup/build" : "build"} failed: ${failureMessage(error)}`,
+    );
+  } finally {
+    if (active(s)) {
+      state.fileBusy = false;
+      renderControls();
+    }
+  }
+}
+
+start.addEventListener("click", () => void startSession());
+stop.addEventListener("click", () => void stopSession());
+save.addEventListener("click", () => void fileAction("save"));
+reload.addEventListener("click", () => void fileAction("reload"));
+filePicker.addEventListener(
+  "change",
+  () => void fileAction("reload", filePicker.value),
+);
+setupButton.addEventListener("click", () => void reactAction("setup"));
+buildButton.addEventListener("click", () => void reactAction("build"));
+source.addEventListener("input", () => {
+  state.dirty = true;
+  renderControls();
+});
+addEventListener("beforeunload", (event) => {
+  if (state.dirty) event.preventDefault();
+});
+shell.addEventListener("click", () => {
+  const s = state.session;
+  if (
+    s &&
+    active(s) &&
+    (!s.pty || confirm("Close the current shell and open a new one?"))
+  ) {
+    void replaceShell(s)
+      .then(() => term.focus())
+      .catch((error) => {
+        if (active(s)) setStatus(failureMessage(error), true);
+      });
+  }
+});
+serve.addEventListener("click", () => void sample());
+refresh.addEventListener("click", () => {
+  if (state.session) void refreshPreview(state.session);
+});
+term.onData((input) => {
+  const s = state.session;
+  const pty = s?.pty;
+  if (!s || !pty || !active(s)) return;
+  s.input = s.input
+    .then(() => {
+      if (active(s) && s.pty === pty) return pty.write(input);
+    })
+    .catch((error) => {
+      if (active(s) && s.pty === pty) setStatus(failureMessage(error), true);
+    });
+});
+term.onResize(({ cols, rows }) => state.session?.pty?.resize(cols, rows));
+new ResizeObserver(() => fit.fit()).observe(terminal);
+
+preview.srcdoc = makePassivePreview(
+  "<p>Start Debian and its sample server to preview your page here.</p>",
+);
+if (unsupported) setStatus(unsupported, true);
+renderControls();

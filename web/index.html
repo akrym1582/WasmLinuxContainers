@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wasm Linux Containers · Browser workspace</title>
+  </head>
+  <body>
+    <header class="page-head">
+      <div>
+        <div class="eyebrow">WASM LINUX CONTAINERS</div>
+        <h1>Browser workspace</h1>
+        <p>
+          Debian runs in this tab. No runtime server, relay, or local
+          installation.
+        </p>
+      </div>
+      <div class="toolbar">
+        <button id="start" class="primary">Start Debian</button>
+        <button id="stop" disabled>Stop Debian</button>
+        <a
+          class="help"
+          href="https://github.com/akrym1582/WasmLinuxContainers"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Project docs</a
+        >
+      </div>
+    </header>
+    <div class="status-bar">
+      <output id="status" role="status" aria-live="polite"
+        >Debian is not running.</output
+      >
+      <span class="pill">Guest network off</span>
+    </div>
+    <main>
+      <section class="pane editor" aria-labelledby="editor-heading">
+        <div class="pane-head">
+          <div>
+            <h2 id="editor-heading">Editor</h2>
+            <label class="note" for="file-picker">Workspace file</label>
+            <select id="file-picker" disabled>
+              <option value="index.html">index.html</option>
+              <option value="react/src/App.jsx" disabled>
+                react/src/App.jsx
+              </option>
+              <option value="react/src/main.jsx" disabled>
+                react/src/main.jsx
+              </option>
+              <option value="react/src/style.css" disabled>
+                react/src/style.css
+              </option>
+            </select>
+          </div>
+          <div class="toolbar">
+            <button id="reload" disabled>Reload file</button
+            ><button id="save" disabled>Save file</button>
+          </div>
+        </div>
+        <textarea
+          id="source"
+          aria-label="index.html source"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          disabled
+        ></textarea>
+        <p class="note">
+          Save into Debian's disk. Reload here after editing the same file in
+          the terminal.
+        </p>
+      </section>
+      <section class="pane terminal" aria-labelledby="terminal-heading">
+        <div class="pane-head">
+          <div>
+            <h2 id="terminal-heading">Linux terminal</h2>
+            <code>~/workspace</code>
+          </div>
+          <button id="shell" disabled>New shell</button>
+        </div>
+        <div id="terminal" aria-label="Debian terminal"></div>
+        <p class="note">
+          Try <code>ls</code>, <code>uname -m</code>, or run
+          <code>perl ../wlc-preview.pl</code>.
+        </p>
+      </section>
+      <section class="pane preview" aria-labelledby="preview-heading">
+        <div class="pane-head">
+          <div>
+            <h2 id="preview-heading">Preview</h2>
+            <code>Guest HTML or built React</code>
+          </div>
+          <div class="toolbar">
+            <button id="serve" disabled>Start sample server</button
+            ><button id="refresh" disabled>Refresh preview</button>
+            <button id="setup-react" disabled>Set up React/Vite</button>
+            <button id="build-react" disabled>Build React preview</button>
+          </div>
+        </div>
+        <iframe
+          id="preview"
+          sandbox
+          title="Passive preview of the guest page"
+        ></iframe>
+        <p class="note">
+          React runs your project code in a sandbox. Only build code you trust.
+        </p>
+        <p class="note" id="preview-status" role="status">
+          Preview renders basic HTML only. Scripts and linked resources aren't
+          run.
+        </p>
+      </section>
+    </main>
+    <footer>
+      Workspace is private to this site and browser profile. Keep a backup of
+      important files.
+    </footer>
+    <script type="module" src="/src/main.mjs"></script>
+  </body>
+</html>
