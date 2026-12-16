@@ -87,3 +87,11 @@ npm run probe -- --manual
 - `npm run lint:fix` で ESLint の自動修正、`npm run format` で Prettier の整形を実行します。
 - PR の作成・更新時に Windows Server（windows-latest）と Ubuntu で上記チェックを行い、VSIX を作成し拡張本体、CLI、WASM の同梱を確認します。公開やアップロードは行いません。
 - 既定ブランチにワークフローが入ったら GitHub の Actions → Extension CI → Run workflow で boot にチェックを入れると、両 OS で Debian の起動、共有、永続化と最小ゲストでの TCP 転送も試せます。初回に GitHub Releases からイメージを取得します。Windows 11 の VS Code 画面操作は対象外です。別の Docker guest smoke は Linux のパッケージ済みランチャーで初回導入と永続ディスクからの再起動を検証します。
+
+## VS Code 拡張機能の発行準備
+
+Actions → **Prepare or publish VS Code extension** を `main` で実行します。既定は準備のみです。`bump` で候補バージョン、または `retry_tag` で既存の `vX.Y.Z` タグを指定し、チェック・VSIX 作成・内容とチェックサムの確認を行います。既定では VSIX のアップロード、コミット、タグ作成、公開は行いません。
+
+外部配布は [配布チェックリスト](docs/distribution.md) の確認が完了するまでブロックされます。確認後に `publish_github` を明示すると GitHub Release に VSIX を付けられ、`publish_marketplace` も指定した場合だけ Marketplace に進みます。Marketplace の Trusted Publishing は発行元 `ymknr1582`、リポジトリ `akrym1582/WasmLinuxContainers`、ワークフロー `publish-extension.yml` に設定します。発行には PAT は不要です。
+
+タグ作成後に失敗した場合はバージョンを上げず、同じ `retry_tag` と公開先で再実行します。GitHub 側にドラフトや添付なしのリリースが残っている場合は、同じ VSIX を添付・照合してから完了します。既存添付の内容が異なる場合、自動で上書きせず、確認が必要なエラーにします。

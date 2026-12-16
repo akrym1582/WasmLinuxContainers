@@ -1,0 +1,239 @@
+name: Prepare or publish VS Code extension
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version increment for a new release
+        type: choice
+        required: true
+        default: patch
+        options: [patch, minor, major]
+      retry_tag:
+        description: Existing release tag to check or retry (for example, v0.0.2)
+        type: string
+      publish_github:
+        description: Publish to GitHub (requires the committed distribution record)
+        type: boolean
+        default: false
+      publish_marketplace:
+        description: Also publish to Visual Studio Marketplace (requires GitHub publication)
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: publish-extension
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      source: ${{ steps.release.outputs.source }}
+      tag: ${{ steps.release.outputs.tag }}
+      vsix: ${{ steps.release.outputs.vsix }}
+      checksum: ${{ steps.verify.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select immutable source
+        env:
+          RETRY_TAG: ${{ inputs.retry_tag }}
+        run: |
+          if [[ -n "$RETRY_TAG" ]]; then
+            [[ "$RETRY_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            git merge-base --is-ancestor "refs/tags/$RETRY_TAG" HEAD
+            git checkout --detach "refs/tags/$RETRY_TAG"
+          fi
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.22.3"
+          cache: npm
+
+      - name: Check that publication was reviewed for this source
+        env:
+          GITHUB_PUBLICATION: ${{ inputs.publish_github }}
+          MARKETPLACE_PUBLICATION: ${{ inputs.publish_marketplace }}
+        run: |
+          if [[ "$MARKETPLACE_PUBLICATION" == true && "$GITHUB_PUBLICATION" != true ]]; then
+            echo 'Select GitHub publication to also publish to Marketplace.' >&2
+            exit 1
+          fi
+          if [[ "$GITHUB_PUBLICATION" == true ]]; then
+            # Always use the current workflow's validator, not code from a retry tag.
+            git show "${GITHUB_SHA}:scripts/release-gate.mjs" | node --input-type=module -
+          fi
+
+      - name: Check, build and stage
+        id: release
+        env:
+          BUMP: ${{ inputs.bump }}
+          RETRY_TAG: ${{ inputs.retry_tag }}
+        run: |
+          npm ci --ignore-scripts
+          if [[ -z "$RETRY_TAG" ]]; then
+            case "$BUMP" in patch|minor|major) ;; *) exit 1 ;; esac
+            npm version "$BUMP" --no-git-tag-version --ignore-scripts
+          fi
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          [[ -z "$RETRY_TAG" || "$RETRY_TAG" == "$tag" ]]
+          vsix="wasm-linux-containers-$version.vsix"
+          source=$(git rev-parse HEAD)
+          mkdir -p "$RUNNER_TEMP/release"
+          npm run format:check
+          npm run lint
+          npm run package -- --out "$RUNNER_TEMP/release/$vsix"
+          cp package.json package-lock.json "$RUNNER_TEMP/release/"
+          printf 'source=%s\ntag=%s\nvsix=%s\n' "$source" "$tag" "$vsix" >> "$GITHUB_OUTPUT"
+
+      - name: Verify staged VSIX
+        id: verify
+        env:
+          VSIX: ${{ steps.release.outputs.vsix }}
+          GITHUB_PUBLICATION: ${{ inputs.publish_github }}
+          MARKETPLACE_PUBLICATION: ${{ inputs.publish_marketplace }}
+        run: |
+          package="$RUNNER_TEMP/release/$VSIX"
+          # A retry may run on a different machine, but the ZIP must have the same
+          # bytes before we accept an existing uploaded VSIX.
+          git show "${GITHUB_SHA}:scripts/normalize-vsix.py" | python3 - "$package"
+          for path in out/extension.js node_modules/unkernel/dist/{cli.mjs,unkernel.wasm}; do
+            unzip -t "$package" "extension/$path"
+          done
+          if node -e "process.exit(require('./package.json').contributes.commands.some(c => c.command === 'wasmLinuxContainers.startDocker') ? 0 : 1)"; then
+            unzip -t "$package" extension/out/docker-terminal.mjs extension/guest/setup-docker.sh
+          fi
+          if [[ "$GITHUB_PUBLICATION" == true ]]; then
+            for path in LICENSE THIRD-PARTY-NOTICES.md release/CORRESPONDING-SOURCE.md; do
+              unzip -p "$package" "extension/$path" | cmp - "$path"
+            done
+          fi
+          if [[ "$MARKETPLACE_PUBLICATION" == true ]]; then
+            node -e "const p = require('./package.json'); if (p.publisher + '.' + p.name !== 'ymknr1582.wasm-linux-containers') throw Error('Unexpected Marketplace extension ID')"
+          fi
+          cd "$RUNNER_TEMP/release"
+          sha256sum "$VSIX" package.json package-lock.json > checksums.sha256
+          checksum=$(sha256sum checksums.sha256 | cut -d' ' -f1)
+          echo "checksum=$checksum" >> "$GITHUB_OUTPUT"
+          printf '### Verified locally on the runner\n\n`%s`\n\n```\n' "$VSIX" >> "$GITHUB_STEP_SUMMARY"
+          cat checksums.sha256 >> "$GITHUB_STEP_SUMMARY"
+          printf '```\n' >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$GITHUB_PUBLICATION" != true ]]; then
+            echo 'Preparation only: no VSIX uploaded, no version commit, no tags, no publication.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Pass the verified payload to the requested publishing jobs
+        if: inputs.publish_github
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-release-payload
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 1
+
+  github-release:
+    if: inputs.publish_github
+    needs: prepare
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-release-payload
+          path: ${{ runner.temp }}/release
+
+      - name: Verify the transferred payload
+        working-directory: ${{ runner.temp }}/release
+        env:
+          CHECKSUM: ${{ needs.prepare.outputs.checksum }}
+        run: |
+          printf '%s  checksums.sha256\n' "$CHECKSUM" | sha256sum -c -
+          sha256sum -c checksums.sha256
+
+      - name: Commit version and tag together
+        if: inputs.retry_tag == ''
+        env:
+          SOURCE: ${{ needs.prepare.outputs.source }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          # Never release changed main or move an existing tag.
+          [[ "$(git rev-parse HEAD)" == "$SOURCE" ]]
+          [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$SOURCE" ]]
+          cp "$RUNNER_TEMP/release/"{package.json,package-lock.json} .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "chore: release $TAG"
+          git tag "$TAG"
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$TAG"
+
+      - name: Complete and verify the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VSIX: ${{ needs.prepare.outputs.vsix }}
+          RETRY_TAG: ${{ inputs.retry_tag }}
+          SOURCE: ${{ needs.prepare.outputs.source }}
+        run: |
+          if [[ -n "$RETRY_TAG" ]]; then
+            [[ "$(git rev-parse "refs/tags/$TAG^{commit}")" == "$SOURCE" ]]
+          fi
+          bash scripts/ensure-github-release.sh "$TAG" "$RUNNER_TEMP/release/$VSIX"
+
+  marketplace:
+    if: inputs.publish_marketplace
+    needs: [prepare, github-release]
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.prepare.outputs.source }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.22.3"
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-release-payload
+          path: ${{ runner.temp }}/release
+      - name: Verify the transferred payload
+        working-directory: ${{ runner.temp }}/release
+        env:
+          CHECKSUM: ${{ needs.prepare.outputs.checksum }}
+        run: |
+          printf '%s  checksums.sha256\n' "$CHECKSUM" | sha256sum -c -
+          sha256sum -c checksums.sha256
+      - name: Install locked publishing CLI without scripts
+        run: npm ci --ignore-scripts
+      - name: Publish the verified VSIX with OIDC
+        env:
+          VSIX: ${{ needs.prepare.outputs.vsix }}
+          RETRY_TAG: ${{ inputs.retry_tag }}
+        run: |
+          args=(--oidc --packagePath "$RUNNER_TEMP/release/$VSIX")
+          if [[ -n "$RETRY_TAG" ]]; then
+            args+=(--skip-duplicate)
+          fi
+          ./node_modules/.bin/vsce publish "${args[@]}"
