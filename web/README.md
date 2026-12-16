@@ -121,3 +121,14 @@ npm run test:e2e
 ```
 
 For an existing JSPI-compatible Chromium binary, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. The test serves real build output from localhost and boots real Debian, then checks file edits, a shell write, safe preview, multi-tab exclusion and persistence after a page reload. A second test installs and builds in the real guest, interacts with React, edits and rebuilds a component, checks a Vite error, and verifies the source persists. The tests block external browser requests.
+
+## Open a running guest app locally
+
+The VSIX-launched workspace can forward a guest web server without enabling
+outbound networking. In the Debian terminal, start the server listening on
+guest loopback (for example, run Vite with `--host 127.0.0.1` on port 5173).
+Enter its port and click **Forward guest port**, then **Open forwarded app**.
+This opens a separate local origin with a temporary port and forwards HTTP and
+WebSocket traffic. Stop forwarding or stop Debian to close that port. Do not
+run untrusted applications. This feature does not expose the app to the LAN or
+Internet, does not share browser cookies, and is unavailable on static hosting.

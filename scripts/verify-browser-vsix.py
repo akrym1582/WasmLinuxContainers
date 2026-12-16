@@ -27,6 +27,7 @@ required = {
     "extension/node_modules/unkernel/dist/unkernel.wasm",
     "extension/out/browser-relay/policy.mjs",
     "extension/out/browser-relay/server.mjs",
+    "extension/out/browser-relay/inbound.mjs",
     "extension/out/browser-web/index.html",
     "extension/out/browser-web/licenses/xterm.txt",
     "extension/out/browser-web/licenses/xterm-addon-fit.txt",

@@ -83,7 +83,7 @@ jobs:
           WLC_RELAY_ALLOW: ""
         run: |
           export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
-          npm run test:e2e -- test/browser.spec.mjs test/react.spec.mjs
+          npm run test:e2e -- test/browser.spec.mjs test/react.spec.mjs test/inbound.spec.mjs
       - name: Verify the Docker Hub Dev Container through the packaged relay
         env:
           WLC_TEST_DEVCONTAINER: "1"
