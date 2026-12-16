@@ -10,7 +10,7 @@ test("real ARM64 Dev Container builds the saved React source", async ({
   context,
   baseURL,
 }) => {
-  test.setTimeout(360_000);
+  test.setTimeout(420_000);
   const external = [];
   await context.route("**/*", (route) => {
     const url = route.request().url();
@@ -29,9 +29,31 @@ test("real ARM64 Dev Container builds the saved React source", async ({
     "Debian is running (aarch64).",
     { timeout: 60_000 },
   );
-  await page
-    .getByRole("button", { name: "Start React Dev Container", exact: true })
-    .click();
+  const startContainer = page.getByRole("button", {
+    name: "Start React Dev Container",
+    exact: true,
+  });
+  const terminal = page.locator("#terminal");
+  async function typeCommand(command) {
+    await page.locator("#terminal .xterm-helper-textarea").focus();
+    await page.keyboard.type(command);
+    await page.keyboard.press("Enter");
+  }
+  const lab = "/tmp/wlc-browser-devcontainer";
+  await typeCommand(
+    `sudo mkdir -p ${lab} && sudo mount -t tmpfs -o size=1m wlc-test-existing ${lab} && printf "EXISTING_%s_READY\\n" MOUNT`,
+  );
+  await expect(terminal).toContainText("EXISTING_MOUNT_READY");
+  await startContainer.click();
+  await expect(page.locator("#preview-status")).toContainText(
+    "Docker workspace already mounted",
+    { timeout: 90_000 },
+  );
+  await typeCommand(
+    `sudo umount ${lab} && printf "EXISTING_%s_PRESERVED\\n" MOUNT`,
+  );
+  await expect(terminal).toContainText("EXISTING_MOUNT_PRESERVED");
+  await startContainer.click();
   await expect
     .poll(
       async () => {

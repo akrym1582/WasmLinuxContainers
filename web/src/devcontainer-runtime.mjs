@@ -149,7 +149,7 @@ function logProcess(pty, limit = 4096) {
   return { stream, text: () => text };
 }
 
-async function prepareVm(vm, engineBytes, signal) {
+async function prepareVm(vm, engineBytes, mountSource, signal) {
   const { MemoryFs } = await loadSdk();
   const fs = new MemoryFs({
     "engine.tgz": engineBytes,
@@ -170,9 +170,10 @@ async function prepareVm(vm, engineBytes, signal) {
     const script = `
       set -eu
       umask 022
+      test ! -L "$1"
       mkdir -p "$1"
       if mountpoint -q "$1"; then echo 'Docker workspace already mounted' >&2; exit 1; fi
-      mount -t tmpfs -o size=1240m,mode=0755 tmpfs "$1"
+      mount -t tmpfs -o size=1240m,mode=0755 "$6" "$1"
       mkdir -p "$2" "$3" "$1/docker-config"
       chmod 0700 "$1/docker-config"
       tar -xzf "$4/engine.tgz" -C "$2"
@@ -192,7 +193,7 @@ JSON
     await root(
       vm,
       "sh",
-      ["-ec", script, "wlc", LAB, ENGINE, PROJECT, ASSETS, CRUN],
+      ["-ec", script, "wlc", LAB, ENGINE, PROJECT, ASSETS, CRUN, mountSource],
       signal,
       120_000,
     );
@@ -254,12 +255,16 @@ export async function stopDevContainer(vm, session) {
       [
         "-ec",
         `
-      if [ "$(readlink /usr/bin/crun || true)" = "$1" ]; then rm /usr/bin/crun; fi
-      if mountpoint -q "$2"; then umount "$2"; fi
+      actual=$(findmnt -n -o SOURCE --mountpoint "$2" 2>/dev/null || true)
+      if [ "$actual" = "$3" ]; then
+        if [ "$(readlink /usr/bin/crun || true)" = "$1" ]; then rm /usr/bin/crun; fi
+        umount "$2"
+      fi
     `,
         "wlc",
         CRUN,
         LAB,
+        session.mountSource,
       ],
       signal,
       5_000,
@@ -305,7 +310,10 @@ export async function openDevContainer(vm, session, status, signal) {
   const bytes = await archiveBytes(manifest, fetchSignal);
   status("Preparing an ephemeral Docker Engine inside Debian…");
   session.prepared = true;
-  await prepareVm(vm, bytes, signal);
+  // The kernel records this random source atomically when mount succeeds.
+  // Cleanup must not tear down a pre-existing mount if setup is rejected.
+  session.mountSource = "wlc-" + crypto.randomUUID();
+  await prepareVm(vm, bytes, session.mountSource, signal);
   session.daemon = await vm.spawn(
     `${ENGINE}/usr/sbin/dockerd`,
     ["--config-file", `${LAB}/daemon.json`],
