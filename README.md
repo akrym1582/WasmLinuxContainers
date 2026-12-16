@@ -47,5 +47,5 @@ npm run probe -- --manual
 
 - `npm run check` で整形チェック、ESLint、TypeScript ビルド、単体テストを実行します。
 - `npm run lint:fix` で ESLint の自動修正、`npm run format` で Prettier の整形を実行します。
-- push と PR では Windows Server（windows-latest）と Ubuntu で上記チェックを行い、VSIX を作成し拡張本体、CLI、WASM の同梱を確認します。公開やアップロードは行いません。
+- PR の作成・更新時に Windows Server（windows-latest）と Ubuntu で上記チェックを行い、VSIX を作成し拡張本体、CLI、WASM の同梱を確認します。公開やアップロードは行いません。
 - 既定ブランチにワークフローが入ったら GitHub の Actions → Extension CI → Run workflow で boot にチェックを入れると、両 OS で Debian の起動、共有、永続化と最小ゲストでの TCP 転送も試せます。初回に GitHub Releases からイメージを取得します。Windows 11 の VS Code 画面操作や Docker は対象外です。
