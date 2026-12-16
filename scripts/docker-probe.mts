@@ -7,7 +7,28 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { dockerLaunchArgs } from "../out/docker.js";
 
-const runner = resolve(process.argv[2] ?? "out/docker-terminal.mjs");
+const [, , path, option] = process.argv;
+const runner = resolve(path ?? "out/docker-terminal.mjs");
+if (option !== undefined && option !== "--git")
+  throw Error("Usage: docker-probe.mts [runner] [--git]");
+const verifyGit = option === "--git";
+const seed = [
+  'git -c init.defaultBranch=main init --bare "$HOME/wlc-origin.git"',
+  'git clone "$HOME/wlc-origin.git" "$HOME/wlc-checkout"',
+  'cd "$HOME/wlc-checkout"',
+  'printf "desktop fixture\\n" > example.txt',
+  "git add example.txt",
+  'git -c user.name="WLC Fixture" -c user.email=fixture@example.invalid commit -m fixture',
+  "git push origin HEAD:main",
+  'test "$(git --git-dir="$HOME/wlc-origin.git" show main:example.txt)" = "desktop fixture"',
+  "test ! -e /wlc-git-runtime/packages.tgz",
+  'printf "WLC_%s\\n" GIT_PUSH_OK',
+].join(" && ");
+const check = [
+  'test "$(git --git-dir="$HOME/wlc-origin.git" show main:example.txt)" = "desktop fixture"',
+  "test ! -e /wlc-git-runtime/packages.tgz",
+  'printf "WLC_%s\\n" GIT_RESTART_OK',
+].join(" && ");
 const dir = await mkdtemp(join(tmpdir(), "WLC Docker "));
 try {
   const share = join(dir, "work");
@@ -32,7 +53,10 @@ try {
       log = (log + data).slice(-128_000);
       if (!shutdownRequested && log.includes("Debian console ready.")) {
         shutdownRequested = true;
-        child.stdin.end("sudo poweroff\n");
+        const probe = verifyGit
+          ? (phase === "first" ? seed : check) + "; "
+          : "";
+        child.stdin.end(probe + "sudo poweroff\n");
       }
     });
     child.stderr.pipe(process.stderr, { end: false });
@@ -45,6 +69,15 @@ try {
         /\bDocker ready: server [0-9]/,
         `${phase}: daemon not ready`,
       );
+      if (verifyGit) {
+        const cleaned = stripVTControlCharacters(log);
+        assert.match(cleaned, /Git ready: git version \d/);
+        assert.match(
+          cleaned,
+          phase === "first" ? /WLC_GIT_PUSH_OK/ : /WLC_GIT_RESTART_OK/,
+          phase + ": bundled Git fixture did not complete",
+        );
+      }
       assert.match(log, /kw-shutdown: \/data is clean/);
       if (phase === "restart")
         assert.doesNotMatch(log, /Docker: checking Debian package access/);

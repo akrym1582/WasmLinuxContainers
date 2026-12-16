@@ -14,6 +14,8 @@ import {
   type KernelHandle,
 } from "unkernel/node";
 
+import { installBundledGit, loadBundledGit } from "./bundled-git.mjs";
+
 async function relay(vm: KernelHandle, socket: Socket, port: number) {
   socket.on("error", () => {});
   try {
@@ -43,6 +45,9 @@ async function main() {
   const template = new URL("../guest/setup-docker.sh", import.meta.url);
   const setup = await readFile(template, "utf8");
   console.log("Debian: preparing the persistent Docker workspace...");
+  const git = await loadBundledGit(
+    new URL("./browser-web/git-runtime/", import.meta.url),
+  );
   const distro = await fetchDistro("debian");
   const kernel = await loadKernelModule(bundledKernelUrl, { smp: cpus > 1 });
   try {
@@ -107,6 +112,14 @@ async function main() {
         console.error("Docker is not ready. See the setup output above.");
     } catch (error) {
       console.error("Docker is not ready:", error);
+    }
+    if (git) {
+      try {
+        const version = await installBundledGit(vm, git);
+        console.log("Git ready: " + version);
+      } catch (error) {
+        console.error("Bundled Git is not ready:", error);
+      }
     }
     // Preserve the normal guest console for diagnosis even if setup failed.
     console.log(
