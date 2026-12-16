@@ -48,7 +48,10 @@ required_commands = {
 }
 
 with ZipFile(package) as archive:
-    entries = {entry.filename: entry.file_size for entry in archive.infolist()}
+    members = archive.infolist()
+    entries = {entry.filename: entry.file_size for entry in members}
+    if len(entries) != len(members):
+        raise SystemExit("Combined VSIX contains duplicate entry names")
     missing = sorted(path for path in required if not entries.get(path))
     if missing:
         raise SystemExit("Missing or empty combined VSIX entries: " + ", ".join(missing))
