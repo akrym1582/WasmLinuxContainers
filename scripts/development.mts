@@ -14,7 +14,10 @@ import { createInterface } from "node:readline";
 import assert from "node:assert/strict";
 
 const mode = process.argv[2];
-assert(["vite", "dotnet", "ssh"].includes(mode), "Select vite, dotnet or ssh");
+assert(
+  ["vite", "dotnet", "ssh", "docker"].includes(mode),
+  "Select vite, dotnet, ssh or docker",
+);
 const dir = await mkdtemp(join(tmpdir(), "wlc-dev-"));
 const share = join(dir, "shared");
 try {
@@ -26,7 +29,9 @@ try {
     await copyFile(key + ".pub", join(share, "client.pub"));
   }
   await copyFile(
-    ssh ? "fixtures/ssh.sh" : "fixtures/development.sh",
+    ssh || mode === "docker"
+      ? "fixtures/" + mode + ".sh"
+      : "fixtures/development.sh",
     join(share, "run.sh"),
   );
   const vm = spawn(
@@ -62,6 +67,23 @@ try {
       console.log(match[0]);
       if (process.env.GITHUB_ACTIONS === "true")
         console.log("::notice::" + match[0]);
+    }
+    if (mode === "docker" && match?.[0] === "WLC stage http") {
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const response = await fetch("http://127.0.0.1:18081/", {
+          signal: AbortSignal.timeout(2000),
+          redirect: "error",
+        })
+          .then(
+            async (r) => r.ok && (await r.text()).includes("Welcome to nginx!"),
+          )
+          .catch(() => false);
+        if (response) {
+          await writeFile(join(share, "http-ok"), "ok");
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
     }
     if (ssh && match?.[0] === "WLC stage listening") {
       try {
