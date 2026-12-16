@@ -14,3 +14,7 @@ web/**
 
 AGENTS.md
 .agents/**
+
+release/redistribution.json
+release/browser-redistribution.json
+release/browser-source-inputs.json

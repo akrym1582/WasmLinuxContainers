@@ -27,6 +27,8 @@ required = {
     "extension/out/browser-relay/policy.mjs",
     "extension/out/browser-relay/server.mjs",
     "extension/out/browser-web/index.html",
+    "extension/out/browser-web/licenses/xterm.txt",
+    "extension/out/browser-web/licenses/xterm-addon-fit.txt",
     "extension/out/browser-web/debian.erofs",
     "extension/out/browser-web/runtime/web.mjs",
     "extension/out/browser-web/runtime/unkernel.wasm",
@@ -62,6 +64,19 @@ with ZipFile(package) as archive:
     ):
         if archive.read(packaged) != (root / source).read_bytes():
             raise SystemExit("Combined VSIX license or notice differs from source: " + source)
+    for name, npm_package in (("xterm", "@xterm/xterm"), ("xterm-addon-fit", "@xterm/addon-fit")):
+        expected = (root / "web/node_modules" / npm_package / "LICENSE").read_bytes()
+        if archive.read(f"extension/out/browser-web/licenses/{name}.txt") != expected:
+            raise SystemExit("Browser dependency license does not match the locked package: " + npm_package)
+    for name in ("LICENSE", "LICENSE-MIT", "THIRD-PARTY.md",
+                 "dist/unkernel.wasm", "dist/virgl.wasm", "dist/kwvk-naga.wasm"):
+        desktop = archive.read("extension/node_modules/unkernel/" + name)
+        browser = archive.read("extension/out/browser-web/runtime/" + name.removeprefix("dist/"))
+        if desktop != browser or desktop != (root / "node_modules/unkernel" / name).read_bytes():
+            raise SystemExit("The unkernel file must match the locked package in both launch paths: " + name)
+    for name in ("redistribution.json", "browser-redistribution.json", "browser-source-inputs.json"):
+        if "extension/release/" + name in entries:
+            raise SystemExit("The VSIX must not embed release review controls: " + name)
     if any(path.startswith("extension/offline-assets/") for path in entries):
         raise SystemExit("Offline-only assets must not be in the combined VSIX")
     if archive.testzip() is not None:

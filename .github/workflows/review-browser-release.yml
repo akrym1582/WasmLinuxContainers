@@ -1,0 +1,75 @@
+name: Verify reviewed browser release payload
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      APPROVAL: release/browser-redistribution.json
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read the reviewed browser release record
+        id: approval
+        run: |
+          python3 scripts/browser-release-gate.py select --record "$APPROVAL" >> "$GITHUB_OUTPUT"
+          printf 'CANDIDATE=%s/reviewed-browser-source\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf 'PAYLOAD=%s/reviewed-browser-payload\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Select exactly the approved main-branch source
+        env:
+          SOURCE: ${{ steps.approval.outputs.source }}
+        run: |
+          git merge-base --is-ancestor "$SOURCE" "$GITHUB_SHA"
+          git worktree add --detach "$CANDIDATE" "$SOURCE"
+          python3 scripts/browser-release-gate.py evidence --record "$APPROVAL" --source "$CANDIDATE"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.22.3"
+      - name: Build and verify the normalized combined VSIX
+        env:
+          VERSION: ${{ steps.approval.outputs.version }}
+        run: |
+          mkdir "$PAYLOAD"
+          cd "$CANDIDATE"
+          npm ci --ignore-scripts
+          npm ci --ignore-scripts --prefix web
+          npm run prepare:assets --prefix web
+          npm run prepare:react --prefix web
+          npm run prepare:devcontainer --prefix web
+          npm run build --prefix web
+          npm run package:browser
+          python3 scripts/normalize-vsix.py wasm-linux-containers-browser.vsix
+          python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix
+          mv wasm-linux-containers-browser.vsix "$PAYLOAD/wasm-linux-containers-browser-$VERSION.vsix"
+      - name: Reassemble the reviewed corresponding-source archives
+        env:
+          VERSION: ${{ steps.approval.outputs.version }}
+        run: |
+          python3 "$CANDIDATE/scripts/audit-debian-sources.py" fetch \
+            --inventory "$CANDIDATE/docs/audit/debian-sources.json" --output "$RUNNER_TEMP/debian-sources"
+          python3 scripts/browser-release-gate.py fetch-other --record "$APPROVAL" \
+            --source "$CANDIDATE" --out "$RUNNER_TEMP/other-sources"
+          for group in debian other; do
+            LC_ALL=C tar --format=gnu --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+              --mode='u=rwX,go=rX' -czf "$PAYLOAD/wasm-linux-containers-$group-sources-$VERSION.tar.gz" \
+              -C "$RUNNER_TEMP/$group-sources" .
+          done
+      - name: Check exact payload digests before any release
+        run: |
+          python3 scripts/browser-release-gate.py payload --record "$APPROVAL" \
+            --source "$CANDIDATE" --out "$PAYLOAD"
+          {
+            echo '### Reviewed browser release payload verified'
+            echo 'Verification only: no upload, tag, release, or Marketplace publication.'
+            cd "$PAYLOAD"
+            sha256sum *
+          } >> "$GITHUB_STEP_SUMMARY"
