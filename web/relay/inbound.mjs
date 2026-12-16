@@ -5,7 +5,11 @@ import { WebSocketServer } from "ws";
 
 const host = "127.0.0.1";
 const prefix = "/__wlc/inbound/";
-const limit = 16;
+const channelsPerPort = 16;
+const maxPorts = 4;
+const maxTotalChannels = 48;
+const maxTotalSockets = 48;
+const maxIssuedPorts = 1024;
 
 export function attachInbound(workspace, getOrigin) {
   const wsServer = new WebSocketServer({
@@ -14,6 +18,9 @@ export function attachInbound(workspace, getOrigin) {
   });
   const sessions = new Set();
   const pending = new Map();
+  const issuedPorts = new Set();
+  let totalSockets = 0;
+  let totalChannels = 0;
 
   function upgrade(req, socket, head) {
     const path = req.url;
@@ -29,7 +36,7 @@ export function attachInbound(workspace, getOrigin) {
       return;
     }
     const token = path.slice(prefix.length);
-    if (token === "control" && sessions.size === 0) {
+    if (token === "control" && sessions.size < maxPorts) {
       wsServer.handleUpgrade(req, socket, head, start);
       return;
     }
@@ -48,9 +55,22 @@ export function attachInbound(workspace, getOrigin) {
     const waiting = new Set();
     let app, hostHeader;
     let closed = false;
+    let answered = true;
+    const heartbeat = setInterval(() => {
+      if (!answered) {
+        close();
+        return;
+      }
+      answered = false;
+      control.ping();
+    }, 15_000).unref();
+    control.on("pong", () => {
+      answered = true;
+    });
     const close = () => {
       if (closed) return;
       closed = true;
+      clearInterval(heartbeat);
       sessions.delete(close);
       control.terminate();
       app?.close();
@@ -87,9 +107,13 @@ export function attachInbound(workspace, getOrigin) {
         req.pipe(proxy);
       });
       app.on("connection", (socket) => {
-        if (sockets.size >= limit) return socket.destroy();
+        if (sockets.size >= channelsPerPort || totalSockets >= maxTotalSockets)
+          return socket.destroy();
         sockets.add(socket);
-        socket.once("close", () => sockets.delete(socket));
+        totalSockets++;
+        socket.once("close", () => {
+          if (sockets.delete(socket)) totalSockets--;
+        });
       });
       app.on("upgrade", (req, socket, head) => {
         if (
@@ -124,11 +148,21 @@ export function attachInbound(workspace, getOrigin) {
         proxy.end();
       });
       app.on("error", close);
-      app.listen(0, host, () => {
-        if (closed) return app.close();
-        hostHeader = host + ":" + app.address().port;
-        control.send(JSON.stringify({ url: "http://" + hostHeader + "/" }));
-      });
+      bindUniquePort(0);
+      function bindUniquePort(retries) {
+        if (closed || retries >= 10 || issuedPorts.size >= maxIssuedPorts)
+          return close();
+        app.listen(0, host, () => {
+          if (closed) return app.close();
+          const assigned = app.address().port;
+          // Never give a stopped URL a new guest target during this launcher lifetime.
+          if (issuedPorts.has(assigned))
+            return app.close(() => bindUniquePort(retries + 1));
+          issuedPorts.add(assigned);
+          hostHeader = host + ":" + assigned;
+          control.send(JSON.stringify({ url: "http://" + hostHeader + "/" }));
+        });
+      }
     });
     const timer = setTimeout(() => close(), 5_000).unref();
     control.once("message", () => clearTimeout(timer));
@@ -171,18 +205,26 @@ export function attachInbound(workspace, getOrigin) {
         const finish = (error, channel) => {
           clearTimeout(timeout);
           pending.delete(id);
-          waiting.delete(cancel);
+          const held = waiting.delete(cancel);
+          if (held && !channel) totalChannels--;
           callback(error, channel);
         };
-        if (closed || waiting.size + channels.size >= limit) {
+        if (
+          closed ||
+          waiting.size + channels.size >= channelsPerPort ||
+          totalChannels >= maxTotalChannels
+        ) {
           cancel();
           return;
         }
         waiting.add(cancel);
+        totalChannels++;
         pending.set(id, (ws) => {
           const channel = bridge(ws);
           channels.add(channel);
-          channel.once("close", () => channels.delete(channel));
+          channel.once("close", () => {
+            if (channels.delete(channel)) totalChannels--;
+          });
           finish(null, channel);
         });
         control.send(JSON.stringify({ connect: id }), (error) => {

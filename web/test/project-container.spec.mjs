@@ -102,33 +102,64 @@ test("a non-bundled Debian checkout runs and remains writable in its ARM64 proje
     await send(
       seed(
         "index.html",
-        '<h1>Non-bundled Vite project</h1><script type="module" src="/main.js"></script>',
+        '<main id="root"></main><script type="module" src="/main.jsx"></script>',
       ),
     );
-    await send(seed("main.js", 'import "./project.css";'));
-    await send(seed("project.css", "body { background: rgb(15, 21, 29); }"));
     await send(
-      'npm install --save-exact --ignore-scripts --no-audit --no-fund vite@8.4.4 > /tmp/wlc-project-npm.log 2>&1 && printf "VITE_%s\\n" INSTALLED',
+      seed(
+        "main.jsx",
+        'import {createRoot} from "react-dom/client"; import App from "./App.jsx"; createRoot(document.getElementById("root")).render(<App />);',
+      ),
+    );
+    const appSource = `import {useState} from "react";
+export default function App() {
+  const [count, setCount] = useState(0);
+  return <><h1>Non-bundled Vite project</h1><button onClick={() => setCount(count+1)}>Count: {count}</button></>;
+}`;
+    await send(seed("App.jsx", appSource));
+    await send(
+      seed(
+        "vite.config.mjs",
+        'import react from "@vitejs/plugin-react"; export default {plugins:[react()],server:{proxy:{"/api":"http://127.0.0.1:3001"}}};',
+      ),
+    );
+    await send(
+      seed(
+        "api.mjs",
+        'import { createServer } from "node:http"; createServer((_req,res)=>res.end("non-bundled API")).listen(3001,"127.0.0.1");',
+      ),
+    );
+    await send(
+      'npm install --save-exact --ignore-scripts --no-audit --no-fund vite@8.4.4 react@19.3.1 react-dom@19.3.1 @vitejs/plugin-react@6.3.1 > /tmp/wlc-project-npm.log 2>&1 && printf "VITE_%s\\n" INSTALLED',
     );
     await expect(terminal).toContainText("VITE_INSTALLED", {
-      timeout: 120_000,
+      timeout: 150_000,
     });
+    await send("node api.mjs > /tmp/wlc-project-api.log 2>&1 &");
     await send(
       "CHOKIDAR_USEPOLLING=true CHOKIDAR_INTERVAL=300 ./node_modules/.bin/vite --host 127.0.0.1 --port 3000 --strictPort > /tmp/wlc-project-vite.log 2>&1 &",
     );
     await page.getByRole("button", { name: "Refresh project files" }).click();
-    await expect(
-      picker.locator('option[value="project:project.css"]'),
-    ).toHaveCount(1);
+    await expect(picker.locator('option[value="project:App.jsx"]')).toHaveCount(
+      1,
+    );
     await expect(page.getByLabel("Guest port", { exact: true })).toHaveValue(
       "3000",
     );
     await page
       .getByRole("button", { name: "Forward guest port", exact: true })
       .click();
-    const link = page.getByRole("link", { name: "Open forwarded app" });
+    const link = page.locator('[data-guest-port="3000"]').getByRole("link");
     await expect(link).toBeVisible();
     const url = await link.getAttribute("href");
+    await page.getByLabel("Guest port", { exact: true }).fill("3001");
+    await page
+      .getByRole("button", { name: "Forward guest port", exact: true })
+      .click();
+    const api = page.locator('[data-guest-port="3001"]').getByRole("link");
+    await expect(api).toBeVisible();
+    const apiUrl = await api.getAttribute("href");
+    expect(new URL(apiUrl).origin).not.toBe(new URL(url).origin);
     await expect
       .poll(async () => (await request.get(url)).status(), { timeout: 30000 })
       .toBe(200);
@@ -138,26 +169,31 @@ test("a non-bundled Debian checkout runs and remains writable in its ARM64 proje
     await expect(app.getByRole("heading")).toHaveText(
       "Non-bundled Vite project",
     );
-    await expect(app.locator("body")).toHaveCSS(
-      "background-color",
-      "rgb(15, 21, 29)",
-    );
-    await app.evaluate(() => {
-      globalThis.wlcProjectDocument = "still open";
-    });
-    await picker.selectOption("project:project.css");
+    const count = app.getByRole("button", { name: "Count: 0" });
+    await count.click();
+    await expect(app.getByRole("button", { name: "Count: 1" })).toBeVisible();
+    expect(await (await request.get(apiUrl)).text()).toBe("non-bundled API");
+    expect(
+      await app.evaluate(() =>
+        fetch("/api").then((response) => response.text()),
+      ),
+    ).toBe("non-bundled API");
+    await picker.selectOption("project:App.jsx");
     await page
-      .getByRole("textbox", { name: "project.css source" })
-      .fill("body { background: rgb(52, 63, 74); }");
+      .getByRole("textbox", { name: "App.jsx source" })
+      .fill(
+        appSource.replace(
+          "Non-bundled Vite project",
+          "Updated React component",
+        ),
+      );
     await page.getByRole("button", { name: "Save file", exact: true }).click();
-    await expect(app.locator("body")).toHaveCSS(
-      "background-color",
-      "rgb(52, 63, 74)",
+    await expect(app.getByRole("heading")).toHaveText(
+      "Updated React component",
       { timeout: 30_000 },
     );
-    expect(await app.evaluate(() => globalThis.wlcProjectDocument)).toBe(
-      "still open",
-    );
+    await expect(app.getByRole("button", { name: "Count: 1" })).toBeVisible();
+    expect(await (await request.get(apiUrl)).text()).toBe("non-bundled API");
     await app.close();
   }
   await stop();
