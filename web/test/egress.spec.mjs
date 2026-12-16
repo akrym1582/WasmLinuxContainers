@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { WebSocket } from "ws";
 
-test("Chromium Debian: egress requires opt-in and only the allowed registry works", async ({
+test("Chromium Debian: default egress allows the registry and blocks other domains", async ({
   page,
   request,
 }) => {
@@ -41,8 +41,7 @@ test("Chromium Debian: egress requires opt-in and only the allowed registry work
   const checkbox = page.getByRole("checkbox", {
     name: /enable outbound relay/i,
   });
-  await expect(checkbox).not.toBeChecked();
-  await checkbox.check();
+  await expect(checkbox).toBeChecked();
   await page.getByRole("button", { name: "Start Debian", exact: true }).click();
   await expect(page.locator("#status")).toHaveText(
     "Debian is running (aarch64).",
@@ -71,5 +70,5 @@ test("Chromium Debian: egress requires opt-in and only the allowed registry work
   await expect(page.locator("#network-pill")).toHaveText("Guest network off", {
     timeout: 20_000,
   });
-  await expect(checkbox).not.toBeChecked();
+  await expect(checkbox).toBeChecked();
 });

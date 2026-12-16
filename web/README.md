@@ -4,21 +4,21 @@ This browser workspace is the project's main entry point. It runs Debian 13 ARM6
 
 ## Package the browser workspace as a VSIX
 
-On a build machine with Node.js 24.20+ and network access, run from the repository root:
+On a Linux build machine with Node.js 24.20+, Bash, curl, dpkg-deb and network access, run from the repository root:
 
 ```sh
 npm ci --ignore-scripts
 npm ci --ignore-scripts --prefix web
 npm run prepare:assets --prefix web
 npm run prepare:react --prefix web
-# Optional, on Linux: npm run prepare:devcontainer --prefix web
+npm run prepare:devcontainer --prefix web
 npm run build --prefix web
 npm run package:browser
 ```
 
-Install `wasm-linux-containers-browser.vsix` in desktop VS Code and run **Wasm Linux Containers: Open Browser Workspace**. It starts a loopback server on `http://127.0.0.1:41724/` and opens the external browser. The VSIX includes the built browser workspace, Debian image and React/Vite starter; it does not need a separately running Vite server. The native desktop commands are still included. Use a compatible Chromium browser. Stop Debian before closing the VS Code window that launched it. Close any other VS Code window already hosting the workspace if port 41724 is occupied; changing origin would make existing browser data appear missing.
+Install `wasm-linux-containers-browser.vsix` in desktop VS Code and run **Wasm Linux Containers: Open Browser Workspace**. It starts a loopback server on `http://127.0.0.1:41724/` and opens the external browser. The VSIX includes the built browser workspace, Debian image, React/Vite starter and Docker Engine assets; it does not need a separately running Vite server. The native desktop commands are still included. Use a compatible Chromium browser. Stop Debian before closing the VS Code window that launched it. Close any other VS Code window already hosting the workspace if port 41724 is occupied; changing origin would make existing browser data appear missing.
 
-The same local-only outbound relay is available when explicitly enabled before boot. Configuration with `WLC_RELAY_ALLOW` and `WLC_RELAY_LAN` is read from the environment of VS Code when starting its workspace server. The Docker sample requires the optional assets above. Use a trusted project and do not expose the loopback relay publicly. This build bundles additional third-party artifacts; it is for local testing, not publication or redistribution. Use the normal desktop VSIX if you only need the terminal workflow.
+The restricted local-only relay is enabled by default, just as with the local Vite server. Uncheck it before boot to keep Debian offline. Configuration with `WLC_RELAY_ALLOW` and `WLC_RELAY_LAN` is read from the environment of VS Code when starting its workspace server. Click **Start Debian + React Dev Container** to boot straight into the Docker workflow; the pinned image and lockfile dependencies still download during setup. Use a trusted project and do not expose the loopback relay publicly. This build bundles additional third-party artifacts; it is for local testing, not publication or redistribution. Use the normal desktop VSIX if you only need the terminal workflow.
 
 ## Run locally
 
@@ -58,21 +58,21 @@ The terminal build writes a regular `dist/` directory inside Debian. The in-page
 
 ## Optional outbound relay for local development
 
-The guest stays offline until you select **Enable outbound relay for this boot** before starting Debian. Start the local dev server with `npm run dev` and open `http://127.0.0.1:5173` (not the hostname `localhost`). When enabled, the default allowlist permits the public npm registry and the [Docker Hub registry, token and image layer delivery endpoints](https://docs.docker.com/desktop/enterprise/allow-list/#domain-urls-to-allow).
+In the local Vite app and the bundled VSIX, **Enable outbound relay for this boot** is checked by default when a restricted relay is available. Uncheck it before starting Debian to stay offline. Start the local dev server with `npm run dev` and open `http://127.0.0.1:5173` (not the hostname `localhost`). When enabled, the default allowlist permits the public npm registry and the [Docker Hub registry, token and image layer delivery endpoints](https://docs.docker.com/desktop/enterprise/allow-list/#domain-urls-to-allow).
 
 ```sh
 WLC_RELAY_ALLOW='registry.npmjs.org' npm run dev
 ```
 
-Set `WLC_RELAY_ALLOW` to a comma-separated list of exact domains to **replace** the defaults, as above, or set it to an empty string to disable the relay server entirely. An entry such as `*.example.org` allows subdomains but not `example.org`; specify both if needed. To let a trusted project reach any public domain, pass `WLC_RELAY_ALLOW='*'` on its own and confirm at boot. The setting is per boot; the checkbox resets. Restart the local server to change its allowlist.
+Set `WLC_RELAY_ALLOW` to a comma-separated list of exact domains to **replace** the defaults, as above, or set it to an empty string to disable the relay server entirely. An entry such as `*.example.org` allows subdomains but not `example.org`; specify both if needed. To let a trusted project reach any public domain, pass `WLC_RELAY_ALLOW='*'` on its own and confirm at boot. The wildcard starts unchecked and still requires confirmation for each boot. Other selections stay in effect while the page is open; reloading restores the default. Restart the local server to change its allowlist.
 
-The same checkbox also enables TCP connections to **literal private LAN IPv4 addresses** (RFC1918: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) on any TCP port. For example, `curl http://192.168.1.20:8080` from Debian works if the local machine can already reach that server. This includes your own machine's LAN-addressed listeners, not its `127.0.0.1`. Start the server with `WLC_RELAY_LAN=0 npm run dev` to keep access to the public allowlist but disable LAN access. Only enable the relay with workspace code you trust. The default app boot is still offline.
+The same checkbox also enables TCP connections to **literal private LAN IPv4 addresses** (RFC1918: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) on any TCP port. For example, `curl http://192.168.1.20:8080` from Debian works if the local machine can already reach that server. This includes your own machine's LAN-addressed listeners, not its `127.0.0.1`. Start the server with `WLC_RELAY_LAN=0 npm run dev` to keep access to the public allowlist but disable LAN access. Only run trusted workspace code when the relay is enabled. Static deployments stay offline.
 
 - The relay is available only on a local Vite dev or preview server or the packaged workspace’s loopback server. It refuses non-loopback binding and requires the page's exact origin and an unguessable per-launch endpoint. Static hosting remains offline; do not expose this local service through a public reverse proxy.
 - Public DNS names remain limited to TCP port 80 or 443. Names resolving to any private, link-local or other special-use IP are refused even with `*`. The LAN exception is for RFC1918 IPv4 literals only. Public IP literals, IPv6, loopback, link-local (including cloud metadata), carrier-grade NAT, UDP, and other special-use destinations remain blocked. The server checks the allowlist and resolves each connection, then dials the checked IP. It does not terminate guest TLS. HTTP is not encrypted; use HTTPS for tokens or private data. The relay does not inspect encrypted URLs or limit what content an allowed site serves.
 - Registry redirects need their own allowed domains. The Docker Hub probe below only covers an anonymous pull of an official ARM64 image. Authenticated registries and a remote shared relay are not part of this change. Do not assume every tool or registry will work. No connection payloads or credentials are written to relay logs.
 
-Tests: `npm run test:relay` runs deterministic policy tests. With prepared assets and a built site, run the opt-in browser test against the public npm registry:
+Tests: `npm run test:relay` runs deterministic policy tests. With prepared assets and a built site, run the browser test against the public npm registry:
 
 ```sh
 WLC_TEST_EGRESS=1 npm run test:e2e -- test/egress.spec.mjs
@@ -90,12 +90,12 @@ npm run prepare:devcontainer
 npm run dev
 ```
 
-1. At `http://127.0.0.1:5173`, enable the **outbound relay** and the **experimental React Dev Container** before starting Debian. The default allowlist covers npm and Docker Hub.
-2. Press **Start React Dev Container**. Docker runs inside Debian, pulls the pinned image, installs lockfile dependencies, and starts Vite on the Debian guest's loopback port 5173. The workspace checks that it serves transformed JSX; it does not open a host port.
+1. At `http://127.0.0.1:5173` (or the VSIX workspace URL), press **Start Debian + React Dev Container**. The default allowlist covers npm and Docker Hub. To start Debian first and set up Docker later, select **Enable the experimental React Dev Container for this boot** and then use **Start Debian** → **Start React Dev Container**.
+2. Wait for setup to finish. Docker runs inside Debian, pulls the pinned image, installs lockfile dependencies, and starts Vite on the Debian guest's loopback port 5173. The workspace checks that it serves transformed JSX; it does not open a host port.
 3. Edit `devcontainer/src/App.jsx` or CSS, **Save file**, then **Build container preview**. This renders a Vite build made inside the container in the browser's sandboxed preview, not a live HMR tunnel. The source files remain in the browser profile after **Stop Debian**; the Docker layers and dependencies are temporary and are fetched again in a new Debian session. Use the editor (or the Debian filesystem) to change source; the container mounts that source read-only.
 4. **Dev Container shell** opens a non-root shell in the running container. Use distinct, trusted browser origins for real projects; the local relay is not a public service.
 
-The optional artifacts are for local verification only, not for redistribution. To run the integration test after building and installing Playwright Chromium, use `WLC_TEST_DEVCONTAINER=1 npm run test:e2e -- test/devcontainer-browser.spec.mjs`.
+These artifacts are for local verification only, not for redistribution. To run the integration test after building and installing Playwright Chromium, use `WLC_TEST_DEVCONTAINER=1 npm run test:e2e -- test/devcontainer-browser.spec.mjs`.
 
 ## Older Docker proof of concept
 

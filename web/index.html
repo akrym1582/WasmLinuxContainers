@@ -11,12 +11,15 @@
         <div class="eyebrow">WASM LINUX CONTAINERS</div>
         <h1>Browser workspace</h1>
         <p>
-          Debian runs in this tab. It stays offline unless you enable the
-          optional local relay.
+          Debian runs in this tab. Local setups use an outbound allowlist by
+          default; static hosting stays offline.
         </p>
       </div>
       <div class="toolbar">
-        <button id="start" class="primary">Start Debian</button>
+        <button id="start" class="primary" disabled>Start Debian</button>
+        <button id="launch-devcontainer" hidden disabled>
+          Start Debian + React Dev Container
+        </button>
         <button id="stop" disabled>Stop Debian</button>
         <a
           class="help"
@@ -39,7 +42,7 @@
         this boot</label
       >
       <span id="network-scope"></span>
-      <p>
+      <p id="devcontainer-options" hidden>
         <label
           ><input id="devcontainer-enable" type="checkbox" disabled /> Enable
           the experimental React Dev Container for this boot</label

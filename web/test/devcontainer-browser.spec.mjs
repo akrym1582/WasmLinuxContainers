@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.skip(
   process.env.WLC_TEST_DEVCONTAINER !== "1",
-  "Requires prepared Docker assets and the opted-in local relay.",
+  "Requires prepared Docker assets and the local relay.",
 );
 
 test("real ARM64 Dev Container builds the saved React source", async ({
@@ -20,40 +20,53 @@ test("real ARM64 Dev Container builds the saved React source", async ({
     return route.abort();
   });
   await page.goto("/");
-  await page.getByLabel("Enable outbound relay for this boot").check();
-  await page
-    .getByLabel("Enable the experimental React Dev Container for this boot")
-    .check();
-  await page.getByRole("button", { name: "Start Debian", exact: true }).click();
-  await expect(page.locator("#status")).toHaveText(
-    "Debian is running (aarch64).",
-    { timeout: 60_000 },
-  );
-  const startContainer = page.getByRole("button", {
-    name: "Start React Dev Container",
-    exact: true,
-  });
-  const terminal = page.locator("#terminal");
-  async function typeCommand(command) {
-    await page.locator("#terminal .xterm-helper-textarea").focus();
-    await page.keyboard.type(command);
-    await page.keyboard.press("Enter");
+  await expect(
+    page.getByLabel("Enable outbound relay for this boot"),
+  ).toBeChecked();
+  if (process.env.WLC_TEST_PACKAGED_EXTENSION) {
+    await page
+      .getByRole("button", {
+        name: "Start Debian + React Dev Container",
+        exact: true,
+      })
+      .click();
+  } else {
+    await page
+      .getByLabel("Enable the experimental React Dev Container for this boot")
+      .check();
+    await page
+      .getByRole("button", { name: "Start Debian", exact: true })
+      .click();
+    await expect(page.locator("#status")).toHaveText(
+      "Debian is running (aarch64).",
+      { timeout: 60_000 },
+    );
+    const startContainer = page.getByRole("button", {
+      name: "Start React Dev Container",
+      exact: true,
+    });
+    const terminal = page.locator("#terminal");
+    async function typeCommand(command) {
+      await page.locator("#terminal .xterm-helper-textarea").focus();
+      await page.keyboard.type(command);
+      await page.keyboard.press("Enter");
+    }
+    const lab = "/tmp/wlc-browser-devcontainer";
+    await typeCommand(
+      `sudo mkdir -p ${lab} && sudo mount -t tmpfs -o size=1m wlc-test-existing ${lab} && printf "EXISTING_%s_READY\\n" MOUNT`,
+    );
+    await expect(terminal).toContainText("EXISTING_MOUNT_READY");
+    await startContainer.click();
+    await expect(page.locator("#preview-status")).toContainText(
+      "Docker workspace already mounted",
+      { timeout: 90_000 },
+    );
+    await typeCommand(
+      `sudo umount ${lab} && printf "EXISTING_%s_PRESERVED\\n" MOUNT`,
+    );
+    await expect(terminal).toContainText("EXISTING_MOUNT_PRESERVED");
+    await startContainer.click();
   }
-  const lab = "/tmp/wlc-browser-devcontainer";
-  await typeCommand(
-    `sudo mkdir -p ${lab} && sudo mount -t tmpfs -o size=1m wlc-test-existing ${lab} && printf "EXISTING_%s_READY\\n" MOUNT`,
-  );
-  await expect(terminal).toContainText("EXISTING_MOUNT_READY");
-  await startContainer.click();
-  await expect(page.locator("#preview-status")).toContainText(
-    "Docker workspace already mounted",
-    { timeout: 90_000 },
-  );
-  await typeCommand(
-    `sudo umount ${lab} && printf "EXISTING_%s_PRESERVED\\n" MOUNT`,
-  );
-  await expect(terminal).toContainText("EXISTING_MOUNT_PRESERVED");
-  await startContainer.click();
   await expect
     .poll(
       async () => {

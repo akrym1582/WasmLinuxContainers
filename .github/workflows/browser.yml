@@ -50,7 +50,7 @@ jobs:
         env:
           WLC_RELAY_ALLOW: ""
         run: npm run test:e2e
-      - name: Verify opt-in egress against npm
+      - name: Verify default restricted egress against npm
         env:
           WLC_TEST_EGRESS: "1"
         run: npm run test:e2e -- test/egress.spec.mjs

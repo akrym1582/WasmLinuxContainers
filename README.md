@@ -10,9 +10,9 @@
 
 1. 通常の VS Code で **VSIX からのインストール** を選び、`wasm-linux-containers-browser.vsix` をインストールします。
 2. コマンドパレットで **Wasm Linux Containers: Open Browser Workspace** を実行します。VS Code が手元の PC だけに配信サーバーを起動し、`http://127.0.0.1:41724/` を開きます。既定ブラウザが対応していなければ、同じ URL を対応版 Chromium で開きます。
-3. **Start Debian** を押します。React/Vite は **Set up React/Vite** から使えます。開発画面で **Stop Debian** を押してから、起動した VS Code のウィンドウを閉じてください。
+3. **Start Debian + React Dev Container** を押すと、Debian と Docker 内の React/Vite をまとめて起動できます。軽く試すなら **Start Debian** → **Set up React/Vite** で、Docker を使わずに動かせます。開発画面で **Stop Debian** を押してから、起動した VS Code のウィンドウを閉じてください。
 
-同梱版は利用時に Node.js や Vite を別途起動する必要がありません。ブラウザの保存先は URL ごとに別なので、従来の `:5173` で保存したデータは自動では移りません。Docker の開発環境は、Docker 用素材も組み込んだ場合に利用できます。ローカル用 VSIX の作り方は [ブラウザ版ガイド](web/README.md#package-the-browser-workspace-as-a-vsix) を参照してください。
+同梱版は利用時に Node.js や Vite を別途起動する必要がありません。ブラウザの保存先は URL ごとに別なので、従来の `:5173` で保存したデータは自動では移りません。同梱版には Docker 用素材も入っています。初回のイメージと依存パッケージの取得にはネット接続が必要です。ローカル用 VSIX の作り方は [ブラウザ版ガイド](web/README.md#package-the-browser-workspace-as-a-vsix) を参照してください。
 
 ## ブラウザ版を試す
 
@@ -35,7 +35,7 @@ npm run dev
 
 ### ネット接続・Docker の扱い
 
-- **ゲストの外向き通信は既定で無効です。** 必要なときだけ、手元の Vite サーバーが提供する中継を、起動前のチェックボックスで有効にできます。接続先は許可リストで制限されます。静的配信にはこの中継はなく、公開中継も対象外です。[ローカル中継の詳細](web/README.md#optional-outbound-relay-for-local-development)
+- **ローカルで開くと、許可リスト付きの中継は既定でオンです。** VSIX から開いた画面でも、手元の Vite から開いた画面でも同じです。起動前のチェックを外せばオフにできます。静的配信には中継がなく、公開中継も対象外です。[ローカル中継の詳細](web/README.md#optional-outbound-relay-for-local-development)
 - **React/Vite の Dev Container をローカルで試せます。** 共通の `.devcontainer/devcontainer.json` を使う、固定の ARM64 サンプルです。任意のリポジトリや Compose は未対応です。[ブラウザの試用手順](web/README.md#try-the-shared-react-dev-container-local-only)・[通常の VS Code で同じサンプルを試す手順](docs/usage.md#ブラウザ版と同じ-reactvite-プロジェクトを試す)
 - **ブラウザ版は未公開です。** 生成済みイメージを他の人に配信する前に、[再配布条件](docs/distribution.md)を確認してください。
 
@@ -43,7 +43,7 @@ npm run dev
 
 Linux の準備マシンで `web/` に移動し、上の手順に加えて `npm run prepare:devcontainer` を実行してから Vite を起動します。ホスト側の Docker は不要です。
 
-1. ブラウザで **Enable outbound relay for this boot** と **Enable the experimental React Dev Container for this boot** を選び、**Start Debian** → **Start React Dev Container** を押します。
+1. ブラウザで **Start Debian + React Dev Container** を押します。中継の既定許可先には npm と Docker Hub が含まれます。
 2. `devcontainer/src/App.jsx` を編集して **Save file** → **Build container preview**。Vite がコンテナ内でビルドした結果が右のプレビューに出ます。ソースは再起動後も残りますが、イメージと依存パッケージは毎回準備し直します。
 3. 通常の VS Code では、[同じサンプルを Remote - SSH と Dev Containers で開く手順](docs/usage.md#ブラウザ版と同じ-reactvite-プロジェクトを試す)を使います。固定サンプル以外の取り込みや、ブラウザ版の HMR はまだ対象外です。
 

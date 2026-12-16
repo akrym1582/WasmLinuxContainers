@@ -13,10 +13,12 @@ for (const file of [
   "debian.erofs",
   "runtime/web.mjs",
   "react-starter.tgz",
+  "devcontainer/engine.tgz",
+  "devcontainer/runtime.json",
 ]) {
   if (!(await stat(resolve(dist, file)).catch(() => null))?.isFile())
     throw new Error(
-      "Incomplete web/dist. Prepare assets and React, then run the web build.",
+      "Incomplete web/dist. Prepare Debian, React and Dev Container assets on Linux, then run the web build.",
     );
 }
 for (const dir of [app, relay]) {

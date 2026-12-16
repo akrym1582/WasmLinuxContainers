@@ -33,7 +33,7 @@ test("Chromium Debian reaches a host LAN listener only with the relay enabled", 
     const checkbox = page.getByRole("checkbox", {
       name: /enable outbound relay/i,
     });
-    await expect(checkbox).not.toBeChecked();
+    await expect(checkbox).toBeChecked();
     await expect(page.locator("#network-scope")).toContainText(
       allowLan ? "private LAN IPv4" : "Private LAN access is off",
     );
@@ -53,7 +53,6 @@ test("Chromium Debian reaches a host LAN listener only with the relay enabled", 
       await expect(page.locator("#status")).toContainText("Debian stopped.", {
         timeout: 20_000,
       });
-      await expect(checkbox).not.toBeChecked();
     };
     const tryLan = async (phase) => {
       await page.locator("#terminal .xterm-helper-textarea").focus();
@@ -65,16 +64,23 @@ test("Chromium Debian reaches a host LAN listener only with the relay enabled", 
     const terminal = page.locator("#terminal");
 
     if (allowLan) {
+      await checkbox.uncheck();
       await start();
+      await expect(page.locator("#network-pill")).toHaveText(
+        "Guest network off",
+      );
       await tryLan("OFFLINE");
       await expect(terminal).toContainText(/WLC_OFFLINE_[1-9]/, {
         timeout: 12_000,
       });
       await expect(terminal).not.toContainText(marker);
       await stop();
+      await expect(checkbox).not.toBeChecked();
+      await page.reload();
+      await expect(checkbox).toBeChecked();
     }
 
-    await checkbox.check();
+    await expect(checkbox).toBeChecked();
     await start();
     await expect(page.locator("#network-pill")).toHaveText(
       allowLan ? "Relay: allowlist + LAN" : "Relay: allowlist",
