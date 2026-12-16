@@ -76,6 +76,23 @@
           "default": "",
           "description": "Node.js の絶対パス。空欄なら専用ランタイムを初回に自動取得。"
         },
+        "wasmLinuxContainers.cpus": {
+          "scope": "machine",
+          "type": "integer",
+          "default": 1,
+          "minimum": 1,
+          "maximum": 8,
+          "description": "Debian に割り当てる vCPU 数。次回起動時に適用。"
+        },
+        "wasmLinuxContainers.memoryMiB": {
+          "scope": "machine",
+          "type": "integer",
+          "default": 2048,
+          "minimum": 512,
+          "maximum": 4096,
+          "multipleOf": 256,
+          "description": "Debian に割り当てるメモリ（MiB）。次回起動時に適用。"
+        },
         "wasmLinuxContainers.forwards": {
           "scope": "machine",
           "type": "array",
