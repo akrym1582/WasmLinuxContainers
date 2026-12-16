@@ -12,3 +12,7 @@ GitHub Actions の **Verify browser VSIX candidate** を実行すると、Linux 
 - Docker 用のアーカイブには [Debian パッケージの固定一覧](../web/probes/browser-docker/debs.lock)がありますが、[現行の作成処理](../web/probes/browser-docker/prepare-assets.sh)は実行ファイルやライブラリだけを詰め、元の Debian パッケージから実物の著作権・ライセンス表示を取り出し、ソースパッケージ名と版とともに `out/browser-web/devcontainer/notices/` に同梱します。元の表示が参照する Debian の共通ライセンス本文は別途確認が必要です。必要な通知の範囲と対応ソースの入手・構築・提供方法も確認してください。
 - 端末専用版向けの旧 `release/redistribution.json` やルートの lockfile のハッシュだけでは、同梱版を承認できません。再開前にブラウザ版専用の配布記録とパッケージの照合を実装・レビューしてください。旧公開ワークフローの再実行や旧タグの流用はしないでください。
 - 同梱する Docker と React の TAR は Linux 上で順序・時刻・所有者を正規化します。VSIX 内の資産と入力 lockfile の SHA-256 は `out/browser-provenance.json` で追跡します。これは配布の承認記録ではありません。再試行は、最初に検証したものと同一の VSIX を使用できるように設計・検証してください。外側の VSIX だけを正規化しても、内側のアーカイブが異なれば同一にはなりません。Marketplace のサイズ上限と実際の配布手順も公開前に確認してください。
+
+## Debian の対応ソースを確認する
+
+[Debian の対応ソース一覧と再生成手順](audit/debian-sources.md)では、固定イメージと Docker Engine に対応する Debian ソースの版・URL・SHA-256 を確認できます。Debian 外の同梱物はこの一覧の範囲外です。一覧の作成だけで公開承認とはなりません。
