@@ -66,6 +66,31 @@ class TestBrowserReleaseGate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not permitted"):
             gate.source_inputs(self.path)
 
+    def test_audit_inventory_can_be_reviewed_without_broadening_redox_scope(self):
+        audit = gate.read_json(location.parent.parent / "docs/audit/other-source-audit.json")
+        fields = ("component", "filename", "size", "sha256", "url")
+        rows = [{field: row[field] for field in fields} for row in audit["files"]]
+        candidate = {"format": "wlc-other-source-inputs-v1", "files": rows}
+        self.save(candidate)
+        self.assertEqual(gate.source_inputs(self.path), rows)
+        redox = next(row for row in rows if row["filename"] == "seahash-license-source.tar.gz")
+        url = redox["url"]
+        redox["url"] = url.replace("3088c5c912b70b586d27bf553fbe964e025a2c89", "main")
+        self.save(candidate)
+        with self.assertRaisesRegex(ValueError, "not permitted"):
+            gate.source_inputs(self.path)
+        redox["url"] = url
+        redox["component"] = "guest-graphics"
+        self.save(candidate)
+        with self.assertRaisesRegex(ValueError, "not permitted"):
+            gate.source_inputs(self.path)
+
+    def test_review_record_requires_explicit_git_package_lock(self):
+        self.record["evidence"].pop("web/git-debs.lock")
+        self.save(self.record)
+        with self.assertRaisesRegex(ValueError, "evidence"):
+            gate.record_data(self.path)
+
     def test_checks_git_source_version_and_evidence_content(self):
         source = self.root / "source"
         source.mkdir()
