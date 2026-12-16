@@ -28,6 +28,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm run test:relay
+      - run: node --test unit/*.test.mjs
       - run: npm run prepare:assets
       - run: npm run prepare:react
       - run: npm run build
@@ -42,3 +43,29 @@ jobs:
         env:
           WLC_TEST_EGRESS: "1"
         run: npm run test:e2e -- test/egress.spec.mjs
+  standard-devcontainer:
+    name: Shared sample with the standard Dev Containers CLI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.22.3"
+      - name: Start the shared sample in the runner's Docker Engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          workspace="$RUNNER_TEMP/react-vite"
+          mkdir -p "$workspace"
+          cp -a web/react-starter/. "$workspace/"
+          devcontainer() {
+            npm_config_ignore_scripts=true npx --yes --package=@devcontainers/cli@0.92.0 devcontainer "$@"
+          }
+          devcontainer read-configuration --workspace-folder "$workspace"
+          devcontainer up --workspace-folder "$workspace"
+          devcontainer exec --workspace-folder "$workspace" npm ci --ignore-scripts --no-audit --no-fund
+          devcontainer exec --workspace-folder "$workspace" npm run build
+          test -s "$workspace/dist/index.html"
