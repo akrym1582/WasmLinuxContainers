@@ -157,7 +157,8 @@ def fetch(directory, expected):
             with tempfile.NamedTemporaryFile(dir=target.parent) as stage:
                 subprocess.run(
                     ["curl", "--proto", "=https", "--proto-redir", "=https", "-fsSL", "--retry", "2",
-                     "--connect-timeout", "20", "--max-time", "300", "--max-filesize", str(size), "-o", stage.name, url],
+                     "--connect-timeout", "20", "--max-time", "900" if size >= 128 * 1024**2 else "300",
+                     "--max-filesize", str(size), "-o", stage.name, url],
                     check=True,
                 )
                 require(Path(stage.name).stat().st_size == size, f"Downloaded source size mismatch: {name}")
