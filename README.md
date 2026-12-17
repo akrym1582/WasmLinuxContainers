@@ -18,6 +18,8 @@ Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) in desktop
 
 ### Development builds for vscode.dev
 
+The unpublished **Manage Guest .NET** command adds an opt-in Debian ARM64 toolchain, local NuGet restore, C# editing and launch-only debugging. Start with [setup and limitations](docs/usage.md#guest-dotnet). The SDK, language server and debugger are separate downloads. Allow several minutes per cold operation. See [test coverage](docs/verification.md#guest-dotnet-tests) before relying on the integration.
+
 The review build adds **Open Debian Folder** for the terminal's persistent workspace, public GitHub snapshots, guest npm restore, Vite preview and limited internal Compose projects. These commands are experimental and require extension-host storage. **Back up database data before stopping Debian.** See [web development limits](web/README.md#web-extension-development-builds) and [verification](docs/verification.md#web-development-checks). The published v0.0.4 behavior is described below.
 
 ### Experimental terminal in `vscode.dev`

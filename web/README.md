@@ -137,3 +137,7 @@ Use **Open Debian Folder** to add the guest workspace to Explorer. The combined 
 For trusted projects, **Restore Guest npm Dependencies** fetches pinned ARM64 tools and SHA-512 lockfile packages on demand. **Run Guest Vite** and **Preview Guest Port** share the selected loopback port. The script-only iframe supports a subset of Vite modules. Cyclic imports and arbitrary WebSockets are unsupported.
 
 **Manage Guest Compose Project** accepts the pinned ARM64 Compose plugin and verified Linux ARM64 image archives. Use a self-contained image project with an internal default network. It rejects host mounts, privileged mode and published ports. Each service gets a loopback DNS responder for its project's current service addresses. Rerun up after recreating a service. Docker state is temporary. Use backup and restore for small trusted PostgreSQL dumps. See [verification and limitations](../docs/verification.md#web-development-checks).
+
+### Guest .NET in the review build
+
+The combined VSIX web entry owns the Debian session. The standalone editor does not start these services. `dotnet.mjs` stages pinned imports and executes trusted projects. `tool-pipe.mjs` frames JSON on non-PTY streams. The Web extension translates virtual editor locations and limits debugging to a fresh launch. Run `node --test web/unit/*.test.mjs` at the repository root. See [guest setup](../docs/usage.md#guest-dotnet) and [isolated integration steps](../docs/verification.md#guest-dotnet-tests). Never stage SDK, NuGet, debugger or test payloads under public or dist.
