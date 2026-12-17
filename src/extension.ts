@@ -12,12 +12,14 @@ import {
 } from "./launch";
 import { reserve, storageOutsideShare } from "./storage";
 import { dockerLaunchArgs } from "./docker";
+import { WindowsTerminal } from "./windows-terminal";
 import { offlineAssets } from "./offline";
 
 export function activate(context: v.ExtensionContext) {
   const key = "wasmLinuxContainers";
   const log = v.window.createOutputChannel("Wasm Linux Containers");
   const state = new Session();
+  let windowsTerminal: WindowsTerminal | undefined;
   const register = (id: string, fn: () => unknown) =>
     v.commands.registerCommand(key + "." + id, fn);
   const folder = () => {
@@ -194,32 +196,47 @@ export function activate(context: v.ExtensionContext) {
               allocation,
               offlineDistro,
             );
-      const term = v.window.createTerminal({
-        name: projectMode
-          ? "Debian ARM64 · Dev Container"
-          : docker
-            ? "Debian ARM64 · Docker"
-            : "Debian ARM64 · " + (write ? "読み書き" : "読み取り専用"),
-        shellPath: node.path,
-        shellArgs: args,
-        cwd: lease?.dir ?? context.extensionPath,
-        isTransient: true,
-        env: {
-          NODE_OPTIONS: null,
-          ...bundled?.env,
-        },
-      });
+      const name = projectMode
+        ? "Debian ARM64 · Dev Container"
+        : docker
+          ? "Debian ARM64 · Docker"
+          : "Debian ARM64 · " + (write ? "読み書き" : "読み取り専用");
+      const cwd = lease?.dir ?? context.extensionPath;
+      const pty =
+        bundled && process.platform === "win32"
+          ? new WindowsTerminal(node.path, args, cwd, bundled.env, docker, log)
+          : undefined;
+      const term = pty
+        ? v.window.createTerminal({ name, pty, isTransient: true })
+        : v.window.createTerminal({
+            name,
+            shellPath: node.path,
+            shellArgs: args,
+            cwd,
+            isTransient: true,
+            env: { NODE_OPTIONS: null, ...bundled?.env },
+          });
+      windowsTerminal = pty;
       state.terminal = term;
       const close = v.window.onDidCloseTerminal(async (closed) => {
         if (closed !== term) return;
         close.dispose();
+        windowsTerminal = undefined;
         state.terminal = undefined;
         const status = term.exitStatus;
         log.appendLine("終了 " + (status?.code ?? "不明"));
-        if (!lease) return;
+        if (!lease) {
+          if (pty && status?.code)
+            void v.window.showErrorMessage(
+              "Debian が異常終了しました。Wasm Linux Containers の出力を確認してください。",
+            );
+          return;
+        }
         if (
-          status?.reason === v.TerminalExitReason.Process &&
-          status.code === 0
+          pty
+            ? pty.cleanExit
+            : status?.reason === v.TerminalExitReason.Process &&
+              status.code === 0
         ) {
           try {
             await lease.release();
@@ -314,6 +331,7 @@ export function activate(context: v.ExtensionContext) {
     {
       dispose() {
         disposed = true;
+        windowsTerminal?.close();
         void browserStart?.then(
           (server) => server.dispose(),
           () => {},

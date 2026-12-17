@@ -67,26 +67,30 @@ exports.run = async () => {
       },
     );
     log("pipe", probe.status, probe.stdout, probe.stderr);
-    const file = join(root, "stdio.cjs");
-    writeFileSync(
-      file,
-      `require("node:fs").writeFileSync(process.env.WLC_RUN+"/stdio.json",JSON.stringify({env:process.env.ELECTRON_RUN_AS_NODE,pid:process.pid,tty:[process.stdin.isTTY,process.stdout.isTTY,process.stderr.isTTY]}));console.log("WLC_STDOUT"); console.error("WLC_STDERR");process.stdin.resume();setTimeout(()=>process.exit(0),20000);`,
-    );
-    log("starting stdio");
-    const test = v.window.createTerminal({
-      name: "stdio",
-      shellPath: process.execPath,
-      shellArgs: [file],
-      env,
-      isTransient: true,
-    });
-    test.show();
-    log("stdio pid", await Promise.race([test.processId, delay(5000)]));
-    await output(test, "WLC_STDERR", 6);
-    const report = join(root, "stdio.json");
-    log("stdio", existsSync(report) && readFileSync(report, "utf8"));
-    test.dispose();
-    await delay(1000);
+    assert.equal(probe.status, 0);
+    assert.match(probe.stdout, /jspi: true/);
+    if (process.env.WLC_COMPARE === "1") {
+      const file = join(root, "stdio.cjs");
+      writeFileSync(
+        file,
+        `require("node:fs").writeFileSync(process.env.WLC_RUN+"/stdio.json",JSON.stringify({env:process.env.ELECTRON_RUN_AS_NODE,pid:process.pid,tty:[process.stdin.isTTY,process.stdout.isTTY,process.stderr.isTTY]}));console.log("WLC_STDOUT"); console.error("WLC_STDERR");process.stdin.resume();setTimeout(()=>process.exit(0),20000);`,
+      );
+      log("starting stdio");
+      const test = v.window.createTerminal({
+        name: "stdio",
+        shellPath: process.execPath,
+        shellArgs: [file],
+        env,
+        isTransient: true,
+      });
+      test.show();
+      log("stdio pid", await Promise.race([test.processId, delay(5000)]));
+      await output(test, "WLC_STDERR", 6);
+      const report = join(root, "stdio.json");
+      log("stdio", existsSync(report) && readFileSync(report, "utf8"));
+      test.dispose();
+      await delay(1000);
+    }
     assert(!existsSync(cache));
     for (const phase of ["cold", "warm"]) {
       log(phase, "start");
@@ -95,17 +99,19 @@ exports.run = async () => {
         t.name.startsWith("Debian ARM64"),
       );
       assert(term, "Start Linux did not create a terminal");
-      log(
-        phase,
-        "terminal pid",
-        await Promise.race([term.processId, delay(5000)]),
-      );
+      if (process.env.WLC_COMPARE === "1")
+        log(
+          phase,
+          "terminal pid",
+          await Promise.race([term.processId, delay(5000)]),
+        );
       assert(
         await output(term, "Welcome to Debian", 35),
         "Debian banner missing",
       );
-      term.sendText("echo WLC-$(uname -m); cat /work/input");
+      term.sendText("cat /work/input && echo WLC-$(uname -m)");
       assert(await output(term, "WLC-aarch64", 15));
+      assert((await v.env.clipboard.readText()).includes("shared-content"));
       term.sendText("sudo poweroff");
       for (let i = 0; i < 120 && !term.exitStatus; i++) await delay(200);
       log("poweroff", term.exitStatus);

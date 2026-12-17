@@ -85,7 +85,7 @@ jobs:
           fi
           unzip -q wasm-linux-containers-*.vsix -d "$RUNNER_TEMP/wlc-vsix"
           node scripts/docker-probe.mts "$RUNNER_TEMP/wlc-vsix/extension/out/docker-terminal.mjs"
-      - name: Install VSIX in an isolated Windows profile
+      - name: Boot Debian twice in an isolated Windows VS Code terminal
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -94,7 +94,7 @@ jobs:
           $archive = Join-Path $root 'vscode.zip'
           Invoke-WebRequest https://update.code.visualstudio.com/1.151.0/win32-x64-archive/stable -OutFile $archive
           Expand-Archive $archive -DestinationPath $root
-          & ./scripts/vscode-windows-host.ps1 -CodeRoot $root -Candidate (Get-Item *.vsix).FullName
+          & ./scripts/vscode-windows-host.ps1 -CodeRoot $root -Candidate (Get-Item *.vsix).FullName -ComparePublished:${{ inputs.boot && '$true' || '$false' }}
       - name: Boot Debian twice and verify shared files
         if: inputs.boot
         run: npm run probe

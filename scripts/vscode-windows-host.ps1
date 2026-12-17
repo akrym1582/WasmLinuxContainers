@@ -1,11 +1,16 @@
-param([string]$CodeRoot, [string]$Candidate)
+param([string]$CodeRoot, [string]$Candidate, [switch]$ComparePublished)
 $ErrorActionPreference = 'Stop'
-$baseline = Join-Path $CodeRoot 'published.vsix'
-Invoke-WebRequest 'https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-browser-0.0.4.vsix' -OutFile $baseline
-if ((Get-FileHash $baseline).Hash -ne '243fc9150e138bc4423f3bfbd99891d975c1043358db35cbc34b93c7e55cc992') { throw 'Unexpected release digest' }
+$packages = @($Candidate)
+if ($ComparePublished) {
+  $baseline = Join-Path $CodeRoot 'published.vsix'
+  Invoke-WebRequest 'https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-browser-0.0.4.vsix' -OutFile $baseline
+  if ((Get-FileHash $baseline).Hash -ne '243fc9150e138bc4423f3bfbd99891d975c1043358db35cbc34b93c7e55cc992') { throw 'Unexpected release digest' }
+  $packages = @($baseline, $Candidate)
+}
 $originalPath = $env:PATH
-foreach ($vsix in @($baseline, $Candidate)) {
+foreach ($vsix in $packages) {
   $dir = Join-Path $env:RUNNER_TEMP ([IO.Path]::GetFileNameWithoutExtension($vsix))
+  $env:WLC_COMPARE = if ($vsix -eq $Candidate) { "0" } else { "1" }
   $env:WLC_RUN = $dir
   $env:UNKERNEL_CACHE_DIR = "$dir/distro"
   New-Item -ItemType Directory -Path "$dir/profile/User","$dir/work","$dir/harness" | Out-Null
