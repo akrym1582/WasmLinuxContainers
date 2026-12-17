@@ -133,18 +133,11 @@ Host wlc
 6. SSH 端末で `mkdir -p ~/wlc-example/.devcontainer` と `cp /work/fixtures/container/devcontainer.json ~/wlc-example/.devcontainer/` を実行し、~/wlc-example を開いて Reopen in Container を試します。Docker はゲストのローカルソケットを使用します。
 7. リモートウィンドウを閉じ、起動元で Ctrl+C により試験用 sshd を終了してから `sudo poweroff` を実行します。ゲストの SSH 設定と鍵は残りません。
 
-### ブラウザ版と同じ React/Vite プロジェクトを試す
+### Remote - SSH 経由で自分のプロジェクトを開く
 
-共通サンプルは [web/react-starter](../web/react-starter) です。同じ
-[`.devcontainer/devcontainer.json`](../web/react-starter/.devcontainer/devcontainer.json) に、
-固定の公式 Node イメージ、作業フォルダー、Vite のポート 5173 を指定しています。
+上記の手順でゲスト Docker に接続し、信頼できる自分のプロジェクトを Debian に clone して、そのフォルダーを開きます。Microsoft の **Dev Containers: Reopen in Container** を選び、プロジェクトで指定された方法でアプリを起動します。VS Code の［ポート］ビューから動作を確認できます。一時ゲストの作業コピーは終了すると消えるので、変更は終了前に Git などで保存してください。
 
-1. 上記の Remote - SSH で、Docker Engine が利用できる一時 Debian に接続します。接続した統合ターミナルで `docker version` の Server 欄が出ることを確認します。
-2. ゲストの端末で `cp -a /work/web/react-starter "$HOME/react-vite"` を実行して、`~/react-vite` を Remote - SSH ウィンドウで開きます。フォルダー名は `react-vite` にします。標準の Dev Containers が作る既定のマウント先 `/workspaces/react-vite` と設定を揃えるためです。
-3. Microsoft の **Dev Containers: Reopen in Container** を選び、コンテナ側の端末で `npm ci`、続いて `npm run dev -- --host 0.0.0.0` を実行します。VS Code の［ポート］ビューから 5173 のプレビューを開いて、ソースを編集・保存します。
-4. 必要な変更は終了前に、信頼できるホスト側の作業コピーへ戻してください。一時ゲストの作業コピーは終了すると消えます。
-
-これは [VS Code の Remote - SSH 経由でゲストの Docker を使う][remote-docker]手順です。ホストの WSL や Docker Desktop、Docker API の公開は不要です。SSH 接続用に同意して導入したゲスト Docker と通常の VS Code / Dev Containers 拡張が必要です。この組み合わせの GUI 実動作はまだ未検証です。
+これは [VS Code の Remote - SSH 経由でゲストの Docker を使う][remote-docker]手順です。ホストの WSL や Docker Desktop、Docker API の公開は不要です。この組み合わせの GUI 実動作はまだ未検証です。
 
 [remote-docker]: https://code.visualstudio.com/remote/advancedcontainers/develop-remote-host#_connect-using-the-remote-ssh-extension
 
@@ -163,6 +156,6 @@ Server のバージョンと docker-ok を確認し、nginx の起動後にホ�
 
 ## VS Code 拡張機能の配布候補を確認する
 
-配布候補はブラウザワークスペース同梱版の1本です。Actions の **Verify browser VSIX candidate** では、その VSIX をビルドし、両方の起動コマンドと同梱物を検証します。公開、アップロード、タグ作成、バージョン更新は行いません。標準ビルドとオフラインビルドはローカルの開発・検証用です。
+配布候補はブラウザワークスペース同梱版の1本です。Actions の **Verify browser VSIX candidate** の既定値 `verify` では、その VSIX をビルドし、両方の起動コマンドと同梱物を検証します。公開、アップロード、タグ作成、バージョン更新は行いません。標準ビルドとオフラインビルドはローカルの開発・検証用です。
 
 公開は [同梱版の配布チェックリスト](distribution.md) の確認が終わるまで停止しています。旧ワークフローの公開フラグやタグの再試行は使いません。

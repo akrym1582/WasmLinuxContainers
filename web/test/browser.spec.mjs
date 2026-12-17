@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 test("real Debian: editor, PTY, passive preview, lock and restart", async ({
   context,
@@ -21,7 +22,16 @@ test("real Debian: editor, PTY, passive preview, lock and restart", async ({
   await expect(mainStatus(page)).toHaveText("Debian is running (aarch64).", {
     timeout: 45_000,
   });
-  await expect(file).toHaveValue(/Hello from Debian/);
+  await expect(file).toHaveValue("");
+  for (const button of [
+    "Start sample server",
+    "Set up React/Vite",
+    "Start React Dev Container",
+  ]) {
+    await expect(
+      page.getByRole("button", { name: button, exact: true }),
+    ).toHaveCount(0);
+  }
 
   const other = await context.newPage();
   try {
@@ -37,10 +47,16 @@ test("real Debian: editor, PTY, passive preview, lock and restart", async ({
   }
   await page.bringToFront();
 
-  await page.getByRole("button", { name: "Start sample server" }).click();
-  await expect(frame.getByRole("heading", { level: 1 })).toHaveText(
-    "Hello from Debian",
+  // The HTTP test fixture is provided by Playwright, never by the product.
+  const pty = page.locator("#terminal .xterm-helper-textarea");
+  const server = await readFile(
+    new URL("./fixtures/loopback-preview.pl", import.meta.url),
   );
+  await pty.focus();
+  await page.keyboard.insertText(
+    `printf %s '${server.toString("base64")}' | base64 -d > /tmp/wlc-test-preview.pl; perl /tmp/wlc-test-preview.pl >/tmp/wlc-test-preview.log 2>&1 &`,
+  );
+  await page.keyboard.press("Enter");
 
   const edited = `<!doctype html><meta http-equiv="refresh" content="0;url=https://example.invalid/escape">
 <h1>Saved from the editor</h1><img src="https://example.invalid/image">
@@ -48,7 +64,15 @@ test("real Debian: editor, PTY, passive preview, lock and restart", async ({
   await file.fill(edited);
   await page.getByRole("button", { name: "Save file" }).click();
   await expect(mainStatus(page)).toContainText("Saved index.html");
-  await page.getByRole("button", { name: "Refresh preview" }).click();
+  await expect
+    .poll(async () => {
+      await page.getByRole("button", { name: "Refresh preview" }).click();
+      await expect(
+        page.getByRole("button", { name: "Refresh preview" }),
+      ).toBeEnabled();
+      return frame.getByRole("heading", { level: 1 }).count();
+    })
+    .toBe(1);
   await expect(frame.getByRole("heading", { level: 1 })).toHaveText(
     "Saved from the editor",
   );
@@ -57,7 +81,6 @@ test("real Debian: editor, PTY, passive preview, lock and restart", async ({
   ).toHaveCount(0);
 
   // The xterm widget provides actual PTY input, not a secondary test-only API.
-  const pty = page.locator("#terminal .xterm-helper-textarea");
   await pty.focus();
   await page.keyboard.type(
     "printf '%s\\n' '<h1>Written in the shell</h1>' > index.html",

@@ -8,6 +8,10 @@ The combined VSIX includes the exact Emscripten, musl, compiler-rt, virglrendere
 
 The Emscripten DEPS file additionally pins LLVM `5f47feeedda059f88c30ca6f11109faa5ce5428c` (download SHA-256 `744178fda5dcae4154db63c4f90e81bf5613504e340b4f8dc81ee64e40c12d7a`) and Binaryen `a631c1445ced72a905b3303b26f148fc706647dd` (download SHA-256 `f18112c782f2ab4a596afcaf2208a22732a07983bb59d19d391bbb463149c1ca`). This verifies source snapshots, not which toolchain objects or code are in the published WASM binaries.
 
+## Historical evidence for the removed starter
+
+The ARM64 React/Vite starter is not bundled in the 0.0.2 candidate. The original notice findings for its linked crate sources are kept below as historical evidence, not a list of shipped components.
+
 ## ARM64 native starter bindings
 
 Use the exact Rolldown and Lightning CSS commits in the [source-input draft](browser-source-inputs-draft.json). The locked Cargo graph was evaluated for `aarch64-unknown-linux-gnu` with Cargo 1.100.1, native `rolldown_binding` default features (including mimalloc), and native `lightningcss_node` with the package enabling `lightningcss-napi` bundler/visitor support. Both normal and build edges were examined; a second pass excluded build-only and proc-macro edges. This is conservative target-graph evidence, not a binary link map or a reproducible rebuild. Lightning CSS specifies Rust 1.92; the graph was computed with the newer toolchain and the committed lock.

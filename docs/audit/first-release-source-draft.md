@@ -1,5 +1,7 @@
 # First combined VSIX: source and build directions draft
 
+**Historical full-bundle draft.** This was prepared for the earlier build with an embedded React/Vite starter. The 0.0.2 candidate drops that starter and its Node/npm/native dependency archive; use the reviewed candidate inventory, not starter-specific notes below, to determine the scope of a release.
+
 **For review only.** This document does not approve redistribution. The public release record is not supplied by it. The VSIX release and its two source archives must ultimately describe the same exact commit. Do not substitute a nearby upstream version or a binary-only mirror for corresponding source.
 
 ## What to unpack

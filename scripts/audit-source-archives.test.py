@@ -22,7 +22,7 @@ class AuditSourceArchives(unittest.TestCase):
         self.assertGreaterEqual(len(inventory["debian"]), 375)
         self.assertGreaterEqual(len(inventory["other"]), 507)
         self.assertIn("guest-graphics/libva-2.22.0.tar.gz", inventory["other"])
-        notices = S["read_json"](S["ROOT"] / "web/licenses/runtime-notices.json")
+        notices = S["read_json"](S["ROOT"] / "web/licenses/starter-notices.json")
         for name in ("base-encode", "seahash"):
             original = next(row for row in notices if row["filename"] == name + ".txt")
             _, digest, url = inventory["other"][f"react-starter-npm/{name}-license-source.tar.gz"]

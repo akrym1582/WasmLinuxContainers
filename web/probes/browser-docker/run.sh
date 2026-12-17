@@ -12,7 +12,7 @@ trap cleanup EXIT
 : "${WLC_PROBE_PORT:=4291}"
 export WLC_PROBE_PORT WLC_PROBE_ORIGIN="http://127.0.0.1:$WLC_PROBE_PORT"
 for asset in runtime debian.erofs react-starter.tgz; do
-  test -e "$web/public/$asset" || { echo "Run npm run prepare:assets and npm run prepare:react in web/ first." >&2; exit 1; }
+  test -e "$web/public/$asset" || { echo "Run npm run prepare:assets and node scripts/prepare-react.mjs in web/ first." >&2; exit 1; }
   ln -s -- "$web/public/$asset" "$work/$asset"
 done
 for source in index.html probe.mjs prepare.sh daemon.sh smoke.sh vite.sh dev.sh; do

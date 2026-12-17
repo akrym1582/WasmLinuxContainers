@@ -2,12 +2,22 @@ name: Verify browser VSIX candidate
 
 on:
   workflow_dispatch:
+    inputs:
+      operation:
+        description: Verify a build or publish the existing GitHub release
+        type: choice
+        required: true
+        default: verify
+        options:
+          - verify
+          - publish-marketplace-v0.0.3
 
 permissions:
   contents: read
 
 jobs:
   verify:
+    if: inputs.operation == 'verify'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -29,7 +39,6 @@ jobs:
         run: |
           npm run prepare:assets --prefix web
           npm run prepare:git --prefix web
-          npm run prepare:react --prefix web
           npm run prepare:devcontainer --prefix web
           npm run build --prefix web
       - name: Check sources and build the combined VSIX
@@ -50,3 +59,61 @@ jobs:
             printf 'Source commit: %s\n' "$GITHUB_SHA"
             sha256sum "$package"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  validate-release:
+    if: &marketplace >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.operation == 'publish-marketplace-v0.0.3' &&
+      github.repository == 'akrym1582/WasmLinuxContainers' &&
+      github.repository_id == '1498510193' &&
+      github.repository_owner_id == '37012399' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - &validate
+        name: Check public GitHub release against the pinned v0.0.3 receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo=https://github.com/akrym1582/WasmLinuxContainers
+          tag=$(git ls-remote --exit-code "$repo.git" refs/tags/v0.0.3 | cut -f1)
+          test "$tag" = "$GITHUB_SHA"
+          gate=scripts/browser-release-gate.py
+          test "$(python3 "$gate" prepare --source . --revision "$GITHUB_SHA")" = 0.0.3
+
+          mkdir payload
+          for file in browser-0.0.3.vsix debian-sources-0.0.3.tar.gz other-sources-0.0.3.tar.gz; do
+            name="wasm-linux-containers-$file"
+            curl --proto '=https' -fsSL --retry 3 --max-filesize 552000000 \
+              -o "payload/$name" "$repo/releases/download/v0.0.3/$name"
+          done
+          python3 "$gate" receipt --source . --revision "$GITHUB_SHA" --out payload
+
+  publish-marketplace:
+    needs: validate-release
+    if: *marketplace
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency: marketplace-v0.0.3
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *checkout
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - name: Install locked Marketplace CLI
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          test "$(node_modules/.bin/vsce --version)" = 4.1.1
+      # Recheck the actual bytes here so no workflow artifact or rebuild is trusted.
+      - *validate
+      - name: Publish the stable GitHub release via Trusted Publishing
+        run: node_modules/.bin/vsce publish --oidc --packagePath payload/wasm-linux-containers-browser-0.0.3.vsix

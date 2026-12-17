@@ -11,7 +11,7 @@ From `web/`:
 ```sh
 npm ci --ignore-scripts
 npm run prepare:assets
-npm run prepare:react
+node scripts/prepare-react.mjs
 npx playwright install chromium
 bash probes/browser-docker/run.sh
 ```
