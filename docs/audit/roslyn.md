@@ -37,3 +37,11 @@ cmp docs/audit/roslyn-assets.json "$VERIFY_DIR/actual.json"
 ```
 
 After normal combined packaging, run `python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix`. An additional file or changed byte in the Roslyn directory fails verification independently of builder provenance. The redistribution gate binds the inventory, audit and verification code. Update evidence only after reviewing the change.
+
+## Notice cross-check for the 0.0.9 candidate
+
+The runtime and WebAssembly pack each include the same THIRD-PARTY-NOTICES.TXT (SHA-256 `3f444ebe8821cd7f1ed6c574ac29fff8c5b13424da97f9b72894812b5c390d46`). Retain the originals, including the four-clause Apple header notice. It requires the following acknowledgment in advertising mentioning features or use of that software.
+
+> This product includes software developed by the University of California, Berkeley and its contributors.
+
+The Marketplace description does not advertise Apple header functionality. The acknowledgment quotes the notice and does not establish inclusion of those headers in the browser binary. Do not imply endorsement. Preserve the NIST attribution, W3C and RFC terms, and original disclaimers as well. The input digest record identifies the reviewed files for the release checks. It makes no representation of upstream certification or legal sign-off.

@@ -18,9 +18,9 @@ WebAssembly で Debian 13 ARM64 を起動します。WSL、Hyper-V、Docker Desk
 
 ## インストール
 
-デスクトップ版 VS Code 1.96 以上または [vscode.dev](https://vscode.dev/) の Marketplace から **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.8 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-browser-0.0.8.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。
+デスクトップ版 VS Code 1.96 以上または [vscode.dev](https://vscode.dev/) の Marketplace から **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.9 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-browser-0.0.9.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。
 
-**v0.0.8 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-debian-sources-0.0.8.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-other-sources-0.0.8.tar.gz) はログイン不要でダウンロードできます。[v0.0.8 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.8) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.8) に従って拡張機能と同梱物をビルドしてください。
+**v0.0.9 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-debian-sources-0.0.9.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-other-sources-0.0.9.tar.gz) はログイン不要でダウンロードできます。[v0.0.9 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.9) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.9) に従って拡張機能と同梱物をビルドしてください。
 
 ### vscode.dev での開発（試験提供）
 
@@ -34,7 +34,7 @@ WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡
 
 ### デスクトップ版の準備
 
-**v0.0.8 の同梱 Debian** — デスクトップ版とブラウザ版は、VSIX に1つだけ含まれる同じ読み取り専用 Debian イメージを使います。デスクトップの起動コマンド4種は既定で VS Code 内蔵 Node.js を使い、イメージのサイズと SHA-256 をローカルで検証します。外部のディストリビューション一覧の取得や Debian の別途ダウンロードは不要です。イメージが見つからない場合や破損している場合は、既存のディスクやキャッシュを消さずに拡張機能を再インストールしてください。
+**v0.0.9 の同梱 Debian** — デスクトップ版とブラウザ版は、VSIX に1つだけ含まれる同じ読み取り専用 Debian イメージを使います。デスクトップの起動コマンド4種は既定で VS Code 内蔵 Node.js を使い、イメージのサイズと SHA-256 をローカルで検証します。外部のディストリビューション一覧の取得や Debian の別途ダウンロードは不要です。イメージが見つからない場合や破損している場合は、既存のディスクやキャッシュを消さずに拡張機能を再インストールしてください。
 
 デスクトップの書き込み用ディスクとブラウザの OPFS は別々です。ブラウザは拡張機能のファイルを取得します。Docker イメージやプロジェクトの依存関係の取得にはネットワークが必要な場合があります。Windows で **Start Linux** が失敗したら **Wasm Linux Containers: Show Log** を開き、診断行と終了コードだけを共有してください。Windows Server 2025 x64 で通常起動を確認しました。報告のあった Windows 11 環境と Windows での Docker・Dev Container 起動は未検証です。[検証記録](docs/verification.md#desktop-v008)を参照してください。
 

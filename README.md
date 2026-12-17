@@ -18,9 +18,9 @@ Run Debian 13 ARM64 with WebAssembly in VS Code. You can use a Linux terminal wi
 
 ## Install
 
-Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) from the Marketplace in desktop VS Code 1.96 or later or in [vscode.dev](https://vscode.dev/). For manual installation, [download the v0.0.8 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-browser-0.0.8.vsix) and select **Extensions** → **…** → **Install from VSIX…**.
+Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) from the Marketplace in desktop VS Code 1.96 or later or in [vscode.dev](https://vscode.dev/). For manual installation, [download the v0.0.9 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-browser-0.0.9.vsix) and select **Extensions** → **…** → **Install from VSIX…**.
 
-**Corresponding source for v0.0.8** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-debian-sources-0.0.8.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-other-sources-0.0.8.tar.gz) without signing in. Check out [the v0.0.8 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.8) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.8) for the extension and bundled components.
+**Corresponding source for v0.0.9** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-debian-sources-0.0.9.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-other-sources-0.0.9.tar.gz) without signing in. Check out [the v0.0.9 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.9) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.9) for the extension and bundled components.
 
 ### Working in vscode.dev (experimental)
 
@@ -34,7 +34,7 @@ The guest has no host filesystem access, default external relay or general LAN, 
 
 ### Desktop setup
 
-**Bundled Debian in v0.0.8.** Desktop and browser use the same single read-only Debian image in the VSIX. All four desktop launch commands use VS Code’s built-in Node.js by default and verify the image size and SHA-256 locally. They no longer need the external distribution list or a separate Debian download. If the image is missing or damaged, reinstall the extension. Keep existing disks and caches.
+**Bundled Debian in v0.0.9.** Desktop and browser use the same single read-only Debian image in the VSIX. All four desktop launch commands use VS Code’s built-in Node.js by default and verify the image size and SHA-256 locally. They no longer need the external distribution list or a separate Debian download. If the image is missing or damaged, reinstall the extension. Keep existing disks and caches.
 
 Desktop disks and browser OPFS storage stay separate. The browser still fetches extension assets, and Docker images and project dependencies may require network access. If Windows **Start Linux** fails, open **Wasm Linux Containers: Show Log** and share only the diagnostic line and exit code. We tested ordinary startup on Windows Server 2025 x64. The reported Windows 11 environment and Windows Docker and Dev Container launches remain unverified. See [verification details](docs/verification.md#desktop-v008).
 
