@@ -44,7 +44,8 @@ export function browserMembers(
   let current: Query | undefined,
     waiting: Query | undefined,
     timer: ReturnType<typeof setTimeout> | undefined;
-  const paths = new Set<string>();
+  const paths = new Set<string>(),
+    changed = new Set<string>();
   function invalidate() {
     revision++;
     current?.resolve([]);
@@ -60,16 +61,19 @@ export function browserMembers(
     worker?.terminate();
     for (const x of all) x.dispose();
   }
-  function stale() {
+  function stale(reason: string) {
     if (closed) return;
+    trace("Browser C# stopped: " + reason);
     dispose();
     void v.window.showWarningMessage(
-      "Browser completion stopped. Save changes, restore if needed and restart Browser C# members from Manage Guest .NET.",
+      "Browser completion stopped (" +
+        reason +
+        "). Save changes, restore if needed and restart Browser C# members from Manage Guest .NET.",
     );
   }
   function send(q: Query) {
     current = q;
-    timer = setTimeout(stale, 60000);
+    timer = setTimeout(() => stale("lookup timed out"), 60000);
     worker!.postMessage(q.payload);
   }
   function register() {
@@ -92,7 +96,7 @@ export function browserMembers(
               if (!local(d.uri) || !paths.has(d.uri.path)) continue;
               const text = d.getText();
               if (text.length > 1048576 || (total += text.length) > 4194304) {
-                stale();
+                stale("open sources exceed the buffer limit");
                 return;
               }
               buffers[d.uri.path] = text;
@@ -162,12 +166,16 @@ export function browserMembers(
         all.push(watch);
         const shape = (u: v.Uri) => {
           if (local(u) && (config.test(u.path) || u.path.endsWith(".cs")))
-            stale();
+            stale("project file added or removed");
         };
         all.push(
+          v.workspace.onDidSaveTextDocument((d) => {
+            if (local(d.uri) && d.uri.path.endsWith(".cs"))
+              changed.add(d.uri.path);
+          }),
           v.workspace.onDidChangeTextDocument(({ document: d }) => {
             if (!local(d.uri)) return;
-            if (config.test(d.uri.path)) stale();
+            if (config.test(d.uri.path)) stale("project settings changed");
             else if (d.uri.path.endsWith(".cs")) invalidate();
           }),
         );
@@ -194,18 +202,24 @@ export function browserMembers(
           watch.onDidCreate(shape),
           watch.onDidDelete(shape),
           watch.onDidChange((u) => {
+            if (!local(u)) return;
+            if (config.test(u.path)) return stale("project inputs changed");
+            if (!paths.has(u.path)) return;
             if (
-              local(u) &&
-              (config.test(u.path) ||
-                (paths.has(u.path) &&
-                  !v.workspace.textDocuments.some(
-                    (d) => local(d.uri) && d.uri.path === u.path,
-                  )))
+              !v.workspace.textDocuments.some(
+                (d) => local(d.uri) && d.uri.path === u.path,
+              )
             )
-              stale();
+              return stale("a closed source changed");
+            changed.add(u.path);
+            invalidate();
           }),
           v.workspace.onDidCloseTextDocument((d) => {
-            if (local(d.uri) && paths.has(d.uri.path)) stale();
+            if (!local(d.uri) || !paths.has(d.uri.path)) return;
+            // VS Code can close and reopen an unchanged document when assigning
+            // its language. Only a newer disk version invalidates the snapshot.
+            if (changed.has(d.uri.path)) stale("a saved source was closed");
+            else invalidate();
           }),
         );
         progress.report({ message: "Starting Roslyn in the browser…" });
@@ -309,7 +323,7 @@ export function browserMembers(
       try {
         await start();
       } catch (e) {
-        if (!closed || String(e) !== "Error: Cancelled") {
+        if (!closed || !String(e).endsWith("Cancelled")) {
           dispose();
           throw e;
         }

@@ -41,7 +41,7 @@
   },
   "displayName": "Wasm Linux Containers",
   "icon": "docs/media/extension-icon.png",
-  "description": "WSL なしでローカルの Debian ARM64 端末を起動する非公式 unkernel 統合",
+  "description": "Run Debian Linux with WebAssembly in VS Code and vscode.dev. Use a terminal, try Docker and Dev Containers, and edit C# projects in the browser.",
   "publisher": "ymknr1582",
   "repository": {
     "type": "git",
@@ -55,11 +55,20 @@
     "Other"
   ],
   "keywords": [
-    "webassembly",
-    "wasm",
-    "linux",
-    "debian",
+    "WebAssembly",
+    "WASM",
+    "Debian",
+    "Linux",
     "terminal",
+    "vscode.dev",
+    "Dev Containers",
+    "Docker",
+    "Docker Compose",
+    "Git",
+    "Vite",
+    ".NET",
+    "C#",
+    "ASP.NET Core",
     "unkernel"
   ],
   "main": "./out/extension.js",

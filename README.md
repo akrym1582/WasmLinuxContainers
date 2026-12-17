@@ -1,8 +1,14 @@
 # Wasm Linux Containers
 
-[日本語で読む](README.ja.md)
+**[日本語版 README](README.ja.md)**
 
-Run Debian 13 ARM64 without WSL, Hyper-V, or Docker Desktop. One VSIX includes the desktop terminal, a separate browser workspace, and an experimental web terminal.
+Run Debian 13 ARM64 with WebAssembly in VS Code. You can use a Linux terminal without installing WSL, Hyper-V or Docker Desktop.
+
+## Quick start
+
+- **On desktop**, open a local folder and run **Wasm Linux Containers: Start Linux** from the Command Palette. For a separate browser workspace, use **Open Browser Workspace** on desktop.
+- **In [vscode.dev](https://vscode.dev/)**, install the extension in Chromium and run **Open Debian Folder**. The Explorer and terminal share files in browser storage. Back up important work before clearing site data.
+- **For a .NET 10 project**, see [C# editing and debugging](#browser-members). Check that your build includes **Manage Guest .NET**.
 
 | Where you start                    | Support                   | Where you work                                                                   |
 | ---------------------------------- | ------------------------- | -------------------------------------------------------------------------------- |
@@ -54,9 +60,16 @@ Use the bundled Git in the Debian terminal to clone your own project. No sample 
 2. Run `git clone <HTTPS-repository-URL>` in the Debian terminal. For an [image-based ARM64 Dev Container](web/README.md#start-a-dev-container-for-your-own-project), enter the cloned folder name and choose **Start Project Dev Container**.
 3. After starting a project Dev Container, choose a file in **Workspace file**, edit it, and select **Save file**. For other projects, edit from the Debian terminal. Start your app from the terminal and select **Forward guest port** → **Open forwarded app** to test it locally. Use Git to commit and push your changes.
 
-## Guest .NET on vscode.dev
+<a id="browser-members"></a>
 
-The unpublished **Manage Guest .NET** command adds an opt-in Debian ARM64 toolchain, local NuGet restore, C# editing and launch-only debugging. Start with [setup and limitations](docs/usage.md#guest-dotnet). The SDK, language server and debugger are separate downloads. The first C# response can take tens of minutes. Click the Guest C# status to cancel with **Stop C#** or retry with **Start C#**. Guest .NET output separates request delivery, project loading, build and debugger times. A fresh launch build also returns its output path. Explicitly reusing an existing build still requires MSBuild evaluation. See [test coverage](docs/verification.md#guest-dotnet-tests) before relying on the integration.
+## C# editing and debugging in vscode.dev (experimental)
+
+1. Run **Open Debian Folder** and bring your own trusted C# or ASP.NET Core project into the workspace, for example with **Import Public GitHub Snapshot**. Keep the project and its libraries inside the folder. Only approve projects you trust. MSBuild can run project code in Debian.
+2. Run **Manage Guest .NET** → **info**. Import ICU and the Linux ARM64 .NET 10 SDK if needed. Use **Select project** to pick the app’s `.csproj` and `net10.0`. Import the required NuGet packages, including dependencies, then choose **restore**. See [tool versions and setup](docs/usage.md#guest-dotnet).
+3. Choose **Browser C# members (experimental)** and wait for the ready message. After an object or type, type a dot and press Ctrl+Space. A browser Worker looks up members using the sources and references resolved in Debian, including open unsaved C# buffers. Initial setup can take minutes. Rerun the command after a project, dependency or terminal change. Use **Stop C#** to cancel.
+4. For definitions and diagnostics, use **Import LS** and **Start C#** instead. The guest language server can take tens of minutes to respond. For debugging, use **Import DBG**, select the runnable project, save all changes, set a breakpoint and press F5 in a Debian C# file. Choose **Build and debug** to run a fresh build in Debian.
+
+Browser member lookup does not run analyzers or source generators. It can miss generated members. See [scope and refresh rules](docs/usage.md#browser-members) and [measurements](docs/verification.md#browser-members).
 
 ## Browser networking
 

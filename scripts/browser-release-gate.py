@@ -22,6 +22,8 @@ EVIDENCE = {
     "web/scripts/prepare-devcontainer.sh", "web/scripts/prepare-git.sh",
     "web/probes/browser-docker/prepare-assets.sh", "scripts/package-browser.mts",
     ".vscodeignore", "web/vite.config.mjs", "web/licenses",
+    "scripts/stage-roslyn.mts", "web/roslyn/BrowserMembers.csproj",
+    "web/roslyn/Program.cs", "web/roslyn/global.json", "web/roslyn/packages.lock.json",
 }
 COMPONENTS = {
     "unkernel", "linux", "alpine-busybox", "virgl", "emscripten-llvm",

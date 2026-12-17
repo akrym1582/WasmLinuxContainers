@@ -255,6 +255,9 @@ try {
       vsce,
       "package",
       "--skip-license",
+      ...(process.argv.includes("--with-source-notice")
+        ? ["--githubBranch", "v" + manifest.version]
+        : []),
       "--out",
       resolve(root, "wasm-linux-containers-browser.vsix"),
     ],

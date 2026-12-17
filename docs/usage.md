@@ -216,3 +216,16 @@ ASPNETCORE_URLS=http://127.0.0.1:5127 dotnet run --project "$project" -c Debug -
 - [Debian trixie libicu76 76.1-4 ARM64](https://deb.debian.org/debian/pool/main/i/icu/libicu76_76.1-4_arm64.deb)。Debian アーカイブ鍵で InRelease を検証し、Packages.xz からパッケージの SHA-256 を確認しました。Unicode/ICU ほかパッケージ内の copyright を参照してください。
 - [csharp-ls 0.27.0](https://www.nuget.org/packages/csharp-ls/0.27.0)、MIT、net10.0。NuGet の登録情報からカタログの SHA-512 を確認します。0.30 系の net11.0 要件を避けます。
 - [Samsung netcoredbg 3.2.0-1092](https://github.com/Samsung/netcoredbg/releases/tag/3.2.0-1092)、MIT、netcoredbg-linux-arm64.tar.gz。GitHub Releases の asset digest と SHA-256 を照合します。ゲストの .NET 10 と Debug ビルドの Portable PDB を使用します。
+
+<a id="browser-members"></a>
+
+### ブラウザーでのメンバー補完
+
+**Manage Guest .NET** で SDK と依存パッケージを準備し、保存済みの SDK 形式の C# プロジェクトを **Select project** で選びます。対象は直接記載された `net10.0`、Debug、C# 14、UTF-8 です。参照先も同じ条件にしてください。**restore** が完了したら **Browser C# members (experimental)** を選びます。承認すると Debian の MSBuild がプロジェクトを評価します。独自ターゲットも実行され得るため、作業領域全体と依存先を信頼できる場合に限ります。
+
+**Guest .NET** 出力で MSBuild と転送、ランタイム起動、参照読込、候補検索を区別できます。完了後、変数または型の直後でドットを入力し、Ctrl+Space で候補を表示します。最大 200 個の異なるメンバー名を返します。ブラウザー内で Roslyn が開いている C# 文書の未保存内容を反映します。参照プロジェクトはソースから解決します。拡張が補完用ソースを外部に送ることはありません。
+
+- 対象は最大 4 プロジェクト、ソース 256 件、参照 DLL 512 件。1 ソース 1 MiB、1 DLL 8 MiB、転送合計 32 MiB までです。SDK パックとゲストの NuGet キャッシュ以外の DLL、参照別名、重複ソースやリンクには対応しません。
+- SDK が Compile に加えたグローバル using などを含みます。アナライザー、ソースジェネレーター、Razor、独自コンパイラ引数や条件の複雑なビルドは対象外です。名前の候補だけを扱い、型チェックの最終確認には **build** を使います。
+- 設定変更、追加・削除、SDK や依存先の変更、端末からの変更後は **Stop C#**、必要に応じて **restore**、再度 **Browser C# members** と進みます。Explorer の監視は最近表示した最大 32 ディレクトリに限られます。未監視の変更は自動検出できません。監視中の変更を検出した場合や保存したソースを閉じた場合は停止することがあります。失敗時は出力を確認し、復元・ビルドを済ませてから再実行してください。
+- **Start C#** はゲストの言語サーバーに切り替えます。F5 はゲスト内のデバッガーを使います。ブラウザーの補完は DLL を更新しません。デバッグ前に保存してビルドしてください。
