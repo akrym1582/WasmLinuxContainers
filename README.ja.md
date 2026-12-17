@@ -10,13 +10,13 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 | デスクトップ版 VS Code から開く Chromium | 同じ VSIX に同梱 | 別タブのエディター、ターミナル、保存領域を使います。                          |
 | `vscode.dev`                             | 未対応           | 現在の VSIX に Web 拡張の入口はありません。外部ブラウザの開発画面とは別です。 |
 
-`vscode.dev` に直接インストールできるようにする対応は、デスクトップ向け単一 VSIX の初回公開後に進める予定です。
-
 ## インストール
 
-1. 初回の公開版は準備中です。今すぐ試す場合は [同梱版 VSIX を手元でビルド](web/README.md#package-the-browser-workspace-as-a-vsix)してください。公開後は [GitHub Releases](https://github.com/akrym1582/WasmLinuxContainers/releases) から `wasm-linux-containers-browser-*.vsix` を入手できます。
-2. デスクトップ版 VS Code 1.96 以上で「拡張機能」→「…」→「VSIX からのインストール」を選びます。
-3. 信頼できるローカルフォルダーを開き、コマンドパレットから次のどちらかを選びます。
+デスクトップ版 VS Code 1.96 以上で **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.3 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.3/wasm-linux-containers-browser-0.0.3.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。v0.0.3 は `vscode.dev` への直接インストールには対応していません。
+
+**v0.0.3 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.3/wasm-linux-containers-debian-sources-0.0.3.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.3/wasm-linux-containers-other-sources-0.0.3.tar.gz) はログイン不要でダウンロードできます。[v0.0.3 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.3) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.3) に従って拡張機能と同梱物をビルドしてください。
+
+信頼できるローカルフォルダーを開き、コマンドパレットから次のどちらかを選びます。
 
 デスクトップで Linux を起動する手順は Windows 11 x64 と Linux x64 が対象です。ブラウザワークスペースには[対応 Chromium ブラウザ](web/README.md#static-hosting-and-limits)も必要です。利用する PC に Node.js を入れたり、Vite を別で起動したりする必要はありません。
 
