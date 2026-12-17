@@ -6,11 +6,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { pack } from "tar-stream";
-import {
-  assetFor,
-  ensureManagedNode,
-  nodeVersion,
-} from "../out/managed-node.js";
+import { assetFor, nodeVersion } from "../out/managed-node.js";
+import { ensureManagedNode } from "./offline-node.mts";
 
 const sha = (body: Buffer) => createHash("sha256").update(body).digest("hex");
 const signal = () => new AbortController().signal;

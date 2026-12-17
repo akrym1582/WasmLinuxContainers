@@ -44,15 +44,30 @@ exports.run = async () => {
     process.versions.node,
     process.versions.electron,
   );
+  const ext = vscode.extensions.getExtension(id);
+  const combined = Boolean(ext.packageJSON.browser);
   for (let i = 0; i < 2; i++) {
     await command("wasmLinuxContainers.start");
     const term = vscode.window.terminals.find((t) =>
       t.name.startsWith("Debian ARM64"),
     );
     assert(term);
+    // The pty host may report a forked PID before exec has installed the
+    // terminal environment. Both executables can point to the same Code binary.
+    await waitFor(term, "Welcome to Debian");
     const pid = await term.processId;
     log("Terminal", pid, readlinkSync("/proc/" + pid + "/exe"));
     assert.equal(readlinkSync("/proc/" + pid + "/exe"), process.execPath);
+    if (combined) {
+      const args = readFileSync("/proc/" + pid + "/cmdline", "utf8").split(
+        "\0",
+      );
+      assert.equal(
+        args[args.indexOf("--distro") + 1],
+        ext.extensionPath + "/out/browser-web/debian.erofs",
+      );
+      assert(!args.includes("--no-net"));
+    }
     const env = readFileSync("/proc/" + pid + "/environ", "utf8").split("\0");
     assert(env.includes("ELECTRON_RUN_AS_NODE=1"));
     assert(
@@ -65,7 +80,6 @@ exports.run = async () => {
             .some((d) => existsSync(d + "/node")),
       ),
     );
-    await waitFor(term, "Welcome to Debian");
     term.sendText(
       "uname -m; cat /work/input; touch /work/no || echo RO-$(uname -m)",
     );
@@ -78,7 +92,7 @@ exports.run = async () => {
     for (let j = 0; j < 100 && !term.exitStatus; j++) await delay(200);
     assert.equal(term.exitStatus?.code, 0);
     assert(!existsSync(storage));
-    assert(existsSync(process.env.UNKERNEL_CACHE_DIR));
+    assert.equal(existsSync(process.env.UNKERNEL_CACHE_DIR), !combined);
     log("poweroff OK, no managed Node");
   }
 };

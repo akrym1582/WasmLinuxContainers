@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { lstat } from "node:fs/promises";
+import { lstat, readFile } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import { assetFor } from "./managed-node";
 
@@ -24,6 +24,19 @@ export async function verifyBundledFile(
   for await (const bytes of createReadStream(file)) hash.update(bytes);
   if (hash.digest("hex") !== expected)
     throw Error("同梱ファイルの SHA-256 が一致しません: " + file);
+}
+
+// Select by package type, never by file existence. A damaged combined
+// install must fail closed instead of fetching a replacement from the network.
+export async function combinedDistro(root: string) {
+  if (!isAbsolute(root)) throw Error("Expected an absolute extension path");
+  const manifest = JSON.parse(
+    await readFile(join(root, "package.json"), "utf8"),
+  );
+  if (manifest.browser === undefined) return undefined;
+  const path = join(root, "out", "browser-web", "debian.erofs");
+  await verifyBundledFile(path, debianSha256, debianLength);
+  return path;
 }
 
 export async function offlineAssets(

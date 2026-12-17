@@ -18,7 +18,7 @@ EVIDENCE = {
     "release/browser-source-inputs.json", "docs/audit/debian-sources.json",
     "package.json", "package-lock.json", "web/package.json", "web/package-lock.json",
     "web/probes/browser-docker/debs.lock", "web/git-debs.lock",
-    "web/scripts/prepare-assets.mjs",
+    "web/scripts/prepare-assets.mjs", "web/scripts/bundle-entry.mjs",
     "web/scripts/prepare-devcontainer.sh", "web/scripts/prepare-git.sh",
     "web/probes/browser-docker/prepare-assets.sh", "scripts/package-browser.mts",
     ".vscodeignore", "web/vite.config.mjs", "web/licenses",
@@ -155,6 +155,18 @@ def write_source_instructions(source, version):
 
 # Pin reviewed packages independently of the eventual merge commit.
 VSIX_PINS = {
+    "0.0.8": {
+        "size": 175319209, "sha256": "bc2623f2e02c427e12c69bc4a4f5e691684d7d38c302167e86051f084b9a82d1",
+    },
+    "0.0.7": {
+        "size": 175318477, "sha256": "a5b4ead3fdc1071bedb10a8ac0455aaf0f53e4bb28706c4767d0f071b02f52c8",
+    },
+    "0.0.6": {
+        "size": 175316282, "sha256": "d9b389c17d8e6406ce815023627c1cc412ad2b5005bcb8eb7d76ad386a6d9c88",
+    },
+    "0.0.5": {
+        "size": 175315065, "sha256": "85dc8e2e5134a12b8e959f9d988cfff15e7fc8d53b2518342863a0d134ff68cd",
+    },
     "0.0.3": {
         "size": 175256166, "sha256": "e432476b7d1513046519fdbdfa96f1f84f007496d2dabbfd917afeb1730b3b88",
     },
@@ -174,7 +186,7 @@ def asset_receipt(version, source_commit, directory):
         size = path.stat().st_size
         require(0 < size < 2**31, "Release asset exceeds GitHub's per-file limit: " + name)
         assets[name] = {"size": size, "sha256": digest(path)}
-    # Both releases use identical reviewed third-party source archives.
+    # 0.0.5 through 0.0.8 share the source archive with the Rolldown helpers.
     if version in VSIX_PINS:
         require(assets == {
             f"wasm-linux-containers-browser-{version}.vsix": VSIX_PINS[version],
@@ -182,6 +194,8 @@ def asset_receipt(version, source_commit, directory):
                 "size": 466770854, "sha256": "3eb3d79d0bbf87ad41b6599d1a9ffaf6b89631376884a00b75979a88b2aa872b",
             },
             f"wasm-linux-containers-other-sources-{version}.tar.gz": {
+                "size": 552207533, "sha256": "499f0ecba4e8a04b80fac5d2e3304403b1a09409b0eebd39de2fe10b6eaac877",
+            } if version in {"0.0.5", "0.0.6", "0.0.7", "0.0.8"} else {
                 "size": 551955015, "sha256": "91b0e180efe0ff714a55600d46407d8be588020ad4cec4afa8dd825de8d30260",
             },
         }, f"Unexpected v{version} payload size or SHA-256")
@@ -280,12 +294,29 @@ def verify_vsix(version, source, directory):
             and manifest.get("version") == version,
             "The VSIX identity and version must match the workflow source",
         )
-        if version == "0.0.4":
+        if version in {"0.0.4", "0.0.5", "0.0.6", "0.0.7", "0.0.8"}:
             require(manifest.get("main") == "./out/extension.js" and manifest.get("browser") == "./out/browser.js"
                     and {"extension/out/extension.js", "extension/out/browser.js",
                          "extension/out/browser-web/vscode-worker.mjs",
                          "extension/out/browser-web/vscode-image.mjs"}.issubset(names),
-                    "Expected the combined v0.0.4 desktop and web terminal")
+                    f"Expected the combined v{version} desktop and web terminal")
+        if version in {"0.0.5", "0.0.6", "0.0.7", "0.0.8"}:
+            modules = {"workspace", "compose", "guest-queue", "devcontainer-runtime",
+                       "devcontainer", "development", "preview-client", "vite-socket"}
+            require(all(f"extension/out/browser-web/{module}.mjs" in names for module in modules),
+                    "Missing web development module")
+        if version in {"0.0.6", "0.0.7", "0.0.8"}:
+            require("extension/out/windows-terminal.js" in names, "Missing Windows terminal bridge")
+        if version in {"0.0.7", "0.0.8"}:
+            require("extension/out/windows-diagnostic.js" in names, "Missing Windows startup diagnostic")
+        if version == "0.0.8":
+            image = "extension/out/browser-web/debian.erofs"
+            require([name for name in names if name.endswith(".erofs") or vsix.getinfo(name).file_size == 77791232]
+                    == [image], "Expected one bundled Debian image")
+            require(vsix.getinfo(image).file_size == 77791232 and hashlib.sha256(vsix.read(image)).hexdigest()
+                    == "15c80aff5089bf6cbcd82964bcecafa1bea5086aa526170bcbd4974b947cdf78",
+                    "Unexpected bundled Debian image")
+            require("extension/out/offline.js" in names, "Missing desktop image verifier")
         require(
             vsix.read("extension/release/CORRESPONDING-SOURCE.md")
             == (source / "release/CORRESPONDING-SOURCE.md").read_bytes(),

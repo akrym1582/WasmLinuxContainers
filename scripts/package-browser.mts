@@ -189,6 +189,16 @@ try {
   await mkdir(app);
   await mkdir(relay);
   await cp(dist, app, { recursive: true });
+  // The CommonJS web entry includes Rolldown's interop helpers.
+  for (const [source, target] of [
+    ["LICENSE", "rolldown.txt"],
+    ["THIRD-PARTY-LICENSE", "rolldown-third-party.txt"],
+  ] as const) {
+    await cp(
+      resolve(root, "web/node_modules/rolldown", source),
+      resolve(app, "licenses", target),
+    );
+  }
   for (const name of [
     "linux.mjs",
     "git-runtime.mjs",

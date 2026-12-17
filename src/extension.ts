@@ -11,14 +11,15 @@ import {
   runtime,
 } from "./launch";
 import { reserve, storageOutsideShare } from "./storage";
-import { assetFor, ensureManagedNode } from "./managed-node";
 import { dockerLaunchArgs } from "./docker";
-import { offlineAssets } from "./offline";
+import { WindowsTerminal } from "./windows-terminal";
+import { combinedDistro, offlineAssets } from "./offline";
 
 export function activate(context: v.ExtensionContext) {
   const key = "wasmLinuxContainers";
   const log = v.window.createOutputChannel("Wasm Linux Containers");
   const state = new Session();
+  let windowsTerminal: WindowsTerminal | undefined;
   const register = (id: string, fn: () => unknown) =>
     v.commands.registerCommand(key + "." + id, fn);
   const folder = () => {
@@ -136,15 +137,14 @@ export function activate(context: v.ExtensionContext) {
         persistent = storage.startsWith("永続");
       }
       const override = config.get<string>("nodePath", "");
-      const base = context.globalStorageUri.fsPath;
       if (!offline && !override) {
         stage = "共有パスまたは保存先を確認してください";
-        await storageOutsideShare(base, root);
+        await storageOutsideShare(context.globalStorageUri.fsPath, root);
       }
       let bundled: Awaited<ReturnType<typeof bundledRuntime>> | undefined;
       let nodePath = override;
       let source = "nodePath";
-      let offlineDistro: string | undefined;
+      let distro: string | undefined;
       if (offline) {
         stage = "オフライン版の同梱ファイルを検証できませんでした";
         await storageOutsideShare(context.extensionPath, root);
@@ -153,42 +153,13 @@ export function activate(context: v.ExtensionContext) {
           offlineTarget,
         );
         nodePath = assets.node;
-        offlineDistro = assets.distro;
+        distro = assets.distro;
         source = "オフライン同梱";
-      } else if (!override && !docker) {
+      } else if (!override) {
         stage =
           "Start Linux には JSPI が動作する VS Code 内蔵 Node.js 24.20 以上が必要です。VS Code を更新してください。";
         bundled = await bundledRuntime(context.extensionPath);
         source = "VS Code 内蔵";
-      } else if (!override && docker) {
-        stage = "専用 Node.js を準備できませんでした";
-        const asset = assetFor(process.platform, process.arch);
-        const managed = await v.window.withProgress(
-          {
-            location: v.ProgressLocation.Notification,
-            title:
-              "Wasm Linux Containers: Node.js を準備中（初回は nodejs.org から取得）",
-            cancellable: true,
-          },
-          async (_progress, token) => {
-            const cancel = new AbortController();
-            const subscription = token.onCancellationRequested(() =>
-              cancel.abort(),
-            );
-            if (token.isCancellationRequested) cancel.abort();
-            try {
-              return await ensureManagedNode(base, asset, cancel.signal);
-            } catch (error) {
-              if (cancel.signal.aborted) return undefined;
-              throw error;
-            } finally {
-              subscription.dispose();
-            }
-          },
-        );
-        if (!managed) return;
-        nodePath = managed.path;
-        source = managed.cached ? "専用・キャッシュ" : "専用・初回取得";
       }
       stage =
         "Node.js 24.20 以上と JSPI を確認してください。設定 nodePath で絶対パスを指定できます";
@@ -200,6 +171,15 @@ export function activate(context: v.ExtensionContext) {
           source +
           ") / unkernel 0.3.0-261211-8c60aa6",
       );
+      if (!offline && context.extension.packageJSON.browser) {
+        stage = "共有パスまたは保存先を確認してください";
+        await storageOutsideShare(context.extensionPath, root);
+        stage =
+          "同梱 Debian イメージを検証できませんでした。拡張機能を再インストールしてください。";
+        distro = await combinedDistro(context.extensionPath);
+        if (!distro) throw Error("Missing combined package metadata");
+        log.appendLine("同梱 Debian イメージを検証しました");
+      }
       stage =
         "共有パスまたは保存先を確認してください。永続ディスクが使用中または終了状態不明の場合は再利用できません";
       if (persistent)
@@ -223,34 +203,49 @@ export function activate(context: v.ExtensionContext) {
               list,
               lease?.disk,
               allocation,
-              offlineDistro,
+              distro ? { path: distro, offline } : undefined,
             );
-      const term = v.window.createTerminal({
-        name: projectMode
-          ? "Debian ARM64 · Dev Container"
-          : docker
-            ? "Debian ARM64 · Docker"
-            : "Debian ARM64 · " + (write ? "読み書き" : "読み取り専用"),
-        shellPath: node.path,
-        shellArgs: args,
-        cwd: lease?.dir ?? context.extensionPath,
-        isTransient: true,
-        env: {
-          NODE_OPTIONS: null,
-          ...bundled?.env,
-        },
-      });
+      const name = projectMode
+        ? "Debian ARM64 · Dev Container"
+        : docker
+          ? "Debian ARM64 · Docker"
+          : "Debian ARM64 · " + (write ? "読み書き" : "読み取り専用");
+      const cwd = lease?.dir ?? context.extensionPath;
+      const pty =
+        bundled && process.platform === "win32"
+          ? new WindowsTerminal(node.path, args, cwd, bundled.env, docker, log)
+          : undefined;
+      const term = pty
+        ? v.window.createTerminal({ name, pty, isTransient: true })
+        : v.window.createTerminal({
+            name,
+            shellPath: node.path,
+            shellArgs: args,
+            cwd,
+            isTransient: true,
+            env: { NODE_OPTIONS: null, ...bundled?.env },
+          });
+      windowsTerminal = pty;
       state.terminal = term;
       const close = v.window.onDidCloseTerminal(async (closed) => {
         if (closed !== term) return;
         close.dispose();
+        windowsTerminal = undefined;
         state.terminal = undefined;
         const status = term.exitStatus;
         log.appendLine("終了 " + (status?.code ?? "不明"));
-        if (!lease) return;
+        if (!lease) {
+          if (pty && status?.code)
+            void v.window.showErrorMessage(
+              "Debian が異常終了しました。Wasm Linux Containers の出力を確認してください。",
+            );
+          return;
+        }
         if (
-          status?.reason === v.TerminalExitReason.Process &&
-          status.code === 0
+          pty
+            ? pty.cleanExit
+            : status?.reason === v.TerminalExitReason.Process &&
+              status.code === 0
         ) {
           try {
             await lease.release();
@@ -270,8 +265,7 @@ export function activate(context: v.ExtensionContext) {
     } catch (error) {
       if (!state.terminal) await lease?.release().catch(() => {});
       const detail =
-        (stage === "専用 Node.js を準備できませんでした" ||
-          stage === "オフライン版の同梱ファイルを検証できませんでした" ||
+        (stage === "オフライン版の同梱ファイルを検証できませんでした" ||
           stage.startsWith("Dev Container:")) &&
         error instanceof Error
           ? ": " + error.message
@@ -346,6 +340,7 @@ export function activate(context: v.ExtensionContext) {
     {
       dispose() {
         disposed = true;
+        windowsTerminal?.close();
         void browserStart?.then(
           (server) => server.dispose(),
           () => {},

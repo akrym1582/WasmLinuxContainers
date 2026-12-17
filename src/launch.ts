@@ -52,17 +52,16 @@ export function launchArgs(
   forwards: string[],
   disk?: string,
   allocation = resources(1, 2048),
-  offlineDistro?: string,
+  distro?: { path: string; offline: boolean },
 ) {
   if (/[\r\n]|:\//.test(root)) throw Error("path");
   const { cpus, memoryMiB } = resources(allocation.cpus, allocation.memoryMiB);
-  if (offlineDistro !== undefined && !isAbsolute(offlineDistro))
-    throw Error("offline distro path");
+  if (distro && !isAbsolute(distro.path)) throw Error("distro path");
   return [
     cli,
     "--distro",
-    offlineDistro ?? "debian",
-    ...(offlineDistro === undefined ? [] : ["--no-net"]),
+    distro?.path ?? "debian",
+    ...(distro?.offline ? ["--no-net"] : []),
     "--mem",
     String(memoryMiB),
     "--cpus",

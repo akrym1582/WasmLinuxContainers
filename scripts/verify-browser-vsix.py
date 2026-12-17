@@ -22,6 +22,8 @@ required = {
     "extension/out/browser-provenance.json",
     "extension/out/browser-web/devcontainer/notices/packages.tsv",
     "extension/out/extension.js",
+    "extension/out/windows-terminal.js",
+    "extension/out/windows-diagnostic.js",
     "extension/out/browser.js",
     "extension/out/browser-workspace.mjs",
     "extension/out/docker-terminal.mjs",
@@ -109,6 +111,8 @@ with ZipFile(package) as archive:
         ("xterm", "@xterm/xterm", "LICENSE"),
         ("xterm-addon-fit", "@xterm/addon-fit", "LICENSE"),
         ("vite", "vite", "LICENSE.md"),
+        ("rolldown", "rolldown", "LICENSE"),
+        ("rolldown-third-party", "rolldown", "THIRD-PARTY-LICENSE"),
     ):
         expected = (root / "web/node_modules" / npm_package / filename).read_bytes()
         if archive.read(f"extension/out/browser-web/licenses/{name}.txt") != expected:
