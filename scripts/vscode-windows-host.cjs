@@ -18,13 +18,12 @@ const log = (...items) =>
   appendFileSync(join(root, "result.log"), JSON.stringify(items) + "\n");
 const command = v.commands.executeCommand;
 async function output(term, marker, seconds) {
-  let text = "";
   for (let i = 0; i < seconds; i++) {
     await delay(1000);
     if (term.exitStatus) break;
     await command("workbench.action.terminal.selectAll");
     await command("workbench.action.terminal.copySelection");
-    text = await v.env.clipboard.readText();
+    const text = await v.env.clipboard.readText();
     if (i % 10 === 0 || text.includes(marker))
       log(
         marker,
