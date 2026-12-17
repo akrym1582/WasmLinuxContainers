@@ -2,7 +2,13 @@ import * as v from "vscode";
 
 let active: DebianTerminal | undefined;
 
-class DebianTerminal implements v.Pseudoterminal {
+export class DebianTerminal implements v.Pseudoterminal {
+  debugging = false;
+  readonly toolEvents = new v.EventEmitter<{
+    processId: string;
+    packet?: unknown;
+    reason?: string;
+  }>();
   readonly previewEvents = new v.EventEmitter<{ preview: string }>();
   private session = crypto.randomUUID();
   private sequence = 0;
@@ -51,7 +57,12 @@ class DebianTerminal implements v.Pseudoterminal {
             reason: "Request timed out. Check the file before retrying.",
           });
         },
-        ["restore", "compose"].includes(String(payload.op)) ? 900000 : 180000,
+        payload.op === "dotnet"
+          ? 3600000
+          : (this.debugging && payload.op === "http") ||
+              ["restore", "compose"].includes(String(payload.op))
+            ? 900000
+            : 180000,
       );
       this.listeners.set(id, (msg) => {
         if (msg.chunk) {
@@ -165,6 +176,10 @@ class DebianTerminal implements v.Pseudoterminal {
         this.finish("Cannot read a Debian worker message.");
       worker.onmessage = ({ data }) => {
         if (active !== this) return;
+        if (data.kind === "tool" && data.session === this.session) {
+          this.toolEvents.fire(data);
+          return;
+        }
         if (data.kind === "preview" && data.session === this.session) {
           this.previewEvents.fire(data);
           return;
@@ -245,6 +260,8 @@ class DebianTerminal implements v.Pseudoterminal {
     this.closed.fire();
     this.closed.dispose();
     this.output.dispose();
+    this.toolEvents.fire({ processId: "", reason: "Guest stopped" });
+    this.toolEvents.dispose();
     this.previewEvents.dispose();
     this.resolveDone();
   }
@@ -252,6 +269,12 @@ class DebianTerminal implements v.Pseudoterminal {
 
 type Entry = v.FileStat & { mode: number; ino: number };
 type Result = {
+  graph: import("./guest-members.js").Graph;
+  environment: Record<string, string>;
+  paths: string[];
+  frameworks: string[];
+  code: number;
+  dll: string;
   mime: string;
   status: number;
   entries: import("./github.js").BlobRef[];
@@ -268,6 +291,12 @@ function pathOf(uri: v.Uri) {
     throw v.FileSystemError.NoPermissions(uri);
   return uri.path;
 }
+// Each poll is a separate Perl process. Hash enumeration order is randomized,
+// so serializing the raw response would invalidate unmodified projects.
+function fingerprint(entry: Entry) {
+  return JSON.stringify(entry, Object.keys(entry).sort());
+}
+
 class LinuxFiles implements v.FileSystemProvider {
   private events = new v.EventEmitter<v.FileChangeEvent[]>();
   readonly onDidChangeFile = this.events.event;
@@ -310,7 +339,7 @@ class LinuxFiles implements v.FileSystemProvider {
       }
       this.snapshots.set(
         uri.path,
-        new Map(entries.map(([n, s]) => [n, JSON.stringify(s)])),
+        new Map(entries.map(([n, s]) => [n, fingerprint(s)])),
       );
     }
     return entries.map(([n, s]) => [n, s.type]);
@@ -326,9 +355,7 @@ class LinuxFiles implements v.FileSystemProvider {
           if (!old) continue;
           const entries = await this.list(dir).catch(() => undefined);
           if (!entries) continue;
-          const current = new Map(
-            entries.map(([n, s]) => [n, JSON.stringify(s)]),
-          );
+          const current = new Map(entries.map(([n, s]) => [n, fingerprint(s)]));
           for (const [n, s] of current)
             if (old.get(n) !== s)
               this.emit(v.Uri.joinPath(dir, n), old.has(n) ? 1 : 2);
@@ -424,6 +451,7 @@ export function activate(context: v.ExtensionContext) {
   });
   registerGit(context, fs, start);
   registerDevelopment(context, start, url);
+  registerDotnet(context, start, archivePanel);
   context.subscriptions.push(
     v.commands.registerCommand("wasmLinuxContainers.compose", () =>
       composeMenu(start),
@@ -813,12 +841,23 @@ function registerDevelopment(
   }
 }
 
-async function archivePanel(guest: DebianTerminal, kind: "plugin" | "image") {
+import { registerDotnet } from "./guest-dotnet.js";
+async function archivePanel(guest: DebianTerminal, kind: string) {
   const expected =
-    kind === "image"
+    kind === "nuget"
       ? await v.window.showInputBox({
-          prompt: "Trusted SHA-256 of the Linux ARM64 docker save tar",
+          prompt:
+            "Trusted SHA-512 (hex/base64) or JSON object mapping package filenames to digests",
         })
+      : kind === "image"
+        ? await v.window.showInputBox({
+            prompt: "Trusted SHA-256 of the Linux ARM64 docker save tar",
+          })
+        : undefined;
+  if (kind === "nuget" && !expected) return;
+  const hashes: Record<string, string> | undefined =
+    kind === "nuget" && expected?.trim().startsWith("{")
+      ? JSON.parse(expected)
       : undefined;
   if (kind === "image" && !expected?.match(/^[a-f0-9]{64}$/)) return;
   const panel = v.window.createWebviewPanel(
@@ -836,10 +875,16 @@ async function archivePanel(guest: DebianTerminal, kind: "plugin" | "image") {
   const prompt =
     kind === "plugin"
       ? "Select docker-compose-linux-aarch64 v2.39.4. The SHA-256 is pinned."
-      : "Select a trusted docker save tar (up to 256 MiB). Existing tags may be replaced.";
+      : kind !== "image"
+        ? "Select " +
+          kind +
+          " for the guest. Only verified archives are accepted."
+        : "Select a trusted docker save tar (up to 256 MiB). Existing tags may be replaced.";
+  const controller = new AbortController();
   let busy = false,
     done = false;
   panel.onDidDispose(() => {
+    if (!done) controller.abort();
     if (!done && active === guest && !guest.closing)
       void guest.request({ op: "discard", upload }).catch(() => {});
   });
@@ -855,16 +900,21 @@ async function archivePanel(guest: DebianTerminal, kind: "plugin" | "image") {
           action: "load",
           upload,
           kindOfFile: kind,
-          expected,
+          expected: hashes ? hashes[msg.filename] : expected,
           offset: msg.offset,
+          total: msg.total,
+          filename: msg.filename,
           last: msg.last,
         },
         msg.bytes,
+        controller.signal,
       );
-      if (msg.last) {
+      if (msg.last && (!hashes || msg.finalFile)) {
         done = true;
         panel.dispose();
-        void v.window.showInformationMessage(r.content);
+        void v.window.showInformationMessage(
+          hashes ? "Installed selected NuGet packages" : r.content,
+        );
       } else await panel.webview.postMessage(true);
     } catch (e) {
       panel.dispose();
@@ -873,19 +923,22 @@ async function archivePanel(guest: DebianTerminal, kind: "plugin" | "image") {
       busy = false;
     }
   });
-  panel.webview.html = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'"><p>${prompt}</p><input type=file><p id=status></p><script nonce="${nonce}">
+  panel.webview.html = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'"><p>${prompt}</p><input type=file ${hashes ? "multiple" : ""}><p id=status></p><script nonce="${nonce}">
  const api=acquireVsCodeApi(),input=document.querySelector("input");
- let file,offset=0;
+ let file,offset=0,index=0;
+ function nextFile(){
+ file=input.files[index++];offset=0;
+ if(!file||!file.size||file.size>268435456){document.querySelector("#status").textContent="Invalid size";return}
+ send()
+ }
  async function send(){
  const bytes=new Uint8Array(await file.slice(offset,offset+1048576).arrayBuffer());
- api.postMessage({offset,bytes,last:offset+bytes.length===file.size});
+ api.postMessage({offset,bytes,total:file.size,filename:file.name,finalFile:index===input.files.length,last:offset+bytes.length===file.size});
  offset+=bytes.length;
  document.querySelector("#status").textContent=offset===file.size?"Verifying and loading in Debian…":Math.floor(100*offset/file.size)+"%";
  }
- input.onchange=()=>{file=input.files[0];if(!file)return;
- if(!file.size||file.size>268435456){document.querySelector("#status").textContent="Invalid size";return}
- input.disabled=true;send()};
- addEventListener("message",()=>send());
+ input.onchange=()=>{input.disabled=true;nextFile()};
+ addEventListener("message",()=>offset===file.size?nextFile():send());
  </script>`;
 }
 

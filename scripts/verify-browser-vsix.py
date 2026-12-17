@@ -44,6 +44,12 @@ required = {
     "extension/out/browser-web/runtime/web.mjs",
     "extension/out/browser-web/runtime/_chunks/core.mjs",
     "extension/out/browser-web/vscode-worker.mjs",
+    "extension/out/browser-web/roslyn-worker.mjs",
+    "extension/out/browser-web/roslyn-project.mjs",
+    *("extension/out/browser-web/roslyn/" + file for file in (
+        "dotnet.js", "dotnet.native.wasm", "BrowserMembers.wasm", "Microsoft.CodeAnalysis.wasm",
+        "Microsoft.CodeAnalysis.CSharp.wasm", "common-notices.rtf", "csharp-notices.rtf",
+        "LICENSE.TXT", "THIRD-PARTY-NOTICES.TXT", "SDK-NOTICES.TXT")),
     "extension/out/browser-web/vscode-image.mjs",
     "extension/out/browser-web/linux.mjs",
     "extension/out/browser-web/git-runtime.mjs",
@@ -55,6 +61,10 @@ required = {
     "extension/out/browser-web/git-runtime/notices/packages.tsv",
 }
 input_paths = {
+    "web/roslyn/packages.lock.json",
+    "web/roslyn/global.json",
+    "web/roslyn/BrowserMembers.csproj",
+    "web/roslyn/Program.cs",
     "package-lock.json",
     "web/package-lock.json",
     "web/probes/browser-docker/debs.lock",
@@ -62,6 +72,8 @@ input_paths = {
 }
 root = Path(__file__).resolve().parent.parent
 required_commands = {
+    "wasmLinuxContainers.dotnet",
+    "wasmLinuxContainers.debugGuest",
     "wasmLinuxContainers.start",
     "wasmLinuxContainers.startDocker",
     "wasmLinuxContainers.startDevContainer",
@@ -76,6 +88,15 @@ with ZipFile(package) as archive:
     missing = sorted(path for path in required if not entries.get(path))
     if missing:
         raise SystemExit("Missing or empty combined VSIX entries: " + ", ".join(missing))
+    # The builder also creates provenance, so compare independently to the
+    # checked-in reconstruction, including all notices and satellite assemblies.
+    roslyn = "extension/out/browser-web/roslyn/"
+    inventory = json.loads((root / "docs/audit/roslyn-assets.json").read_bytes())["files"]
+    if {name.removeprefix(roslyn) for name in entries if name.startswith(roslyn)} != set(inventory):
+        raise SystemExit("Browser Roslyn file set changed. Reconstruct and review the payload.")
+    for name, row in inventory.items():
+        if entries[roslyn + name] != row["bytes"] or hashlib.sha256(archive.read(roslyn + name)).hexdigest() != row["sha256"]:
+            raise SystemExit("Browser Roslyn payload changed: " + name)
     notice = "release/CORRESPONDING-SOURCE.md"
     expected_release = {"extension/" + notice} if args.with_source_notice else set()
     if {p for p in entries if p.startswith("extension/release/")} != expected_release:
@@ -233,9 +254,11 @@ with ZipFile(package) as archive:
     manifest = json.loads(archive.read("extension/package.json"))
     if manifest.get("main") != "./out/extension.js" or manifest.get("browser") != "./out/browser.js":
         raise SystemExit("Expected desktop and web entry points in the same VSIX")
-    for name in ("linux.mjs", "git-runtime.mjs", "vscode-worker.mjs", "vscode-image.mjs", "workspace.mjs", "compose.mjs", "guest-queue.mjs", "devcontainer-runtime.mjs", "devcontainer.mjs", "development.mjs", "preview-client.mjs", "vite-socket.mjs"):
+    for name in ("linux.mjs", "git-runtime.mjs", "vscode-worker.mjs", "vscode-image.mjs", "workspace.mjs", "compose.mjs", "guest-queue.mjs", "dotnet.mjs", "tool-pipe.mjs", "devcontainer-runtime.mjs", "devcontainer.mjs", "development.mjs", "preview-client.mjs", "vite-socket.mjs"):
         if archive.read("extension/out/browser-web/" + name) != (root / "web/src" / name).read_bytes():
             raise SystemExit("Web terminal module mismatch: " + name)
+    if {"language": "csharp"} not in manifest["contributes"].get("breakpoints", []) or not any(d.get("type") == "wlc-coreclr" for d in manifest["contributes"].get("debuggers", [])):
+        raise SystemExit("Missing guest debug adapter or C# breakpoints")
     commands = {command["command"] for command in manifest["contributes"]["commands"]}
     if missing_commands := required_commands - commands:
         raise SystemExit("Missing combined VSIX commands: " + ", ".join(sorted(missing_commands)))

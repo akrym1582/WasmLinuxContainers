@@ -8,16 +8,22 @@ export class GuestQueue {
   cancel(id) {
     this.#tasks.get(id)?.controller.abort();
   }
-  enqueue({ id, op, preview, socket, action, last }, run) {
+  enqueue({ id, op, preview, socket, action, last, processId }, run) {
     if (this.#stopping || this.#tasks.has(id)) return;
     const lane =
-      op === "compose" && action === "load" && !last
-        ? "archive"
-        : op === "http"
-          ? this.#next++ % 6
-          : ["open", "send", "close"].includes(op)
-            ? preview + ":" + socket
-            : "guest";
+      op === "tool"
+        ? "tool:" + processId
+        : op === "dotnet"
+          ? action === "stop"
+            ? "stop"
+            : "dotnet"
+          : op === "compose" && action === "load" && !last
+            ? "archive"
+            : op === "http"
+              ? this.#next++ % 6
+              : ["open", "send", "close"].includes(op)
+                ? preview + ":" + socket
+                : "guest";
     const controller = new AbortController();
     this.#tasks.set(id, {
       controller,

@@ -357,6 +357,12 @@ test("Explorer shares binary files and refuses stale writes", async ({
     ),
   ).rejects.toThrow();
   await page.evaluate(async () => {
+    await window.fs.writeFile(
+      { scheme: "wlc", path: "/Unchanged.csproj" },
+      new TextEncoder().encode("<Project />"),
+      { create: true, overwrite: false },
+    );
+    await window.fs.readDirectory({ scheme: "wlc", path: "/" });
     window.changes = [];
     window.fs.onDidChangeFile((events) =>
       window.changes.push(...events.map((e) => [e.uri.path, e.type])),
@@ -388,6 +394,11 @@ test("Explorer shares binary files and refuses stale writes", async ({
     null,
     { timeout: 30000 },
   );
+  expect(
+    await page.evaluate(() =>
+      window.changes.filter(([path]) => path === "/Unchanged.csproj"),
+    ),
+  ).toEqual([]);
   const mode = await page.evaluate(async () => {
     window.watch.dispose();
     const folder = "snapshot",

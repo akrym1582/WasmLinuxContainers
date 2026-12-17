@@ -63,3 +63,30 @@ test("only archive assembly can bypass guest writes", async () => {
   await install;
   assert.deepEqual(events, [2, 3]);
 });
+test(
+  "suspended debugger and build leave saves, API stop and other tools responsive",
+  { timeout: 3000 },
+  async () => {
+    const queue = new GuestQueue();
+    const wait = (signal) =>
+      new Promise((resolve) => signal.addEventListener("abort", resolve));
+    const debuggerWrite = queue.enqueue(
+      { op: "tool", processId: "dap", id: 1 },
+      wait,
+    );
+    const build = queue.enqueue({ op: "dotnet", action: "build", id: 2 }, wait);
+    for (const request of [
+      { op: "write", id: 3 },
+      { op: "tool", processId: "ls", id: 4 },
+      { op: "dotnet", action: "stop", id: 5 },
+    ]) {
+      assert.equal(await queue.enqueue(request, () => 42), 42);
+    }
+    await queue.stop();
+    await Promise.all([debuggerWrite, build]);
+    assert.equal(
+      queue.enqueue({ id: 6, op: "tool" }, () => {}),
+      undefined,
+    );
+  },
+);

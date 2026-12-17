@@ -181,3 +181,57 @@ Guest DNS becomes available after detached Compose startup. Only the
 `service_started` dependency condition is accepted. A service that needs
 another endpoint should retry until it is ready. A health check may still
 probe its own local server. Check health with `ps` before running SQL.
+
+<a id="guest-dotnet"></a>
+
+## Debian で .NET 10 を試す（未公開の Web 拡張）
+
+信頼できるプロジェクトだけを **Open Debian Folder** で開き、コマンドパレットから **Manage Guest .NET** を実行します。MSBuild、テスト、補完、デバッグはプロジェクトのコードをゲスト権限で実行できます。ゲスト内の他のプロジェクトから秘密情報を隔離する仕組みはありません。機密情報を含まない専用プロファイルを使ってください。
+
+1. **info** で導入状況を確認します。SDK がなければ ARM64 用の **Import ICU**、次に **Import SDK** を使います。**Download SDK** は Microsoft への直接接続が必要です。失敗時は下記の公式配布物をファイルで選びます。展開時はゲストとブラウザの両方に 950 MiB 以上の空きが必要です。ICU がなければ起動が中断します。OpenSSL の不足は Debian の libssl3t64 を確認してください。
+2. **Select project** で解決の基点となるプロジェクトまたはソリューションを選びます。SDK 選択はそのディレクトリからの .NET の規則に従います。global.json は変更しません。直接記載された TargetFrameworks は選択できます。インポートで決まる値の列挙には未対応です。
+3. **Download NuGet** は公開 ID と正規化済みの版を指定し、nuget.org に直接接続します。**Import NuGet** は信頼できる別経路の SHA-512（小文字 hex または base64）か、ファイル名をキー、ハッシュを値とする JSON オブジェクトを貼り付けます。後者では複数選択できます。推移依存、RID 別パッケージ、テストランナーも用意します。既存ファイルは上書きしません。途中で失敗したら未導入分だけ再選択します。
+4. **restore**、**build**、**test** を順に実行します。通常の NuGet.Config は維持します。専用 Local.Config はローカルフィードだけを指定します。パッケージ不足は Guest .NET 出力の NU1101、NU1102 などで確認し、不足分を追加します。対象配下に packages.lock.json を検出すると locked mode を使います。ビルドのファイル位置付きエラーは Problems に表示します。
+5. 実行用 csproj を選び、保存後に **run** でポートを指定します。DB 不要ならサービス名は空欄です。必要なら同じ Debian で Compose up 後、サービス名と Compose のフォルダを指定します。ゲスト内の TCP 5432 を待ち、PGHOST と WLC_COMPOSE_HOSTS を起動ごとに設定します。認証や SQL の準備確認はアプリ側でも行います。Kestrel は ASPNETCORE_URLS に従う構成にし、Vite の /api を同じゲストの http://127.0.0.1:5127 など選んだポートに向けます。接続情報を VITE_ 変数に入れないでください。**stop** で API を終了し、保存して再度 **run** で再ビルドします。プロセスの標準出力を見たい場合は端末から直接実行します。
+6. **Import LS** と **Start C#** は選択したディレクトリ配下の wlc 上の .cs を対象にします。初回の解析には数十分かかる場合があります。ステータスバーの Guest C# をクリックして **Stop C#** で中止、**Start C#** で再試行できます。出力の Guest .NET に表示する stdin acknowledged は書き込み完了までの時間です。解析完了は最初の文書応答を目安にしてください。プロジェクト変更や異常終了後は **Stop C#** と **Start C#** で再接続します。**Import DBG** 後、実行用プロジェクトを選択し、行にブレークポイントを置いて **Debug** または F5 の Debian .NET を試します。通常は **Build and debug** で再ビルドします。**Use existing Debug build** を明示的に選ぶとその回だけビルドを省きます。通常の起動ではビルド時に MSBuild の TargetPath を取得し、既存ビルドを選択した場合は別途評価します。どちらも DLL と隣の Portable PDB を確認します。既存 DLL とソースの一致は保証されません。編集後は必ず再ビルドしてください。外部プロセスへの接続には対応しません。デバッグの終了にはデバッグツールバーを使います。
+
+出力の **Guest .NET** で初期化、プロジェクト探索、最初の文書応答、補完要求と候補数、ビルド、デバッガーの時刻を確認できます。初期化が終わってもプロジェクトの読み込みには数十分かかる場合があります。最初の文書応答までの要求は最大60分、その後は3分で打ち切ります。入力中の古い要求はキャンセルできます。補完が出ないときは対象プロジェクトと .cs の場所を確認し、初回応答後に Ctrl+Space で再試行してください。
+
+端末での再現例です。対象プロジェクトのディレクトリから、ファイル名を置き換えて実行します。
+
+```sh
+project='./My API.csproj'
+dotnet --info
+dotnet --list-sdks
+dotnet --list-runtimes
+dotnet restore "$project" --configfile "$HOME/.wlc-dotnet/Local.Config" --disable-parallel
+dotnet build "$project" -c Debug --no-restore -m:1 --disable-build-servers
+dotnet test "$project" -c Debug --no-build --no-restore
+ASPNETCORE_URLS=http://127.0.0.1:5127 dotnet run --project "$project" -c Debug --no-build --no-restore --no-launch-profile
+```
+
+**restore** が Local.Config を作成します。終了は Ctrl+C です。削除時は言語サーバー、API、デバッグを終了してから、Debian の端末で `ls -la "$HOME/.wlc-dotnet"` を確認します。SDK だけなら `rm -rI -- "$HOME/.wlc-dotnet/10.0.405"`、復元キャッシュだけなら `rm -rI -- "$HOME/.wlc-dotnet/packages"` を実行します。feed、workspace、OPFS 全体を削除する必要はありません。
+
+### 取り込み対象と照合元
+
+固定値は web/src/dotnet.mjs にあります。いずれも利用者が別途取得します。再配布物の追加はありません。
+
+- Microsoft .NET SDK 10.0.405、Linux ARM64、glibc、CoreCLR 10.0.16。[公式メタデータ](https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json) の linux-arm64 tar.gz と SHA-512 を照合します。MIT と同梱の第三者通知を参照してください。
+- [Debian trixie libicu76 76.1-4 ARM64](https://deb.debian.org/debian/pool/main/i/icu/libicu76_76.1-4_arm64.deb)。Debian アーカイブ鍵で InRelease を検証し、Packages.xz からパッケージの SHA-256 を確認しました。Unicode/ICU ほかパッケージ内の copyright を参照してください。
+- [csharp-ls 0.27.0](https://www.nuget.org/packages/csharp-ls/0.27.0)、MIT、net10.0。NuGet の登録情報からカタログの SHA-512 を確認します。0.30 系の net11.0 要件を避けます。
+- [Samsung netcoredbg 3.2.0-1092](https://github.com/Samsung/netcoredbg/releases/tag/3.2.0-1092)、MIT、netcoredbg-linux-arm64.tar.gz。GitHub Releases の asset digest と SHA-256 を照合します。ゲストの .NET 10 と Debug ビルドの Portable PDB を使用します。
+
+<a id="browser-members"></a>
+
+### ブラウザーでのメンバー補完
+
+**Manage Guest .NET** で SDK と依存パッケージを準備し、保存済みの SDK 形式の C# プロジェクトを **Select project** で選びます。対象は直接記載された `net10.0`、Debug、C# 14、UTF-8 です。参照先も同じ条件にしてください。**restore** が完了したら **Browser C# members (experimental)** を選びます。承認すると Debian の MSBuild がプロジェクトを評価します。独自ターゲットも実行され得るため、作業領域全体と依存先を信頼できる場合に限ります。
+
+入力収集前から監視を開始します。準備中に設定の編集、C# ファイルの保存やディスク上の変更を検知すると、その回の準備を中止します。未保存の C# 編集は検索ごとに反映します。監視は最近 Explorer で開いた一部のディレクトリをポーリングするため、端末や外部ツールによる変更は遅れたり通知されない場合があります。端末で変更する前に **Stop C#** を実行し、変更が完了したら必要に応じて復元し、**Browser C# members (experimental)** を再実行してください。準備中に端末で変更した場合も結果を使わずに再実行してください。
+
+**Guest .NET** 出力で MSBuild と転送、ランタイム起動、参照読込、候補検索を区別できます。完了後、変数または型の直後でドットを入力し、Ctrl+Space で候補を表示します。候補欄で **WLC Roslyn** の表示を確認してください。ほかの補完機能が同じ名前や無効な条件分岐内の名前を表示する場合があります。**Guest .NET** の candidates はこの拡張の件数だけを示します。最大 200 個の異なるメンバー名を返します。ブラウザー内で Roslyn が開いている C# 文書の未保存内容を反映します。参照プロジェクトはソースから解決します。拡張が補完用ソースを外部に送ることはありません。
+
+- 対象は最大 4 プロジェクト、ソース 256 件、参照 DLL 512 件。1 ソース 1 MiB、1 DLL 8 MiB、転送合計 32 MiB までです。SDK パックとゲストの NuGet キャッシュ以外の DLL、参照別名、重複ソースやリンクには対応しません。
+- SDK が Compile に加えたグローバル using などを含みます。アナライザー、ソースジェネレーター、Razor、独自コンパイラ引数や条件の複雑なビルドは対象外です。名前の候補だけを扱い、型チェックの最終確認には **build** を使います。
+- 設定変更、追加・削除、SDK や依存先の変更、端末からの変更後は **Stop C#**、必要に応じて **restore**、再度 **Browser C# members** と進みます。Explorer の監視は最近表示した最大 32 ディレクトリに限られます。未監視の変更は自動検出できません。監視中の変更を検出した場合や保存したソースを閉じた場合は停止することがあります。失敗時は出力を確認し、復元・ビルドを済ませてから再実行してください。
+- **Start C#** はゲストの言語サーバーに切り替えます。F5 はゲスト内のデバッガーを使います。ブラウザーの補完は DLL を更新しません。デバッグ前に保存してビルドしてください。

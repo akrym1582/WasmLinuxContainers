@@ -1,8 +1,14 @@
 # Wasm Linux Containers
 
-[日本語で読む](README.ja.md)
+**[日本語版 README](README.ja.md)**
 
-Run Debian 13 ARM64 without WSL, Hyper-V, or Docker Desktop. One VSIX includes the desktop terminal, a separate browser workspace, and an experimental web terminal.
+Run Debian 13 ARM64 with WebAssembly in VS Code. You can use a Linux terminal without installing WSL, Hyper-V or Docker Desktop.
+
+## Quick start
+
+- **On desktop**, open a local folder and run **Wasm Linux Containers: Start Linux** from the Command Palette. For a separate browser workspace, use **Open Browser Workspace** on desktop.
+- **In [vscode.dev](https://vscode.dev/)**, install the extension in Chromium and run **Open Debian Folder**. The Explorer and terminal share files in browser storage. Back up important work before clearing site data.
+- **For a .NET 10 project**, see [C# editing and debugging](#browser-members). Check that your build includes **Manage Guest .NET**.
 
 | Where you start                    | Support                   | Where you work                                                                   |
 | ---------------------------------- | ------------------------- | -------------------------------------------------------------------------------- |
@@ -12,9 +18,9 @@ Run Debian 13 ARM64 without WSL, Hyper-V, or Docker Desktop. One VSIX includes t
 
 ## Install
 
-Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) from the Marketplace in desktop VS Code 1.96 or later or in [vscode.dev](https://vscode.dev/). For manual installation, [download the v0.0.8 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-browser-0.0.8.vsix) and select **Extensions** → **…** → **Install from VSIX…**.
+Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) from the Marketplace in desktop VS Code 1.96 or later or in [vscode.dev](https://vscode.dev/). For manual installation, [download the v0.0.9 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-browser-0.0.9.vsix) and select **Extensions** → **…** → **Install from VSIX…**.
 
-**Corresponding source for v0.0.8** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-debian-sources-0.0.8.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-other-sources-0.0.8.tar.gz) without signing in. Check out [the v0.0.8 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.8) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.8) for the extension and bundled components.
+**Corresponding source for v0.0.9** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-debian-sources-0.0.9.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-other-sources-0.0.9.tar.gz) without signing in. Check out [the v0.0.9 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.9) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.9) for the extension and bundled components.
 
 ### Working in vscode.dev (experimental)
 
@@ -28,7 +34,7 @@ The guest has no host filesystem access, default external relay or general LAN, 
 
 ### Desktop setup
 
-**Bundled Debian in v0.0.8.** Desktop and browser use the same single read-only Debian image in the VSIX. All four desktop launch commands use VS Code’s built-in Node.js by default and verify the image size and SHA-256 locally. They no longer need the external distribution list or a separate Debian download. If the image is missing or damaged, reinstall the extension. Keep existing disks and caches.
+**Bundled Debian in v0.0.9.** Desktop and browser use the same single read-only Debian image in the VSIX. All four desktop launch commands use VS Code’s built-in Node.js by default and verify the image size and SHA-256 locally. They no longer need the external distribution list or a separate Debian download. If the image is missing or damaged, reinstall the extension. Keep existing disks and caches.
 
 Desktop disks and browser OPFS storage stay separate. The browser still fetches extension assets, and Docker images and project dependencies may require network access. If Windows **Start Linux** fails, open **Wasm Linux Containers: Show Log** and share only the diagnostic line and exit code. We tested ordinary startup on Windows Server 2025 x64. The reported Windows 11 environment and Windows Docker and Dev Container launches remain unverified. See [verification details](docs/verification.md#desktop-v008).
 
@@ -57,6 +63,17 @@ Use the bundled Git in the Debian terminal to clone your own project. No sample 
 1. Open **Wasm Linux Containers: Open Browser Workspace** from desktop VS Code. Enable **Dev Containers for this boot** if your project uses one, then choose **Start Debian**.
 2. Run `git clone <HTTPS-repository-URL>` in the Debian terminal. For an [image-based ARM64 Dev Container](web/README.md#start-a-dev-container-for-your-own-project), enter the cloned folder name and choose **Start Project Dev Container**.
 3. After starting a project Dev Container, choose a file in **Workspace file**, edit it, and select **Save file**. For other projects, edit from the Debian terminal. Start your app from the terminal and select **Forward guest port** → **Open forwarded app** to test it locally. Use Git to commit and push your changes.
+
+<a id="browser-members"></a>
+
+## C# editing and debugging in vscode.dev (experimental)
+
+1. Run **Open Debian Folder** and bring your own trusted C# or ASP.NET Core project into the workspace, for example with **Import Public GitHub Snapshot**. Keep the project and its libraries inside the folder. Only approve projects you trust. MSBuild can run project code in Debian.
+2. Run **Manage Guest .NET** → **info**. Import ICU and the Linux ARM64 .NET 10 SDK if needed. Use **Select project** to pick the app’s `.csproj` and `net10.0`. Import the required NuGet packages, including dependencies, then choose **restore**. See [tool versions and setup](docs/usage.md#guest-dotnet).
+3. Choose **Browser C# members (experimental)** and wait for the ready message. After an object or type, type a dot and press Ctrl+Space. Look for **WLC Roslyn** beside a suggestion. VS Code can show other suggestions even when this provider finds no matches. A browser Worker looks up members using the sources and references resolved in Debian, including open unsaved C# buffers. In one vscode.dev test with dependencies already restored, preparation in Debian and transfer took about 3½ minutes. The first lookup took another 1.6 seconds after the Worker started and loaded references. Rerun the command after a project, dependency or terminal change. Use **Stop C#** to cancel.
+4. For definitions and diagnostics, use **Import LS** and **Start C#** instead. The guest language server can take tens of minutes to respond. For debugging, use **Import DBG**, select the runnable project, save all changes, set a breakpoint and press F5 in a Debian C# file. Choose **Build and debug** to run a fresh build in Debian.
+
+Browser member lookup does not run analyzers or source generators. It can miss generated members. See [scope and refresh rules](docs/usage.md#browser-members) and [measurements](docs/verification.md#browser-members).
 
 ## Browser networking
 

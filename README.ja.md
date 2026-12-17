@@ -1,8 +1,14 @@
 # Wasm Linux Containers
 
-[English](README.md)
+**[English README](README.md)**
 
-WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます。1本の VSIX にデスクトップ版のターミナル、外部ブラウザの開発画面、試験提供の Web 版ターミナルを同梱しています。
+WebAssembly で Debian 13 ARM64 を起動します。WSL、Hyper-V、Docker Desktop を追加せずに、VS Code で Linux の端末を使えます。
+
+## 最初の操作
+
+- **デスクトップ**ではローカルフォルダーを開き、コマンドパレットから **Wasm Linux Containers: Start Linux** を実行します。別のブラウザー画面で作業する場合は **Open Browser Workspace** を選びます。
+- **[vscode.dev](https://vscode.dev/)** では Chromium で拡張機能をインストールし、**Open Debian Folder** を実行します。Explorer と端末はブラウザー内のファイルを共有します。サイトデータを消す前に重要なファイルを退避してください。
+- **.NET 10** を使う場合は、**Manage Guest .NET** があるビルドで [C# の手順](#browser-members)に進みます。
 
 | 起点                                     | 対応状況         | 作業する場所                                                                     |
 | ---------------------------------------- | ---------------- | -------------------------------------------------------------------------------- |
@@ -12,9 +18,9 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 
 ## インストール
 
-デスクトップ版 VS Code 1.96 以上または [vscode.dev](https://vscode.dev/) の Marketplace から **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.8 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-browser-0.0.8.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。
+デスクトップ版 VS Code 1.96 以上または [vscode.dev](https://vscode.dev/) の Marketplace から **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.9 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-browser-0.0.9.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。
 
-**v0.0.8 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-debian-sources-0.0.8.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-other-sources-0.0.8.tar.gz) はログイン不要でダウンロードできます。[v0.0.8 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.8) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.8) に従って拡張機能と同梱物をビルドしてください。
+**v0.0.9 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-debian-sources-0.0.9.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-other-sources-0.0.9.tar.gz) はログイン不要でダウンロードできます。[v0.0.9 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.9) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.9) に従って拡張機能と同梱物をビルドしてください。
 
 ### vscode.dev での開発（試験提供）
 
@@ -28,7 +34,7 @@ WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡
 
 ### デスクトップ版の準備
 
-**v0.0.8 の同梱 Debian** — デスクトップ版とブラウザ版は、VSIX に1つだけ含まれる同じ読み取り専用 Debian イメージを使います。デスクトップの起動コマンド4種は既定で VS Code 内蔵 Node.js を使い、イメージのサイズと SHA-256 をローカルで検証します。外部のディストリビューション一覧の取得や Debian の別途ダウンロードは不要です。イメージが見つからない場合や破損している場合は、既存のディスクやキャッシュを消さずに拡張機能を再インストールしてください。
+**v0.0.9 の同梱 Debian** — デスクトップ版とブラウザ版は、VSIX に1つだけ含まれる同じ読み取り専用 Debian イメージを使います。デスクトップの起動コマンド4種は既定で VS Code 内蔵 Node.js を使い、イメージのサイズと SHA-256 をローカルで検証します。外部のディストリビューション一覧の取得や Debian の別途ダウンロードは不要です。イメージが見つからない場合や破損している場合は、既存のディスクやキャッシュを消さずに拡張機能を再インストールしてください。
 
 デスクトップの書き込み用ディスクとブラウザの OPFS は別々です。ブラウザは拡張機能のファイルを取得します。Docker イメージやプロジェクトの依存関係の取得にはネットワークが必要な場合があります。Windows で **Start Linux** が失敗したら **Wasm Linux Containers: Show Log** を開き、診断行と終了コードだけを共有してください。Windows Server 2025 x64 で通常起動を確認しました。報告のあった Windows 11 環境と Windows での Docker・Dev Container 起動は未検証です。[検証記録](docs/verification.md#desktop-v008)を参照してください。
 
@@ -57,6 +63,17 @@ WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡
 1. デスクトップ版 VS Code から **Wasm Linux Containers: Open Browser Workspace** を開きます。Dev Container を使うなら **Enable Dev Containers for this boot** を選んでから **Start Debian** を押します。
 2. Debian ターミナルで `git clone <HTTPS のリポジトリ URL>` を実行します。[ARM64 イメージ方式の Dev Container](web/README.md#start-a-dev-container-for-your-own-project)なら、取得したフォルダー名を入れて **Start Project Dev Container** を押します。
 3. プロジェクトの Dev Container を起動したら、**Workspace file** でファイルを選び、**Save file** で保存します。Dev Container を使わないプロジェクトはターミナルで編集します。ターミナルからアプリを起動し、**Forward guest port** → **Open forwarded app** で動作を確認できます。変更は Git でコミット・push します。
+
+<a id="browser-members"></a>
+
+## vscode.dev での C# 編集とデバッグ（試験提供）
+
+1. **Open Debian Folder** で作業領域を開き、**Import Public GitHub Snapshot** などで手元の C# や ASP.NET Core のプロジェクトと参照先を取り込みます。MSBuild はゲスト内でコードを実行できるため、信頼できるプロジェクトだけを許可します。
+2. **Manage Guest .NET** → **info** で確認し、必要なら ICU と Linux ARM64 用 .NET 10 SDK を取り込みます。**Select project** でアプリの `.csproj` と `net10.0` を選び、依存先を含む NuGet パッケージを準備して **restore** します。[ツールの版と準備手順](docs/usage.md#guest-dotnet)も参照してください。
+3. **Browser C# members (experimental)** を実行し、準備完了後に型や変数の後ろにドットを入力して Ctrl+Space を押します。この拡張の候補には **WLC Roslyn** と表示されます。該当するメンバーがなくても、VS Code が他の候補を表示することがあります。Debian が解決した参照とソース、エディターの未保存の C# 変更を使い、ブラウザーの Worker がメンバーを検索します。vscode.dev での一例では、依存関係を復元した状態でも Debian での初回準備と転送に約 3 分半かかりました。Worker の起動・参照読込後、最初の検索にはさらに約 1.6 秒かかりました。プロジェクト設定や依存関係を変えたとき、端末から変更したときは再実行してください。**Stop C#** で中止できます。
+4. 定義移動と診断には **Import LS** と **Start C#** でゲストの言語サーバーに切り替えます。初回応答には数十分かかる場合があります。デバッグは **Import DBG** 後、実行プロジェクトを選び、すべて保存してブレークポイントを置きます。Debian の C# ファイルで F5 を押し、**Build and debug** でビルドし直してゲスト内で実行します。
+
+ブラウザー補完はアナライザーやソースジェネレーターを実行しません。生成されたメンバーは候補に出ない場合があります。[制限と更新方法](docs/usage.md#browser-members)と[計測結果](docs/verification.md#browser-members)を確認してください。
 
 ## ブラウザのネットワーク
 

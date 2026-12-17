@@ -16,3 +16,14 @@ The browser bundle includes the original Vite notice under `out/browser-web/lice
 The indexed original runtime texts also include wlandr, the three notices from the exact Fedora xwayland-satellite RPM, libva (guest driver headers), and rspirv (the shader translator's locked SPIR-V crate). They accompany the VSIX, without modifying the pinned guest image.
 
 The old browser starter notice studies are retained as [historical evidence](docs/audit/browser-linked-notices.md), not as a description of the shipped assets.
+
+## Browser C# member completion in the review build
+
+The combined package adds the following under `out/browser-web/roslyn`. These components run on demand in a dedicated Web Worker.
+
+- Microsoft.CodeAnalysis.Common and Microsoft.CodeAnalysis.CSharp 5.0.0, [Roslyn source](https://github.com/dotnet/roslyn/tree/6c4a46a31302167b425d5e0a31ea83c9a9aa1d09). The packages declare MIT. Both upstream ThirdPartyNotices.rtf files are included as `common-notices.rtf` and `csharp-notices.rtf`.
+- Microsoft.NETCore.App.Runtime.Mono.browser-wasm and Microsoft.NET.Sdk.WebAssembly.Pack 10.0.16, [source revision in the package manifests](https://github.com/dotnet/dotnet/tree/70751fcf866e05a69b085a8d9e233b5da81aef80). Both packages declare MIT. The directory includes the .NET Foundation MIT license, runtime third-party notices and SDK pack notices. Managed assemblies use Webcil. The application source is in `web/roslyn`.
+- Additional notices under `notices/` cover ICU including dictionary terms and disclaimers, Unicode/time zone data, zlib-ng, Emscripten, musl, libc++, libc++abi and compiler-rt. The SDK inserts the application boot configuration in dotnet.js and converts managed assemblies to Webcil. The native runtime is copied unchanged. See the [component and transformation record](docs/audit/roslyn.md).
+- The build uses SDK 10.0.405. See `scripts/stage-roslyn.mts` for staging and hashes and `web/roslyn/packages.lock.json` for locked dependencies. The guest SDK, language server and debugger are separate user imports.
+
+MIT requires preserving copyright and permission notices. The top-level package licenses alone do not determine obligations for every embedded library. Before redistribution, review the shipped runtime and notices against the exact package, identify any additional corresponding-source or attribution requirements and include any required files in the reviewed release inputs. Existing source archives and approvals predate this addition.

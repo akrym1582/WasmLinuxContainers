@@ -1,3 +1,4 @@
+import { stageRoslyn } from "./stage-roslyn.mts";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
@@ -92,6 +93,23 @@ try {
     await readFile(resolve(root, "package.json"), "utf8"),
   );
   manifest.browser = "./out/browser.js";
+  manifest.contributes.keybindings = [
+    ...(manifest.contributes.keybindings ?? []),
+    {
+      command: "wasmLinuxContainers.debugGuest",
+      key: "f5",
+      when: "isWeb && editorTextFocus && resourceScheme == wlc && resourceExtname == .cs && !inDebugMode",
+    },
+  ];
+  manifest.contributes.breakpoints = [{ language: "csharp" }];
+  manifest.contributes.debuggers = [
+    {
+      type: "wlc-coreclr",
+      label: "Debian .NET (experimental)",
+      languages: ["csharp"],
+      configurationAttributes: { launch: { properties: {} } },
+    },
+  ];
   manifest.activationEvents = ["onFileSystem:wlc"];
   manifest.capabilities.virtualWorkspaces = {
     supported: "limited",
@@ -110,6 +128,8 @@ try {
   }
   for (const [name, title] of Object.entries({
     openFiles: "Open Debian Folder",
+    dotnet: "Manage Guest .NET",
+    debugGuest: "Debug Guest .NET Project",
     compose: "Manage Guest Compose Project",
     npmRestore: "Restore Guest npm Dependencies",
     vite: "Run Guest Vite",
@@ -156,6 +176,13 @@ try {
   const { bundleEntry } = await import("../web/scripts/bundle-entry.mjs");
   await bundleEntry(resolve(stage, "out"));
   await rm(resolve(stage, "out/github.js"));
+  for (const file of [
+    "guest-csharp",
+    "guest-dotnet",
+    "guest-members",
+    "tool-path",
+  ])
+    await rm(resolve(stage, "out/" + file + ".js"));
   const app = resolve(stage, "out/browser-web");
   const relay = resolve(stage, "out/browser-relay");
   const provenance = resolve(stage, "out/browser-provenance.json");
@@ -179,6 +206,10 @@ try {
     "workspace.mjs",
     "compose.mjs",
     "guest-queue.mjs",
+    "tool-pipe.mjs",
+    "dotnet.mjs",
+    "roslyn-project.mjs",
+    "roslyn-worker.mjs",
     "devcontainer-runtime.mjs",
     "devcontainer.mjs",
     "development.mjs",
@@ -195,7 +226,17 @@ try {
     resolve(root, "web/src/devcontainer.mjs"),
     resolve(relay, "devcontainer.mjs"),
   );
+  const members = await mkdtemp(resolve(tmpdir(), "wlc-roslyn-"));
+  try {
+    await stageRoslyn(root, members, app);
+  } finally {
+    await rm(members, { recursive: true, force: true, maxRetries: 3 });
+  }
   const inputs = await hashes([
+    "web/roslyn/packages.lock.json",
+    "web/roslyn/global.json",
+    "web/roslyn/BrowserMembers.csproj",
+    "web/roslyn/Program.cs",
     "package-lock.json",
     "web/package-lock.json",
     "web/probes/browser-docker/debs.lock",
@@ -224,6 +265,9 @@ try {
       vsce,
       "package",
       "--skip-license",
+      ...(process.argv.includes("--with-source-notice")
+        ? ["--githubBranch", "v" + manifest.version]
+        : []),
       "--out",
       resolve(root, "wasm-linux-containers-browser.vsix"),
     ],
