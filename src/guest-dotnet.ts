@@ -11,6 +11,8 @@ export function registerDotnet(
 ) {
   if (!v.languages || !v.debug) return;
   const output = v.window.createOutputChannel("Guest .NET");
+  const trace = (line: string) =>
+    output.appendLine(new Date().toISOString() + " " + line);
   const diagnostics = v.languages.createDiagnosticCollection("Guest build");
   let language: v.Disposable | undefined;
   let selected = context.workspaceState.get<string>("guestProject");
@@ -83,6 +85,7 @@ export function registerDotnet(
             controller.abort(),
           );
         try {
+          trace(action + " started");
           const compile = ["restore", "build", "test"].includes(action);
           if (compile) diagnostics.clear();
           const r = await guest.request(
@@ -117,6 +120,7 @@ export function registerDotnet(
             );
           return r;
         } finally {
+          trace(action + " ended");
           subscription.dispose();
         }
       },
@@ -129,9 +133,26 @@ export function registerDotnet(
       "Continue",
     )) === "Continue";
   async function prepare(debug: boolean) {
+    trace(debug ? "debug requested" : "run requested");
     const guest = start(),
       project = await choose(guest);
-    if (!project || !(await confirm(project.path))) return;
+    if (!project) return;
+    const existing = "Use existing Debug build";
+    const choice = debug
+      ? await v.window.showWarningMessage(
+          "Allow trusted project code to run in Debian? " + project.path,
+          {
+            modal: true,
+            detail:
+              "Build first unless you know the existing DLL and PDB match the saved source. Existing builds may run outdated code.",
+          },
+          "Build and debug",
+          existing,
+        )
+      : (await confirm(project.path))
+        ? "Run"
+        : undefined;
+    if (!choice) return;
     if (!project.path.endsWith(".csproj"))
       throw Error("Select an executable .csproj first");
     const port = await v.window.showInputBox({
@@ -159,8 +180,11 @@ export function registerDotnet(
         (d) => d.uri.scheme === "wlc" && d.isDirty,
       );
     if (dirty()) throw Error("Save Debian files before launch");
+    trace("launch options accepted");
     await execute(guest, "stop");
-    await execute(guest, "build", project);
+    if (choice === existing)
+      trace("Using existing Debug binary by explicit request");
+    else await execute(guest, "build", project);
     if (dirty()) throw Error("Save edits and rebuild");
     const result = await execute(guest, debug ? "target" : "run", {
       ...project,
@@ -168,8 +192,10 @@ export function registerDotnet(
       service,
       port: Number(port),
     });
+    if (dirty() && debug) throw Error("Save edits and rebuild");
     return {
       guest,
+      trace,
       path: project.path,
       dll: result.dll,
       env: result.environment,
@@ -251,13 +277,13 @@ export function registerDotnet(
         return;
       if (action === "Start C#") {
         language?.dispose();
-        language = await languageSession(guest, project.path);
+        language = await languageSession(guest, project.path, trace);
         return;
       }
       await execute(guest, action, project);
       if (action === "restore" && language) {
         language.dispose();
-        language = await languageSession(guest, project.path);
+        language = await languageSession(guest, project.path, trace);
       }
     }),
   );

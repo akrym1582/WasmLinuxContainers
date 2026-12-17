@@ -56,7 +56,7 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 
 ## vscode.dev のゲスト .NET
 
-未公開の **Manage Guest .NET** から Debian ARM64 用 SDK、ローカル NuGet 復元、C# 編集、起動専用デバッグを試せます。SDK、言語サーバー、デバッガーは別途取得します。初回の操作には数分かかります。[準備と制限](docs/usage.md#guest-dotnet)と[検証範囲](docs/verification.md#guest-dotnet-tests)を確認してください。
+未公開の **Manage Guest .NET** から Debian ARM64 用 SDK、ローカル NuGet 復元、C# 編集、起動専用デバッグを試せます。SDK、言語サーバー、デバッガーは別途取得します。C# の初回応答には数十分かかる場合があります。出力の Guest .NET にプロジェクト読込・ビルド・デバッグの時刻が表示されます。[準備と制限](docs/usage.md#guest-dotnet)と[検証範囲](docs/verification.md#guest-dotnet-tests)を確認してください。
 
 ## ブラウザのネットワーク
 

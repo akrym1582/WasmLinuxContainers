@@ -30,7 +30,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import * as paths from "../out/tool-path.js";
 
-function harness() {
+function harness(clock = { setTimeout, clearTimeout }) {
   const hooks = {},
     packets = [],
     shown = [];
@@ -42,6 +42,18 @@ function harness() {
       return disposable;
     };
   const vscode = {
+    CompletionItem: class {
+      constructor(label, kind) {
+        this.label = label;
+        this.kind = kind;
+      }
+    },
+    CompletionList: class {
+      constructor(items, incomplete) {
+        this.items = items;
+        this.isIncomplete = incomplete;
+      }
+    },
     commands: { registerCommand: register("debug") },
     EventEmitter: class {
       fire(m) {
@@ -83,7 +95,10 @@ function harness() {
         set: (_, items) => shown.push(items),
         delete() {},
       }),
-      registerCompletionItemProvider: () => disposable,
+      registerCompletionItemProvider: (_, provider) => {
+        hooks.complete = provider.provideCompletionItems;
+        return disposable;
+      },
       registerDefinitionProvider: register("definition"),
       registerReferenceProvider: register("refs"),
       registerHoverProvider: register("hover"),
@@ -96,8 +111,7 @@ function harness() {
       exports: api,
       require: (name) => (name === "vscode" ? vscode : paths),
       crypto,
-      setTimeout,
-      clearTimeout,
+      ...clock,
     },
   );
   const guest = {
@@ -188,4 +202,60 @@ test("only selected DLL launches and only virtual C# breakpoints reach the adapt
   assert.equal(shown.filter((x) => x.success === false).length, 2);
   adapter.dispose();
   assert.equal(guest.debugging, false);
+});
+
+test("cold C# requests, stale replies and empty completions stay distinguishable", async () => {
+  let timeout, delay;
+  const { guest, api, hooks, packets } = harness({
+    setTimeout(fn, ms) {
+      timeout = fn;
+      delay = ms;
+    },
+    clearTimeout() {},
+  });
+  const trace = [];
+  const session = await api.languageSession(guest, "/demo/A.csproj", (line) =>
+    trace.push(line),
+  );
+  const doc = {
+    uri: { scheme: "wlc", path: "/demo/別 %.cs" },
+    version: 3,
+    getText: () => "Other.",
+  };
+  hooks.open(doc);
+  const token = { onCancellationRequested: () => ({ dispose() {} }) };
+  const start = () => hooks.complete(doc, { line: 0, character: 6 }, token);
+  const answer = (p, items) =>
+    hooks.event({
+      processId: p.processId,
+      packet: { id: p.packet.id, result: { isIncomplete: true, items } },
+    });
+  const slow = start();
+  assert.equal(delay, 3600000);
+  const first = packets.at(-1);
+  assert.equal(
+    first.packet.params.textDocument.uri,
+    paths.guestFile(doc.uri.path),
+  );
+  timeout();
+  await assert.rejects(slow, /timed out/);
+  assert.equal(packets.at(-1).packet.method, "$/cancelRequest");
+  answer(first, [{ label: "late" }]);
+  const stale = start();
+  doc.version++;
+  answer(packets.at(-1), [{ label: "stale" }]);
+  assert.equal(await stale, undefined);
+  const empty = start();
+  assert.equal(delay, 180000);
+  answer(packets.at(-1), []);
+  assert.equal((await empty).items.length, 0);
+  const live = start();
+  answer(packets.at(-1), [{ label: "Member", insertText: "Member", kind: 10 }]);
+  const result = await live;
+  assert.equal(result.items[0].label, "Member");
+  assert.equal(result.isIncomplete, true);
+  assert.ok(trace.some((x) => x.includes("late reply")));
+  assert.ok(trace.some((x) => x.includes("items=0")));
+  assert.ok(trace.every((x) => !x.includes("Member") && !x.includes("別")));
+  session.dispose();
 });

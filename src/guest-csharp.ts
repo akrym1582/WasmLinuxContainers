@@ -62,6 +62,7 @@ type Rpc = {
     diagnostics: Issue[];
     version?: number;
     items?: unknown[];
+    message?: string;
   };
 };
 type Suggestion = {
@@ -78,7 +79,11 @@ function location(loc: Location) {
     ? [new v.Location(v.Uri.from({ scheme: "wlc", path }), range(loc.range))]
     : [];
 }
-export async function languageSession(guest: DebianTerminal, path: string) {
+export async function languageSession(
+  guest: DebianTerminal,
+  path: string,
+  trace: (line: string) => void = () => {},
+) {
   const folder = path.slice(0, path.lastIndexOf("/") + 1);
   const rootUri =
     folder === "/" ? "file://" + workspace : guestFile(folder.slice(0, -1));
@@ -88,9 +93,23 @@ export async function languageSession(guest: DebianTerminal, path: string) {
   const all: v.Disposable[] = [diagnostics];
   const pending = new Map<number, (result: unknown, error?: string) => void>();
   let sequence = 0;
+  let cold = true;
+  let loading: v.Disposable | undefined;
+  all.push({
+    dispose() {
+      loading?.dispose();
+    },
+  });
+  const pulls = new Map<string, v.CancellationTokenSource>();
+  const stopPull = (uri: string) => {
+    pulls.get(uri)?.cancel();
+    pulls.get(uri)?.dispose();
+    pulls.delete(uri);
+  };
   function publish(uri: string, issues: Issue[], version?: number) {
     const doc = docs.get(uri);
     if (!doc || version !== doc.version) return;
+    trace("diagnostics v" + version + " count=" + issues.length);
     diagnostics.set(
       doc.uri,
       issues.map(
@@ -105,9 +124,20 @@ export async function languageSession(guest: DebianTerminal, path: string) {
     path,
     (packet) => {
       const m = packet as Rpc;
-      if (!m.method && m.id !== undefined)
-        pending.get(m.id)?.(m.result, m.error?.message);
-      else if (m.method === "textDocument/publishDiagnostics")
+      if (!m.method && m.id !== undefined) {
+        const done = pending.get(m.id);
+        if (done) done(m.result, m.error?.message);
+        else if (Number.isSafeInteger(m.id)) trace("late reply #" + m.id);
+      } else if (
+        m.method === "window/logMessage" &&
+        typeof m.params.message === "string"
+      ) {
+        // Never log project paths or server-provided text.
+        if (m.params.message.includes("attempting to find and load solution"))
+          trace("project discovery started");
+        if (m.params.message.includes("loading project "))
+          trace("project load started");
+      } else if (m.method === "textDocument/publishDiagnostics")
         publish(m.params.uri, m.params.diagnostics, m.params.version);
       else if (m.method && m.id !== undefined)
         send({
@@ -119,6 +149,7 @@ export async function languageSession(guest: DebianTerminal, path: string) {
         });
     },
     () => {
+      for (const uri of pulls.keys()) stopPull(uri);
       for (const finish of pending.values())
         finish(undefined, "Language server stopped");
       for (const d of all) d.dispose();
@@ -133,22 +164,64 @@ export async function languageSession(guest: DebianTerminal, path: string) {
     params: object,
     token?: v.CancellationToken,
   ) {
-    const id = ++sequence;
+    const id = ++sequence,
+      started = Date.now();
+    const label = method + " #" + id;
+    trace(label + " requested");
+    if (token?.isCancellationRequested) return Promise.resolve(undefined);
+
     return new Promise<T | undefined>((resolve, reject) => {
+      let cancelled = false;
+      let expired = false;
       const cancel = () => {
+        cancelled = true;
         send({ method: "$/cancelRequest", params: { id } });
         pending.get(id)?.(undefined);
       };
       const timer = setTimeout(
-        cancel,
-        method === "initialize" ? 600000 : 180000,
+        () => {
+          expired = true;
+          cancel();
+        },
+        method === "initialize" ? 600000 : cold ? 3600000 : 180000,
       );
       const listener = token?.onCancellationRequested(cancel);
       pending.set(id, (value, error) => {
         pending.delete(id);
+        if (
+          !cancelled &&
+          !error &&
+          method.startsWith("textDocument/") &&
+          value != null &&
+          cold
+        ) {
+          cold = false;
+          loading?.dispose();
+          trace("first document response");
+        }
+        trace(
+          label +
+            " " +
+            (expired
+              ? "timed out"
+              : cancelled
+                ? "cancelled"
+                : error
+                  ? "error"
+                  : "received") +
+            " " +
+            (Date.now() - started) +
+            " ms",
+        );
         clearTimeout(timer);
         listener?.dispose();
-        if (error) reject(Error(error));
+        if (expired)
+          reject(
+            Error(
+              method + " timed out. See Guest .NET for project load progress.",
+            ),
+          );
+        else if (error) reject(Error(error));
         else resolve(value as T);
       });
       send({ id, method, params });
@@ -171,6 +244,10 @@ export async function languageSession(guest: DebianTerminal, path: string) {
       },
     );
     if (!init) throw Error("C# initialization timed out");
+    trace("initialized, awaiting project load");
+    loading = v.window?.setStatusBarMessage(
+      "$(sync~spin) Guest C# · waiting for the first document response",
+    );
     send({ method: "initialized", params: {} });
     const timers = new Map<string, ReturnType<typeof setTimeout>>();
     all.push({
@@ -197,6 +274,7 @@ export async function languageSession(guest: DebianTerminal, path: string) {
         version = doc.version;
       if (kind === "didOpen") docs.set(uri, doc);
       else if (!docs.has(uri)) return;
+      if (kind !== "didChange") trace(kind + " v" + version);
       const textDocument =
         kind === "didOpen"
           ? { uri, version, languageId: "csharp", text: doc.getText() }
@@ -229,6 +307,7 @@ export async function languageSession(guest: DebianTerminal, path: string) {
         },
       });
       clearTimeout(timers.get(uri));
+      stopPull(uri);
       if (kind === "didClose") {
         docs.delete(uri);
         diagnostics.delete(u);
@@ -239,14 +318,31 @@ export async function languageSession(guest: DebianTerminal, path: string) {
         timers.set(
           uri,
           setTimeout(() => {
-            void call<{ items: Issue[] }>("textDocument/diagnostic", {
-              textDocument: { uri },
-            })
+            trace("pull diagnostics v" + version);
+            const source = new v.CancellationTokenSource();
+            pulls.set(uri, source);
+            void call<{ items: Issue[] }>(
+              "textDocument/diagnostic",
+              {
+                textDocument: { uri },
+              },
+              source.token,
+            )
               .then((r) => {
-                if (r?.items && docs.get(uri) === doc)
+                if (
+                  pulls.get(uri) === source &&
+                  r?.items &&
+                  docs.get(uri) === doc
+                )
                   publish(uri, r.items, version);
               })
-              .catch(() => {});
+              .catch(() => {})
+              .finally(() => {
+                if (pulls.get(uri) === source) {
+                  pulls.delete(uri);
+                  source.dispose();
+                }
+              });
           }, 400),
         );
     }
@@ -259,6 +355,13 @@ export async function languageSession(guest: DebianTerminal, path: string) {
     ) {
       const uri = guestFile(doc.uri.path),
         version = doc.version;
+      trace(
+        method +
+          " provider v" +
+          version +
+          " tracked=" +
+          (docs.get(uri) === doc),
+      );
       if (docs.get(uri) !== doc) return;
       return call<T>(
         "textDocument/" + method,
@@ -268,7 +371,17 @@ export async function languageSession(guest: DebianTerminal, path: string) {
           ...extra,
         },
         token,
-      ).then((r) => (doc.version === version ? r : undefined));
+      ).then((r) => {
+        if (
+          token?.isCancellationRequested ||
+          docs.get(uri) !== doc ||
+          doc.version !== version
+        ) {
+          trace(method + " discarded v" + version);
+          return;
+        }
+        return r;
+      });
     }
     all.push(
       v.workspace.onDidOpenTextDocument((d) => update(d, "didOpen")),
@@ -282,18 +395,21 @@ export async function languageSession(guest: DebianTerminal, path: string) {
         selector,
         {
           async provideCompletionItems(doc, p, t) {
-            const r = await query<Suggestion[] | { items: Suggestion[] }>(
-              doc,
-              p,
-              t,
-              "completion",
+            const r = await query<
+              Suggestion[] | { items: Suggestion[]; isIncomplete?: boolean }
+            >(doc, p, t, "completion");
+            const items = Array.isArray(r) ? r : r?.items;
+            if (!items) return;
+            trace("completion items=" + items.length);
+            return new v.CompletionList(
+              items.map((s) => {
+                const item = new v.CompletionItem(s.label, (s.kind ?? 1) - 1);
+                item.detail = s.detail;
+                item.insertText = s.insertText ?? s.label;
+                return item;
+              }),
+              !Array.isArray(r) && r?.isIncomplete,
             );
-            return (Array.isArray(r) ? r : r?.items)?.map((s) => {
-              const item = new v.CompletionItem(s.label, (s.kind ?? 1) - 1);
-              item.detail = s.detail;
-              item.insertText = s.insertText ?? s.label;
-              return item;
-            });
           },
         },
         ".",
@@ -342,6 +458,7 @@ export async function languageSession(guest: DebianTerminal, path: string) {
 }
 
 type Launch = {
+  trace?: (line: string) => void;
   guest: DebianTerminal;
   path: string;
   dll: string;
@@ -364,6 +481,12 @@ function adapter(launch: Launch, release: () => void): v.DebugAdapter {
     (m) => {
       const packet = m as Message;
       if (packet.type === "request") return;
+      if (
+        packet.event === "stopped" ||
+        packet.event === "initialized" ||
+        packet.command === "launch"
+      )
+        launch.trace?.("DAP " + (packet.event ?? packet.command));
       const mapped = JSON.parse(
         JSON.stringify(packet, (k, value) => {
           if (k !== "path" || typeof value !== "string") return value;
@@ -383,6 +506,7 @@ function adapter(launch: Launch, release: () => void): v.DebugAdapter {
     },
   );
   launch.guest.debugging = true;
+  launch.trace?.("DAP opening");
   const opened = pipe.open();
   const allowed = new Set([
     "initialize",
@@ -446,6 +570,7 @@ function adapter(launch: Launch, release: () => void): v.DebugAdapter {
           message.arguments = args;
         }
         await opened;
+        if (command === "launch") launch.trace?.("DAP launch requested");
         await pipe.send(message);
       } catch (error) {
         events.fire({
