@@ -1,16 +1,31 @@
 name: Extension CI
 on:
   pull_request:
+    paths-ignore:
+      - "README.md"
+      - "README.ja.md"
+      - "web/README.md"
+      - "web/probes/browser-docker/README.md"
+      - "docs/usage.md"
+      - "docs/verification.md"
   workflow_dispatch:
     inputs:
       mode:
         type: choice
         options: [none, vite, dotnet, ssh, docker]
         default: none
+      docker_smoke:
+        description: Check cold and warm Docker startup from the Linux VSIX
+        type: boolean
+        default: false
       boot:
         description: Run Debian and TCP probes on both hosts
         type: boolean
         default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -28,6 +43,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: ${{ runner.os == 'Linux' && github.event_name == 'pull_request' && '0' || '1' }}
       - uses: actions/setup-node@v5
         with:
           node-version: "24.22.3"
@@ -48,6 +64,21 @@ jobs:
             }
             if ($zip.Entries | Where-Object { $_.FullName -like "extension/web/*" }) { throw "The browser app must not be bundled in the VSIX" }
           } finally { $zip.Dispose() }
+      - name: Check cold and warm Docker startup from the verified Linux VSIX
+        if: runner.os == 'Linux' && (github.event_name == 'pull_request' || inputs.docker_smoke)
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ -n "$BASE_SHA" ]]; then
+            # Compare the tested merge tree to its base, including deleted paths.
+            if git diff --quiet --no-renames "$BASE_SHA" HEAD -- guest/setup-docker.sh 'src/docker*' src/extension.ts scripts/docker-probe.mts package.json package-lock.json .vscodeignore .github/workflows/ci.yml; then
+              echo "Docker inputs unchanged"
+              exit 0
+            fi
+          fi
+          unzip -q wasm-linux-containers-*.vsix -d "$RUNNER_TEMP/wlc-vsix"
+          node scripts/docker-probe.mts "$RUNNER_TEMP/wlc-vsix/extension/out/docker-terminal.mjs"
       - name: Install VSIX in an isolated Windows profile
         if: runner.os == 'Windows' && inputs.boot
         shell: pwsh
