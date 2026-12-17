@@ -97,6 +97,8 @@ with ZipFile(package) as archive:
         ("xterm", "@xterm/xterm", "LICENSE"),
         ("xterm-addon-fit", "@xterm/addon-fit", "LICENSE"),
         ("vite", "vite", "LICENSE.md"),
+        ("rolldown", "rolldown", "LICENSE"),
+        ("rolldown-third-party", "rolldown", "THIRD-PARTY-LICENSE"),
     ):
         expected = (root / "web/node_modules" / npm_package / filename).read_bytes()
         if archive.read(f"extension/out/browser-web/licenses/{name}.txt") != expected:
