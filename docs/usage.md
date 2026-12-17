@@ -172,3 +172,8 @@ Server のバージョンと docker-ok を確認し、nginx の起動後にホ�
 6. **Manage Guest Compose Project** の plugin で Docker Compose v2.39.4 の docker-compose-linux-aarch64 を選びます。固定 SHA-256 は `49082844b87f03cdcd5f5bbef1ba8c9c897b7a2dfb80cea18d61ec8ca6117e0c` です。image では信頼できる ARM64 docker save アーカイブ（最大 256 MiB）と別途確認した SHA-256 を指定します。取り込みで同名タグが置き換わる可能性があります。プラグインとイメージは VSIX に含まれません。
 7. プロジェクト直下の自己完結した Compose ファイルで config、up、ps、logs、exec、stop、down を実行します。既定ネットワークに internal: true を指定し、各サービスは一つのコンテナとします。ポート公開、特権、ホストマウント、共有ネットワークは拒否されます。exec は JSON 配列で引数を渡します。ログにはアプリ自身が出力した秘密情報が含まれ得るため共有しないでください。
 8. **Debian の停止で Docker データは消えます。** down ではボリュームを削除しません。小規模な PostgreSQL の場合は停止前に backup で postgres ユーザーの postgres データベースを新規 SQL ファイルに書き出します（4 MiB まで）。Git 管理から除外し、バックアップの成功と内容を確認してください。再起動後にプラグインとイメージを再投入し、up の後、空の DB に信頼済み SQL だけを restore します。失敗時は停止せず空き容量などを確認します。
+
+Guest DNS becomes available after detached Compose startup. Only the
+`service_started` dependency condition is accepted. A service that needs
+another endpoint should retry until it is ready. A health check may still
+probe its own local server. Check health with `ps` before running SQL.

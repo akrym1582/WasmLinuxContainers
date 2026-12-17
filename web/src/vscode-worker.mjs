@@ -85,8 +85,7 @@ async function run() {
   } finally {
     postMessage({ stopping: true });
     shell = undefined;
-    for (const task of tasks.values()) if (task.long) task.abort();
-    await pending;
+    await queue.stop();
     await server?.close().catch(() => {});
     for (const ws of sockets.values()) ws.close();
     if (engine.daemon) {
@@ -110,14 +109,15 @@ postMessage({ ready: true });
 
 import { files, git } from "./workspace.mjs";
 let guest, session;
-let pending = Promise.resolve();
+import { GuestQueue } from "./guest-queue.mjs";
+const queue = new GuestQueue();
 const transfers = new Map();
-const tasks = new Map();
+
 function request(data) {
   const { id, kind, chunk } = data;
   if (!guest || session !== data.session || controller.signal.aborted) return;
   if (kind === "cancel") {
-    tasks.get(id)?.abort();
+    queue.cancel(id);
     transfers.delete(id);
     return;
   }
@@ -132,13 +132,10 @@ function request(data) {
   if (kind !== "request") return;
   const parts = transfers.get(id) ?? [];
   transfers.delete(id);
-  const task = new AbortController();
-  task.long = ["restore", "http", "compose"].includes(data.op);
-  tasks.set(id, task);
   const reply = (value) => postMessage({ session, id, ...value });
-  pending = pending.then(async () => {
+  queue.enqueue(data, async (signal) => {
     try {
-      task.signal.throwIfAborted();
+      signal.throwIfAborted();
       const bytes = new Uint8Array(data.length);
       let offset = 0;
       for (const part of parts) {
@@ -146,7 +143,7 @@ function request(data) {
         offset += part.length;
       }
       if (offset !== bytes.length) throw Error("Incomplete upload");
-      const result = await dispatch(data, bytes, task.signal);
+      const result = await dispatch(data, bytes, signal);
       if (result.data !== undefined) {
         const raw = Uint8Array.fromBase64(result.data);
         delete result.data;
@@ -157,8 +154,6 @@ function request(data) {
       reply({ kind: "result", result });
     } catch (e) {
       reply({ kind: "failure", reason: e.message });
-    } finally {
-      tasks.delete(id);
     }
   });
 }
@@ -239,7 +234,7 @@ async function dispatch(data, bytes, signal) {
             text,
           });
         },
-        controller.signal,
+        AbortSignal.any([signal, controller.signal]),
       );
       sockets.set(key, ws);
       return {};

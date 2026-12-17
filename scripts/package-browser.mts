@@ -168,6 +168,7 @@ try {
     "vscode-worker.mjs",
     "workspace.mjs",
     "compose.mjs",
+    "guest-queue.mjs",
     "devcontainer-runtime.mjs",
     "devcontainer.mjs",
     "development.mjs",

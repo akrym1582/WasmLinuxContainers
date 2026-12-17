@@ -46,3 +46,19 @@ test("only allow isolated image projects", () => {
 test("invalid import type cannot boot the Docker engine", async () => {
   await assert.rejects(install(null, {}, "remote"), /Invalid archive/);
 });
+test("reject dependencies waiting for health or completion before DNS starts", () => {
+  const config = make();
+  const dependency = { condition: "service_started", required: true };
+  config.services.api = { image: "api", depends_on: { db: dependency } };
+  assert.doesNotThrow(() => validateConfig(config, name));
+  for (const condition of [
+    "service_healthy",
+    "service_completed_successfully",
+  ]) {
+    dependency.condition = condition;
+    assert.throws(
+      () => validateConfig(config, name),
+      /depends_on.*service_started.*DNS/,
+    );
+  }
+});

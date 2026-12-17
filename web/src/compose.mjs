@@ -45,6 +45,13 @@ export function validateConfig(config, name) {
       (s.platform && s.platform !== "linux/arm64")
     )
       throw Error("Expected a Linux ARM64 image service");
+    // DNS is installed in running containers only after detached startup.
+    for (const dependency of Object.values(s.depends_on ?? {})) {
+      if (dependency.condition !== "service_started")
+        throw Error(
+          "Only depends_on condition service_started is supported. Guest DNS starts after Compose up.",
+        );
+    }
     only(s.networks ?? {}, "default");
     if (s.networks?.default) only(s.networks.default, "");
     for (const v of s.volumes ?? []) {

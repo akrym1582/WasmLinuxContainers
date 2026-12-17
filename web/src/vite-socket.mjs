@@ -29,6 +29,10 @@ export async function viteSocket(vm, port, path, deliver, signal) {
       signal.removeEventListener("abort", close);
     }
   }
+  if (signal.aborted) {
+    close();
+    signal.throwIfAborted();
+  }
   signal.addEventListener("abort", close, { once: true });
   async function send(text, opcode = 1) {
     if (!ready || closed) return;
