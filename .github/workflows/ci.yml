@@ -3,11 +3,9 @@ on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  candidate:
+  browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    outputs:
-      digest: ${{ steps.check.outputs.digest }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with:
@@ -16,52 +14,53 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "24.22.3"
-      - working-directory: web
-        run: |
-          npm ci --ignore-scripts
-          npm run prepare:assets
-          npm run prepare:git
-          npm run prepare:devcontainer
-          npm run build
-      - id: check
-        run: |
-          git rev-parse HEAD
-          npm ci --ignore-scripts
-          npm run package:browser
-          python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix
-          sha256sum wasm-linux-containers-browser.vsix
-          echo "digest=$(sha256sum wasm-linux-containers-browser.vsix | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/save@v4
-        with:
-          path: wasm-linux-containers-browser.vsix
-          enableCrossOsArchive: true
-          key: isolated-vsix-${{ github.run_id }}-${{ steps.check.outputs.digest }}
-  windows:
-    runs-on: windows-latest
-    needs: candidate
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
       - uses: actions/cache/restore@v4
         with:
           path: wasm-linux-containers-browser.vsix
           enableCrossOsArchive: true
           fail-on-cache-miss: true
-          key: isolated-vsix-${{ github.run_id }}-${{ needs.candidate.outputs.digest }}
-      - name: Verify and run the same combined VSIX
-        shell: pwsh
-        env:
-          EXPECTED_SHA: ${{ needs.candidate.outputs.digest }}
+          key: isolated-vsix-50012480897-77e7d1e163101e91d471965fa9f91029b46241c107750a13cec72d0818ed8267
+      - name: Verify the single image from Windows testing and check damage rejection
         run: |
-          $file = (Get-Item *.vsix).FullName
-          $sha = (Get-FileHash $file).Hash
-          Write-Host "VSIX SHA-256 $sha"
-          if ($sha -ne $env:EXPECTED_SHA) { throw 'transfer digest mismatch' }
-          $root = Join-Path $env:RUNNER_TEMP 'wlc-vscode'
-          New-Item -ItemType Directory -Path $root | Out-Null
-          $archive = Join-Path $root 'vscode.zip'
-          Invoke-WebRequest https://update.code.visualstudio.com/1.151.0/win32-x64-archive/stable -OutFile $archive
-          Expand-Archive $archive -DestinationPath $root
-          & ./scripts/vscode-windows-host.ps1 -CodeRoot $root -Candidate $file
+          echo '77e7d1e163101e91d471965fa9f91029b46241c107750a13cec72d0818ed8267  wasm-linux-containers-browser.vsix' | sha256sum -c
+          stat -c '%s bytes' wasm-linux-containers-browser.vsix
+          python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix
+          python3 - <<'PY'
+          import zipfile,hashlib
+          with zipfile.ZipFile("wasm-linux-containers-browser.vsix") as z:
+            matches = [i.filename for i in z.infolist() if i.filename.endswith(".erofs") or i.file_size==77791232]
+            assert matches == ["extension/out/browser-web/debian.erofs"],matches
+            print(matches,hashlib.sha256(z.read(matches[0])).hexdigest())
+          PY
+          unzip -q wasm-linux-containers-browser.vsix -d "$RUNNER_TEMP/exact"
+          cd "$RUNNER_TEMP/exact/extension"
+          node <<'JS'
+          const {combinedDistro}=require('./out/offline.js');
+          const {mkdtemp,mkdir,copyFile,truncate,writeFile}=require('node:fs/promises');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const actual=await combinedDistro(process.cwd());
+            assert(actual.endsWith('/out/browser-web/debian.erofs'));
+            const dir=await mkdtemp(process.env.RUNNER_TEMP+'/broken-');
+            await copyFile('package.json',dir+'/package.json');
+            const file=dir+'/out/browser-web/debian.erofs';
+            await assert.rejects(combinedDistro(dir),/同梱ファイルがありません/);
+            await mkdir(dir+'/out/browser-web',{recursive:true});
+            await writeFile(file,'corrupt');
+            await assert.rejects(combinedDistro(dir),/サイズ/);
+            await truncate(file,77791232);
+            await assert.rejects(combinedDistro(dir),/SHA-256/);
+            console.log('Verified bundled image and rejected missing, truncated and same-length corruption');
+          })();
+          JS
+      - working-directory: web
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Boot the Windows-tested package in Chromium and test browser persistence
+        working-directory: web
+        env:
+          WLC_RELAY_ALLOW: ""
+        run: |
+          export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/exact/extension"
+          npm run test:e2e -- test/browser.spec.mjs test/inbound.spec.mjs test/web-entry.spec.mjs
