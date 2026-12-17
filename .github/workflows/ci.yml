@@ -86,7 +86,7 @@ jobs:
           unzip -q wasm-linux-containers-*.vsix -d "$RUNNER_TEMP/wlc-vsix"
           node scripts/docker-probe.mts "$RUNNER_TEMP/wlc-vsix/extension/out/docker-terminal.mjs"
       - name: Install VSIX in an isolated Windows profile
-        if: runner.os == 'Windows' && inputs.boot
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'wlc-vscode'
@@ -94,6 +94,7 @@ jobs:
           $archive = Join-Path $root 'vscode.zip'
           Invoke-WebRequest https://update.code.visualstudio.com/latest/win32-x64-archive/stable -OutFile $archive
           Expand-Archive $archive -DestinationPath $root
+          & ./scripts/vscode-windows-host.ps1 -CodeRoot $root -Candidate (Get-Item *.vsix).FullName
           $cli = Join-Path $root 'bin/code.cmd'
           $profileArgs = @('--user-data-dir', "$root/profile", '--extensions-dir', "$root/extensions")
           & $cli @profileArgs --install-extension (Get-Item *.vsix).FullName
