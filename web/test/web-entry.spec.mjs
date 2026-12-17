@@ -139,7 +139,35 @@ test("web entry cancels startup, enforces the OPFS lock and restarts", async ({
     window.pty.handleInput("echo saved > marker; uname -m\r"),
   );
   await page.waitForFunction(() => /\naarch64\r?\n/.test(window.output));
+  // Fail just the second boot's image probe while Start races a clean Stop.
+  // A subsequent Start must recover without a delay or storage reset.
+  let failedRange;
+  await page.route(
+    "**/debian.erofs",
+    async (route) => {
+      failedRange = route.request().headers().range;
+      await route.abort("failed");
+    },
+    { times: 1 },
+  );
   await page.evaluate(() => Promise.all([window.stopGuest(), window.start()]));
+  await page.waitForFunction(() => window.closedCount === 5);
+  expect(failedRange).toBe("bytes=0-1");
+  expect(await page.evaluate(() => window.errors.splice(0))).toEqual([
+    expect.stringContaining("Failed to fetch"),
+  ]);
+  await expect.poll(() => page.workers().length).toBe(0);
+  await expect
+    .poll(() =>
+      page.evaluate(async () =>
+        (await navigator.locks.query()).held.some(
+          (lock) => lock.name === "wlc-browser-debian-v1",
+        ),
+      ),
+    )
+    .toBe(false);
+  await page.evaluate(() => window.start());
+
   await page.waitForFunction(() => window.output.includes("$ "), null, {
     timeout: 60000,
   });
