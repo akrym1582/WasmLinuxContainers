@@ -153,6 +153,9 @@ def write_source_instructions(source, version):
 
 # Pin reviewed packages independently of the eventual merge commit.
 VSIX_PINS = {
+    "0.0.8": {
+        "size": 175319209, "sha256": "bc2623f2e02c427e12c69bc4a4f5e691684d7d38c302167e86051f084b9a82d1",
+    },
     "0.0.7": {
         "size": 175318477, "sha256": "a5b4ead3fdc1071bedb10a8ac0455aaf0f53e4bb28706c4767d0f071b02f52c8",
     },
@@ -181,7 +184,7 @@ def asset_receipt(version, source_commit, directory):
         size = path.stat().st_size
         require(0 < size < 2**31, "Release asset exceeds GitHub's per-file limit: " + name)
         assets[name] = {"size": size, "sha256": digest(path)}
-    # 0.0.5 through 0.0.7 share the source archive with the Rolldown helpers.
+    # 0.0.5 through 0.0.8 share the source archive with the Rolldown helpers.
     if version in VSIX_PINS:
         require(assets == {
             f"wasm-linux-containers-browser-{version}.vsix": VSIX_PINS[version],
@@ -190,7 +193,7 @@ def asset_receipt(version, source_commit, directory):
             },
             f"wasm-linux-containers-other-sources-{version}.tar.gz": {
                 "size": 552207533, "sha256": "499f0ecba4e8a04b80fac5d2e3304403b1a09409b0eebd39de2fe10b6eaac877",
-            } if version in {"0.0.5", "0.0.6", "0.0.7"} else {
+            } if version in {"0.0.5", "0.0.6", "0.0.7", "0.0.8"} else {
                 "size": 551955015, "sha256": "91b0e180efe0ff714a55600d46407d8be588020ad4cec4afa8dd825de8d30260",
             },
         }, f"Unexpected v{version} payload size or SHA-256")
@@ -289,21 +292,29 @@ def verify_vsix(version, source, directory):
             and manifest.get("version") == version,
             "The VSIX identity and version must match the workflow source",
         )
-        if version in {"0.0.4", "0.0.5", "0.0.6", "0.0.7"}:
+        if version in {"0.0.4", "0.0.5", "0.0.6", "0.0.7", "0.0.8"}:
             require(manifest.get("main") == "./out/extension.js" and manifest.get("browser") == "./out/browser.js"
                     and {"extension/out/extension.js", "extension/out/browser.js",
                          "extension/out/browser-web/vscode-worker.mjs",
                          "extension/out/browser-web/vscode-image.mjs"}.issubset(names),
                     f"Expected the combined v{version} desktop and web terminal")
-        if version in {"0.0.5", "0.0.6", "0.0.7"}:
+        if version in {"0.0.5", "0.0.6", "0.0.7", "0.0.8"}:
             modules = {"workspace", "compose", "guest-queue", "devcontainer-runtime",
                        "devcontainer", "development", "preview-client", "vite-socket"}
             require(all(f"extension/out/browser-web/{module}.mjs" in names for module in modules),
                     "Missing web development module")
-        if version in {"0.0.6", "0.0.7"}:
+        if version in {"0.0.6", "0.0.7", "0.0.8"}:
             require("extension/out/windows-terminal.js" in names, "Missing Windows terminal bridge")
-        if version == "0.0.7":
+        if version in {"0.0.7", "0.0.8"}:
             require("extension/out/windows-diagnostic.js" in names, "Missing Windows startup diagnostic")
+        if version == "0.0.8":
+            image = "extension/out/browser-web/debian.erofs"
+            require([name for name in names if name.endswith(".erofs") or vsix.getinfo(name).file_size == 77791232]
+                    == [image], "Expected one bundled Debian image")
+            require(vsix.getinfo(image).file_size == 77791232 and hashlib.sha256(vsix.read(image)).hexdigest()
+                    == "15c80aff5089bf6cbcd82964bcecafa1bea5086aa526170bcbd4974b947cdf78",
+                    "Unexpected bundled Debian image")
+            require("extension/out/offline.js" in names, "Missing desktop image verifier")
         require(
             vsix.read("extension/release/CORRESPONDING-SOURCE.md")
             == (source / "release/CORRESPONDING-SOURCE.md").read_bytes(),
