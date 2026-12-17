@@ -135,7 +135,7 @@ class TestBrowserReleaseGate(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             gate.write_source_instructions(self.root, self.version)
 
-    def fixture_payload(self, extra=None):
+    def fixture_payload(self, extra=None, entries=None):
         release = self.root / "release"
         release.mkdir()
         (release / "CORRESPONDING-SOURCE.md").write_text("Synthetic instructions\n", encoding="utf-8")
@@ -148,6 +148,7 @@ class TestBrowserReleaseGate(unittest.TestCase):
                     z.writestr("extension/release/CORRESPONDING-SOURCE.md", "Synthetic instructions\n")
                     z.writestr("extension/package.json", json.dumps({
                         "name": "wasm-linux-containers", "publisher": "ymknr1582", "version": self.version,
+                        **(entries or {}),
                     }))
                     if extra:
                         z.writestr("extension/release/" + extra, "{}")
@@ -183,6 +184,24 @@ class TestBrowserReleaseGate(unittest.TestCase):
             z.writestr("extension/readme.md", links)
             z.writestr("extension/README.ja.md", links)
         with self.assertRaisesRegex(ValueError, "desktop and web terminal"):
+            gate.verify_vsix(self.version, self.root, out)
+
+    def test_005_requires_pinned_bytes_and_web_modules(self):
+        self.version = "0.0.5"
+        self.vsix = "wasm-linux-containers-browser-0.0.5.vsix"
+        out = self.fixture_payload(entries={"main": "./out/extension.js", "browser": "./out/browser.js"})
+        with self.assertRaisesRegex(ValueError, "payload size or SHA-256"):
+            gate.asset_receipt(self.version, self.revision, out)
+        links = "\n".join(f"[source]({gate.expected_download(self.version, name)})"
+                          for name in gate.asset_names(self.version) if name.endswith(".tar.gz"))
+        with ZipFile(out / self.vsix, "a") as z:
+            z.writestr("extension.vsixmanifest", '<PackageManifest><Metadata><Identity Publisher="ymknr1582" '
+                       'Id="wasm-linux-containers" Version="0.0.5"/></Metadata></PackageManifest>')
+            z.writestr("extension/readme.md", links)
+            z.writestr("extension/README.ja.md", links)
+            for path in ("extension.js", "browser.js", "browser-web/vscode-worker.mjs", "browser-web/vscode-image.mjs"):
+                z.writestr("extension/out/" + path, "synthetic")
+        with self.assertRaisesRegex(ValueError, "Missing web development module"):
             gate.verify_vsix(self.version, self.root, out)
 
     def test_payload_must_contain_both_archives_and_no_review_controls(self):
