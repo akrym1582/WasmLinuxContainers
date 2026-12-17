@@ -15,7 +15,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchDistro } from "unkernel/node";
-import { assetFor, ensureManagedNode } from "../out/managed-node.js";
+import { assetFor } from "../out/managed-node.js";
+import { ensureManagedNode } from "./offline-node.mts";
 import { debianRelease, offlineAssets } from "../out/offline.js";
 
 const args = process.argv.slice(2);

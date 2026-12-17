@@ -4,11 +4,11 @@
 
 ## Node.js の指定
 
-通常版の **Start Linux** と **Start Linux (Choose Options)** は既定で、VS Code の実行ファイルを Node.js モードで別プロセスとして起動し、Node.js 24.20 以上で unkernel の WebAssembly 一時停止・再開テスト（JSPI）に合格するか確認します。合格した場合だけ、統合端末でも同じモードを使います。ブラウザ版では拡張ホストが配信を担当し、ゲストはブラウザ内で実行されます。
+通常版の Docker・Dev Container・起動オプション付きも含む全ての **Start Linux** コマンド は既定で、VS Code の実行ファイルを Node.js モードで別プロセスとして起動し、Node.js 24.20 以上で unkernel の WebAssembly 一時停止・再開テスト（JSPI）に合格するか確認します。合格した場合だけ、統合端末でも同じモードを使います。ブラウザ版では拡張ホストが配信を担当し、ゲストはブラウザ内で実行されます。
 
 内蔵版がない、古い、または JSPI の動作確認に失敗した場合は起動を中止します。VS Code を更新してください。専用 Node.js を自動取得したり、既存のキャッシュに切り替えたりすることはありません。Debian の初回取得は別途必要です。
 
-Docker / Dev Container の起動時は、Windows x64 / Linux x64 で拡張用ストレージの専用 Node.js を SHA-256 検証後に再利用します。有効なキャッシュがない場合は nodejs.org から取得します。
+Docker パッケージ、コンテナイメージ、Vite などで使うゲスト内の Linux ARM64 版 Node.js は、ホスト用 Node.js とは別にゲスト側で必要に応じて取得します。
 
 承認済みの Node.js を使う場合は、ユーザー設定 `wasmLinuxContainers.nodePath` に JSPI が有効な Node.js 24.20 以上の絶対パスを指定してください。指定時は内蔵版より指定先を優先します。オフライン版では引き続き同梱版を使用します。
 

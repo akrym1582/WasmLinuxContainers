@@ -60,13 +60,15 @@ Local builds enable a restricted outbound relay by default, allowing npm, Docker
 
 ## Desktop VS Code: share files, run Docker, or forward a port
 
+All four desktop **Start Linux** commands, including Docker and Dev Container, use VS Code’s built-in Node.js 24.20 or later with working WebAssembly JSPI by default. If the check fails, update VS Code. You can explicitly set `wasmLinuxContainers.nodePath` to an absolute path to a compatible executable. The extension never downloads a host Node.js runtime or falls back to an old runtime cache. Debian, Docker packages, container images and tools such as Node.js for Vite inside Debian are separate downloads.
+
 To start your own image-based ARM64 `.devcontainer/devcontainer.json` in the desktop terminal, open a trusted project folder and run **Wasm Linux Containers: Start Linux with Dev Container**. This uses the same image-based configuration subset as the browser workspace. It does not attach the VS Code extension host to the container. See the [desktop project guide](docs/usage.md#自分のプロジェクトを-dev-container-で開く).
 
 ![Illustration of the VS Code command palette and Debian terminal showing the shared /work folder](docs/media/start-linux.png)
 
 _Illustration of the desktop workflow, not a screenshot._
 
-- **Start Linux** runs a temporary Debian guest with read-only `/work`. Debian downloads on first use. By default, **Start Linux** and **Start Linux (Choose Options)** require VS Code’s built-in Node.js 24.20 or later with working WebAssembly JSPI. If the check fails, update VS Code. These commands do not download or reuse a managed Node.js runtime. Set `wasmLinuxContainers.nodePath` to use a specific Node.js executable instead. Run `uname -m` (expect `aarch64`) and `ls /work` to check the guest. Stop it with `sudo poweroff`.
+- **Start Linux** runs a temporary Debian guest with read-only `/work`. Debian downloads on first use. Run `uname -m` (expect `aarch64`) and `ls /work` to check the guest. Stop it with `sudo poweroff`.
 - **Start Linux (Choose Options)** lets you make `/work` writable or keep guest data after a reboot. These are separate choices; writes to a writable `/work` go straight to the host folder.
 - **Start Linux with Docker** installs Docker Engine inside Debian on first use and reuses a per-folder persistent disk. The native path is documented for Windows 11 x64 and Linux x64. See [desktop usage](docs/usage.md#docker-を使う).
 

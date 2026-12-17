@@ -11,7 +11,6 @@ import {
   runtime,
 } from "./launch";
 import { reserve, storageOutsideShare } from "./storage";
-import { assetFor, ensureManagedNode } from "./managed-node";
 import { dockerLaunchArgs } from "./docker";
 import { offlineAssets } from "./offline";
 
@@ -136,10 +135,9 @@ export function activate(context: v.ExtensionContext) {
         persistent = storage.startsWith("永続");
       }
       const override = config.get<string>("nodePath", "");
-      const base = context.globalStorageUri.fsPath;
       if (!offline && !override) {
         stage = "共有パスまたは保存先を確認してください";
-        await storageOutsideShare(base, root);
+        await storageOutsideShare(context.globalStorageUri.fsPath, root);
       }
       let bundled: Awaited<ReturnType<typeof bundledRuntime>> | undefined;
       let nodePath = override;
@@ -155,40 +153,11 @@ export function activate(context: v.ExtensionContext) {
         nodePath = assets.node;
         offlineDistro = assets.distro;
         source = "オフライン同梱";
-      } else if (!override && !docker) {
+      } else if (!override) {
         stage =
           "Start Linux には JSPI が動作する VS Code 内蔵 Node.js 24.20 以上が必要です。VS Code を更新してください。";
         bundled = await bundledRuntime(context.extensionPath);
         source = "VS Code 内蔵";
-      } else if (!override && docker) {
-        stage = "専用 Node.js を準備できませんでした";
-        const asset = assetFor(process.platform, process.arch);
-        const managed = await v.window.withProgress(
-          {
-            location: v.ProgressLocation.Notification,
-            title:
-              "Wasm Linux Containers: Node.js を準備中（初回は nodejs.org から取得）",
-            cancellable: true,
-          },
-          async (_progress, token) => {
-            const cancel = new AbortController();
-            const subscription = token.onCancellationRequested(() =>
-              cancel.abort(),
-            );
-            if (token.isCancellationRequested) cancel.abort();
-            try {
-              return await ensureManagedNode(base, asset, cancel.signal);
-            } catch (error) {
-              if (cancel.signal.aborted) return undefined;
-              throw error;
-            } finally {
-              subscription.dispose();
-            }
-          },
-        );
-        if (!managed) return;
-        nodePath = managed.path;
-        source = managed.cached ? "専用・キャッシュ" : "専用・初回取得";
       }
       stage =
         "Node.js 24.20 以上と JSPI を確認してください。設定 nodePath で絶対パスを指定できます";
@@ -270,8 +239,7 @@ export function activate(context: v.ExtensionContext) {
     } catch (error) {
       if (!state.terminal) await lease?.release().catch(() => {});
       const detail =
-        (stage === "専用 Node.js を準備できませんでした" ||
-          stage === "オフライン版の同梱ファイルを検証できませんでした" ||
+        (stage === "オフライン版の同梱ファイルを検証できませんでした" ||
           stage.startsWith("Dev Container:")) &&
         error instanceof Error
           ? ": " + error.message
