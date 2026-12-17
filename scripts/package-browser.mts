@@ -92,6 +92,7 @@ try {
     await readFile(resolve(root, "package.json"), "utf8"),
   );
   manifest.browser = "./out/browser.js";
+  manifest.activationEvents = ["onFileSystem:wlc"];
   manifest.capabilities.virtualWorkspaces = {
     supported: "limited",
     description:
@@ -106,6 +107,16 @@ try {
       ].includes(command.command)
     )
       command.enablement = "!isWeb";
+  }
+  for (const [name, title] of Object.entries({
+    openFiles: "Open Debian Folder",
+  })) {
+    manifest.contributes.commands.push({
+      command: "wasmLinuxContainers." + name,
+      title,
+      category: "Wasm Linux Containers",
+      enablement: "isWeb",
+    });
   }
   await writeFile(
     resolve(stage, "package.json"),
@@ -146,6 +157,7 @@ try {
     "linux.mjs",
     "git-runtime.mjs",
     "vscode-worker.mjs",
+    "workspace.mjs",
     "vscode-image.mjs",
   ])
     await cp(resolve(root, "web/src", name), resolve(app, name));

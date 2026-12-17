@@ -18,7 +18,14 @@ async function host(page) {
     window.errors = [];
     window.closedCount = 0;
     const vscode = {
-      workspace: { isTrusted: true },
+      workspace: {
+        isTrusted: true,
+        textDocuments: [],
+        registerFileSystemProvider(_, fs) {
+          window.fs = fs;
+        },
+      },
+      FileSystemError: new Proxy({}, { get: () => (s) => Error(s) }),
       commands: {
         registerCommand(id, fn) {
           commands[id] = fn;
@@ -264,4 +271,57 @@ test("the web image fallback rejects a bad range, truncation, overflow and corru
     expect.stringContaining("exceeds"),
     expect.stringContaining("SHA-256"),
   ]);
+});
+
+test("Explorer shares binary files and refuses stale writes", async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  await host(page);
+  await page.evaluate(() => window.start());
+  await page.waitForFunction(() => window.output.includes("$ "), null, {
+    timeout: 90000,
+  });
+  const bytes = await page.evaluate(async () => {
+    const file = (window.file = { scheme: "wlc", path: "/日本 語" });
+    const bytes = new Uint8Array(70000);
+    bytes[69999] = 255;
+    await window.fs.writeFile(file, bytes, { create: true, overwrite: false });
+    const data = await window.fs.readFile(file);
+    return [
+      data.length,
+      data.at(-1),
+      (await window.fs.readDirectory({ scheme: "wlc", path: "/" })).some(
+        ([name]) => name === "日本 語",
+      ),
+    ];
+  });
+  expect(bytes).toEqual([70000, 255, true]);
+  await page.evaluate(() =>
+    window.pty.handleInput(
+      "wc -c < '日本 語'; echo changed > '日本 語'; ln -s /tmp escape; echo done\r",
+    ),
+  );
+  await page.waitForFunction(() => /\n70000\r?\ndone/.test(window.output));
+  await expect(
+    page.evaluate(() =>
+      window.fs.writeFile(window.file, new Uint8Array(), {
+        create: true,
+        overwrite: true,
+      }),
+    ),
+  ).rejects.toThrow("Changed in Debian");
+  await expect(
+    page.evaluate(() =>
+      window.fs.stat({ scheme: "wlc", path: "/escape/test" }),
+    ),
+  ).rejects.toThrow();
+  await page.evaluate(() => window.stopGuest());
+  await page.evaluate(() => window.start());
+  expect(
+    await page.evaluate(async () =>
+      new TextDecoder().decode(await window.fs.readFile(window.file)),
+    ),
+  ).toBe("changed\n");
+  await page.evaluate(() => window.stopGuest());
 });

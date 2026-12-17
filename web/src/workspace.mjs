@@ -1,0 +1,151 @@
+import { WORKSPACE } from "./linux.mjs";
+
+// Resolve one component at a time, pinning both parents across a rename.
+// All user input travels as argv or stdin. Never evaluate project text.
+const helper = String.raw`
+use strict;
+use Fcntl qw(:DEFAULT :mode O_DIRECTORY O_NOFOLLOW);
+use JSON::PP;
+use MIME::Base64;
+use Digest::SHA;
+use File::Temp qw(tempfile);
+use File::Path qw(remove_tree);
+use Time::HiRes qw(lstat);
+my ($root,$op,$path,$dest,$create,$overwrite,$recursive,$expected,$mode)=@ARGV;
+my @dirs;
+sub parent {
+  my @parts=split m{/}, $root.$_[0];
+  shift @parts;
+  my $leaf=$_[0] eq '/' ? '.' : pop @parts;
+  my $base='';
+  for my $part (@parts) {
+    sysopen(my $dir, "$base/$part", O_RDONLY|O_DIRECTORY|O_NOFOLLOW)
+      or exit($!{ENOENT}?2:$!{ENOTDIR}?4:3);
+    push @dirs,$dir;
+    $base='/proc/self/fd/'.fileno($dir);
+  }
+  return ("$base/$leaf",$base);
+}
+sub info {
+  my @s=lstat($_[0]);
+  return undef unless @s;
+  return {type=>S_ISDIR($s[2])?2:S_ISREG($s[2])?1:0,
+    size=>$s[7],mtime=>int($s[9]*1000),ctime=>int($s[10]*1000),
+    mode=>$s[2]&0777,ino=>$s[1]};
+}
+sub contents {
+  sysopen(my $f,$_[0],O_RDONLY|O_NOFOLLOW|O_NONBLOCK) or exit 3;
+  -f $f or exit 3;
+  my $n=read($f,my $bytes,4194305);
+  defined($n) && $n<=4194304 or exit 7;
+  return $bytes;
+}
+my ($file,$dir)=parent($path);
+my $meta=info($file);
+exit 3 if $meta && !$meta->{type};
+exit 2 if !$meta && $op ne 'mkdir' && $op ne 'write';
+my $out={};
+if ($op eq 'stat') { $out=$meta }
+elsif ($op eq 'list') {
+  exit 4 unless $meta->{type}==2;
+  sysopen(my $d,$file,O_RDONLY|O_DIRECTORY|O_NOFOLLOW) or exit 3;
+  my $p='/proc/self/fd/'.fileno($d);
+  opendir(my $dh,$p) or exit 3;
+  $out=[];
+  while(defined(my $name=readdir($dh))){
+    next if $name eq '.' || $name eq '..';
+    my $s=info("$p/$name") or next;
+    utf8::decode($name) or exit 3;
+    push @$out,[$name,$s];
+    exit 7 if @$out>8192;
+  }
+} elsif($op eq 'mkdir') {
+  mkdir($file) or exit($!{EEXIST}?1:3);
+} elsif ($op eq 'rename') {
+  my ($to)=parent($dest);
+  exit 1 if !$overwrite && lstat($to);
+  rename($file,$to) or exit 3;
+} elsif ($op eq 'delete') {
+  if ($meta->{type}==2) {
+    if($recursive){remove_tree($file,{safe=>1,error=>\my $err});exit 3 if @$err}
+    else {rmdir($file) or exit 3}
+  } else {unlink($file) or exit 3}
+} elsif ($op eq 'read' || $op eq 'write') {
+  exit 5 if $meta && $meta->{type}==2;
+  if($op eq 'read'){
+    my $bytes=contents($file);
+    $out={data=>encode_base64($bytes,''),hash=>Digest::SHA::sha256_hex($bytes)};
+  } else {
+    exit 1 if $meta && !$overwrite;
+    exit 2 if !$meta && !$create;
+    local $/;
+    my $bytes=decode_base64(<STDIN> // '');
+    my ($fh,$tmp)=tempfile(DIR=>$dir,UNLINK=>1);
+    print $fh $bytes or exit 7;
+    close($fh) or exit 7;
+    chmod($meta?$meta->{mode}:$mode,$tmp) or exit 3;
+    exit 6 if $expected && (!$meta || Digest::SHA::sha256_hex(contents($file)) ne $expected);
+    if ($meta) {rename($tmp,$file) or exit 3}
+    else {link($tmp,$file) or exit 1}
+    $out={hash=>Digest::SHA::sha256_hex($bytes),created=>$meta?0:1};
+  }
+} else {exit 3}
+print encode_json($out);
+`;
+
+export function validatePath(path, root = false) {
+  if (
+    typeof path !== "string" ||
+    !path.startsWith("/") ||
+    path.includes("\0") ||
+    (!(root && path === "/") &&
+      path
+        .slice(1)
+        .split("/")
+        .some((x) => !x || x === "." || x === ".."))
+  )
+    throw Error("NoPermissions");
+}
+
+export async function files(
+  vm,
+  { op, path, to, create, overwrite, recursive, hash, executable },
+  bytes,
+  signal,
+) {
+  validatePath(path, op === "list" || op === "stat");
+  if (op === "rename") validatePath(to);
+  if (bytes.length > 4194304) throw Error("File too large");
+  const result = await vm.exec(
+    "/usr/bin/perl",
+    [
+      "-e",
+      helper,
+      "--",
+      WORKSPACE,
+      op,
+      path,
+      to ?? "",
+      create ? "1" : "",
+      overwrite ? "1" : "",
+      recursive ? "1" : "",
+      hash ?? "",
+      executable ? "493" : "420",
+    ],
+    { input: bytes.toBase64(), signal, maxBuffer: 6 * 1024 * 1024 },
+  );
+  if (result.exitCode)
+    throw Error(
+      [
+        null,
+        "FileExists",
+        "FileNotFound",
+        "NoPermissions",
+        "FileNotADirectory",
+        "FileIsADirectory",
+        "Changed in Debian. Compare and reopen before saving.",
+        "Size limit or disk full",
+      ][result.exitCode] ?? "Guest file operation failed",
+    );
+  return JSON.parse(result.stdout);
+}

@@ -19,6 +19,7 @@ function fail(error) {
 }
 
 self.onmessage = ({ data }) => {
+  if (data.kind) return request(data);
   if (data.stop) controller.abort();
   if (data.size) {
     dimensions = data.size;
@@ -27,7 +28,10 @@ self.onmessage = ({ data }) => {
   if (data.input && shell) {
     input = input.then(() => shell?.write(data.input)).catch(fail);
   }
-  if (data.start) void run();
+  if (data.start && !session) {
+    session = data.session;
+    void run();
+  }
 };
 
 async function run() {
@@ -59,6 +63,7 @@ async function run() {
     signal.throwIfAborted();
     shell = await openShell(vm, dimensions.columns, dimensions.rows);
     signal.throwIfAborted();
+    guest = vm;
     postMessage({ running: true });
     shell.resize(dimensions.columns, dimensions.rows);
     const decoder = new TextDecoder();
@@ -80,6 +85,8 @@ async function run() {
   } finally {
     postMessage({ stopping: true });
     shell = undefined;
+    await pending;
+    guest = undefined;
     try {
       if (vm) await shutdownLinux(vm, fail);
     } catch (error) {
@@ -93,3 +100,57 @@ async function run() {
 }
 
 postMessage({ ready: true });
+
+import { files } from "./workspace.mjs";
+let guest, session;
+let pending = Promise.resolve();
+const transfers = new Map();
+const tasks = new Map();
+function request(data) {
+  const { id, kind, chunk } = data;
+  if (!guest || session !== data.session || controller.signal.aborted) return;
+  if (kind === "cancel") {
+    tasks.get(id)?.abort();
+    transfers.delete(id);
+    return;
+  }
+  if (kind === "chunk") {
+    const parts = transfers.get(id) ?? [];
+    if (parts.length < 64 && chunk.length <= 65536) {
+      parts.push(chunk);
+      transfers.set(id, parts);
+    }
+    return;
+  }
+  if (kind !== "request") return;
+  const parts = transfers.get(id) ?? [];
+  transfers.delete(id);
+  const task = new AbortController();
+  tasks.set(id, task);
+  const reply = (value) => postMessage({ session, id, ...value });
+  pending = pending.then(async () => {
+    try {
+      task.signal.throwIfAborted();
+      const bytes = new Uint8Array(data.length);
+      let offset = 0;
+      for (const part of parts) {
+        bytes.set(part, offset);
+        offset += part.length;
+      }
+      if (offset !== bytes.length) throw Error("Incomplete upload");
+      const result = await files(guest, data, bytes, task.signal);
+      if (result.data !== undefined) {
+        const raw = Uint8Array.fromBase64(result.data);
+        delete result.data;
+        result.length = raw.length;
+        for (let i = 0; i < raw.length; i += 65536)
+          reply({ kind: "chunk", chunk: raw.slice(i, i + 65536) });
+      }
+      reply({ kind: "result", result });
+    } catch (e) {
+      reply({ kind: "failure", reason: e.message });
+    } finally {
+      tasks.delete(id);
+    }
+  });
+}

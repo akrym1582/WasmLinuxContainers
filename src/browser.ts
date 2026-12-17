@@ -3,6 +3,89 @@ import * as v from "vscode";
 let active: DebianTerminal | undefined;
 
 class DebianTerminal implements v.Pseudoterminal {
+  private session = crypto.randomUUID();
+  private sequence = 0;
+  private listeners = new Map<number, (msg: Reply) => void>();
+  private started = false;
+  private running = false;
+  private queue = new Set<() => void>();
+  request(
+    payload: Record<string, unknown>,
+    bytes = new Uint8Array(0) as Uint8Array,
+  ): Promise<Result> {
+    if (this.stopping || bytes.length > 4194304)
+      throw v.FileSystemError.Unavailable(
+        "Session closing or file exceeds 4 MiB",
+      );
+    const id = ++this.sequence,
+      session = this.session;
+    return new Promise((resolve, reject) => {
+      const chunks: Uint8Array[] = [];
+      const send = () => {
+        for (let i = 0; i < bytes.length; i += 65536)
+          this.send({
+            kind: "chunk",
+            session,
+            id,
+            chunk: bytes.slice(i, i + 65536),
+          });
+        this.send({
+          ...payload,
+          kind: "request",
+          session,
+          id,
+          length: bytes.length,
+        });
+      };
+      const timer = setTimeout(() => {
+        this.send({ kind: "cancel", session, id });
+        this.listeners.get(id)?.({
+          reason: "Request timed out. Check the file before retrying.",
+        });
+      }, 180000);
+      this.listeners.set(id, (msg) => {
+        if (msg.chunk) {
+          chunks.push(msg.chunk);
+          return;
+        }
+        clearTimeout(timer);
+        this.listeners.delete(id);
+        this.queue.delete(send);
+        if (!msg.result) {
+          const reason = msg.reason ?? "Session ended";
+          const errors: Record<string, (message: string) => Error> = {
+            FileNotFound: v.FileSystemError.FileNotFound,
+            FileExists: v.FileSystemError.FileExists,
+            FileNotADirectory: v.FileSystemError.FileNotADirectory,
+            FileIsADirectory: v.FileSystemError.FileIsADirectory,
+            NoPermissions: v.FileSystemError.NoPermissions,
+          };
+          reject(
+            (Object.hasOwn(errors, reason)
+              ? errors[reason]
+              : v.FileSystemError.Unavailable)(reason),
+          );
+          return;
+        }
+        if (msg.result.length !== undefined && !Array.isArray(msg.result)) {
+          const data = new Uint8Array(msg.result.length);
+          let n = 0;
+          for (const chunk of chunks) {
+            data.set(chunk, n);
+            n += chunk.length;
+          }
+          if (n !== data.length) {
+            reject(Error("Incomplete download"));
+            return;
+          }
+          msg.result.bytes = data;
+        }
+        resolve(msg.result);
+      });
+      if (this.running) send();
+      else this.queue.add(send);
+    });
+  }
   private output = new v.EventEmitter<string>();
   private closed = new v.EventEmitter<void>();
   readonly onDidWrite = this.output.event;
@@ -45,7 +128,8 @@ class DebianTerminal implements v.Pseudoterminal {
   ) {}
 
   open(size?: v.TerminalDimensions) {
-    if (this.stopping) return;
+    if (this.stopping || this.started) return;
+    this.started = true;
     if (size) this.setDimensions(size);
     this.output.fire("Starting offline Debian…\r\n");
     // VS Code wraps subworkers with importScripts. Use a classic bootstrap
@@ -70,11 +154,25 @@ class DebianTerminal implements v.Pseudoterminal {
         this.finish("Cannot read a Debian worker message.");
       worker.onmessage = ({ data }) => {
         if (active !== this) return;
-        if (data.running && !this.stopping) clearTimeout(this.deadline);
+        if (data.kind) {
+          if (data.session === this.session)
+            this.listeners.get(data.id)?.(data);
+          return;
+        }
+        if (data.running && !this.stopping) {
+          this.running = true;
+          clearTimeout(this.deadline);
+          for (const send of this.queue) send();
+          this.queue.clear();
+        }
         if (data.stopping) this.beginShutdown();
         if (data.ready) {
           this.ready = true;
-          this.send({ start: true, size: this.dimensions });
+          this.send({
+            start: true,
+            session: this.session,
+            size: this.dimensions,
+          });
         }
         if (data.output) this.output.fire(data.output);
         if (data.stage) this.log.appendLine(data.stage);
@@ -125,12 +223,144 @@ class DebianTerminal implements v.Pseudoterminal {
     clearTimeout(this.deadline);
     if (error) this.fail(error);
     this.stopping = true;
+    for (const done of this.listeners.values())
+      done({ reason: "Guest stopped" });
     this.worker?.terminate();
     active = undefined;
     this.closed.fire();
     this.closed.dispose();
     this.output.dispose();
     this.resolveDone();
+  }
+}
+
+type Entry = v.FileStat & { mode: number; ino: number };
+type Result = {
+  bytes: Uint8Array;
+  hash: string;
+  created: boolean;
+  length?: number;
+};
+type Reply = { result?: Result; chunk?: Uint8Array; reason?: string };
+function pathOf(uri: v.Uri) {
+  if (uri.scheme !== "wlc" || uri.authority || uri.query || uri.fragment)
+    throw v.FileSystemError.NoPermissions(uri);
+  return uri.path;
+}
+class LinuxFiles implements v.FileSystemProvider {
+  private events = new v.EventEmitter<v.FileChangeEvent[]>();
+  readonly onDidChangeFile = this.events.event;
+  private hashes = new Map<string, string>();
+  private watched = new Map<string, v.Uri>();
+  private snapshots = new Map<string, Map<string, string>>();
+  private busy = false;
+  private timer?: ReturnType<typeof setInterval>;
+  constructor(private start: () => DebianTerminal) {}
+  dispose() {
+    clearInterval(this.timer);
+    this.events.dispose();
+  }
+  private emit(uri: v.Uri, type: v.FileChangeType) {
+    this.events.fire([{ uri, type }]);
+  }
+  async stat(uri: v.Uri) {
+    return (await this.start().request({
+      op: "stat",
+      path: pathOf(uri),
+    })) as unknown as Entry;
+  }
+  async list(uri: v.Uri) {
+    return (await this.start().request({
+      op: "list",
+      path: pathOf(uri),
+    })) as unknown as [string, Entry][];
+  }
+  async readDirectory(uri: v.Uri): Promise<[string, v.FileType][]> {
+    const entries = await this.list(uri);
+    if (
+      !uri.path.split("/").some((s) => ["node_modules", ".git"].includes(s))
+    ) {
+      this.watched.set(uri.path, uri);
+      if (this.watched.size > 32)
+        this.watched.delete(this.watched.keys().next().value!);
+      this.snapshots.set(
+        uri.path,
+        new Map(entries.map(([n, s]) => [n, JSON.stringify(s)])),
+      );
+    }
+    return entries.map(([n, s]) => [n, s.type]);
+  }
+  watch(uri: v.Uri) {
+    const run = async () => {
+      if (!active || active.closing || this.busy) return;
+      this.busy = true;
+      try {
+        for (const [path, dir] of this.watched) {
+          if (!active || active.closing) break;
+          const old = this.snapshots.get(path);
+          if (!old) continue;
+          const current = new Map(
+            (await this.list(dir)).map(([n, s]) => [n, JSON.stringify(s)]),
+          );
+          for (const [n, s] of current)
+            if (old.get(n) !== s)
+              this.emit(v.Uri.joinPath(dir, n), old.has(n) ? 1 : 2);
+          for (const n of old.keys())
+            if (!current.has(n)) this.emit(v.Uri.joinPath(dir, n), 3);
+          this.snapshots.set(path, current);
+        }
+      } catch {
+        /* A stopped guest or a removed directory is retried on refresh. */
+      } finally {
+        this.busy = false;
+      }
+    };
+    if (uri.path === "/") this.watched.set("/", uri);
+    this.timer ??= setInterval(() => void run(), 2500);
+    return new v.Disposable(() => {});
+  }
+  async readFile(uri: v.Uri) {
+    const path = pathOf(uri),
+      r = await this.start().request({ op: "read", path });
+    if (
+      !v.workspace.textDocuments.some(
+        (d) => d.isDirty && d.uri.toString() === uri.toString(),
+      )
+    )
+      this.hashes.set(path, r.hash);
+    return r.bytes;
+  }
+  async writeFile(
+    uri: v.Uri,
+    bytes: Uint8Array,
+    options: { create: boolean; overwrite: boolean; executable?: boolean },
+  ) {
+    const path = pathOf(uri);
+    const r = await this.start().request(
+      { ...options, op: "write", path, hash: this.hashes.get(path) },
+      bytes,
+    );
+    this.hashes.set(path, r.hash);
+    this.emit(uri, r.created ? 2 : 1);
+  }
+  async createDirectory(uri: v.Uri) {
+    await this.start().request({ op: "mkdir", path: pathOf(uri) });
+    this.emit(uri, 2);
+  }
+  async rename(uri: v.Uri, dest: v.Uri, options: { overwrite: boolean }) {
+    const path = pathOf(uri),
+      to = pathOf(dest);
+    await this.start().request({ ...options, op: "rename", path, to });
+    this.hashes.delete(path);
+    this.hashes.delete(to);
+    this.emit(uri, 3);
+    this.emit(dest, 2);
+  }
+  async delete(uri: v.Uri, options: { recursive: boolean }) {
+    const path = pathOf(uri);
+    await this.start().request({ ...options, op: "delete", path });
+    this.hashes.delete(path);
+    this.emit(uri, 3);
   }
 }
 
@@ -142,7 +372,28 @@ export function activate(context: v.ExtensionContext) {
     "browser-web",
     "vscode-worker.mjs",
   ).toString();
+  const start = () => {
+    if (!v.workspace.isTrusted) throw Error("Open a trusted workspace first.");
+    if (!active) {
+      active = new DebianTerminal(url, log);
+      active.terminal.show();
+    }
+    return active;
+  };
+  const fs = new LinuxFiles(start);
   context.subscriptions.push(
+    fs,
+    v.workspace.registerFileSystemProvider("wlc", fs, {
+      isCaseSensitive: true,
+    }),
+    v.commands.registerCommand("wasmLinuxContainers.openFiles", async () => {
+      await active?.close();
+      await v.commands.executeCommand(
+        "vscode.openFolder",
+        v.Uri.parse("wlc:/"),
+        false,
+      );
+    }),
     log,
     v.commands.registerCommand("wasmLinuxContainers.start", async () => {
       if (active?.closing) await active.closing;
