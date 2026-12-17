@@ -153,6 +153,9 @@ def write_source_instructions(source, version):
 
 # Pin reviewed packages independently of the eventual merge commit.
 VSIX_PINS = {
+    "0.0.6": {
+        "size": 175316282, "sha256": "d9b389c17d8e6406ce815023627c1cc412ad2b5005bcb8eb7d76ad386a6d9c88",
+    },
     "0.0.5": {
         "size": 175315065, "sha256": "85dc8e2e5134a12b8e959f9d988cfff15e7fc8d53b2518342863a0d134ff68cd",
     },
@@ -175,7 +178,7 @@ def asset_receipt(version, source_commit, directory):
         size = path.stat().st_size
         require(0 < size < 2**31, "Release asset exceeds GitHub's per-file limit: " + name)
         assets[name] = {"size": size, "sha256": digest(path)}
-    # Only the other-source archive changes for the Rolldown helpers in 0.0.5.
+    # 0.0.5 and 0.0.6 share the source archive with the Rolldown helpers.
     if version in VSIX_PINS:
         require(assets == {
             f"wasm-linux-containers-browser-{version}.vsix": VSIX_PINS[version],
@@ -184,7 +187,7 @@ def asset_receipt(version, source_commit, directory):
             },
             f"wasm-linux-containers-other-sources-{version}.tar.gz": {
                 "size": 552207533, "sha256": "499f0ecba4e8a04b80fac5d2e3304403b1a09409b0eebd39de2fe10b6eaac877",
-            } if version == "0.0.5" else {
+            } if version in {"0.0.5", "0.0.6"} else {
                 "size": 551955015, "sha256": "91b0e180efe0ff714a55600d46407d8be588020ad4cec4afa8dd825de8d30260",
             },
         }, f"Unexpected v{version} payload size or SHA-256")
@@ -283,17 +286,19 @@ def verify_vsix(version, source, directory):
             and manifest.get("version") == version,
             "The VSIX identity and version must match the workflow source",
         )
-        if version in {"0.0.4", "0.0.5"}:
+        if version in {"0.0.4", "0.0.5", "0.0.6"}:
             require(manifest.get("main") == "./out/extension.js" and manifest.get("browser") == "./out/browser.js"
                     and {"extension/out/extension.js", "extension/out/browser.js",
                          "extension/out/browser-web/vscode-worker.mjs",
                          "extension/out/browser-web/vscode-image.mjs"}.issubset(names),
                     f"Expected the combined v{version} desktop and web terminal")
-        if version == "0.0.5":
+        if version in {"0.0.5", "0.0.6"}:
             modules = {"workspace", "compose", "guest-queue", "devcontainer-runtime",
                        "devcontainer", "development", "preview-client", "vite-socket"}
             require(all(f"extension/out/browser-web/{module}.mjs" in names for module in modules),
                     "Missing web development module")
+        if version == "0.0.6":
+            require("extension/out/windows-terminal.js" in names, "Missing Windows terminal bridge")
         require(
             vsix.read("extension/release/CORRESPONDING-SOURCE.md")
             == (source / "release/CORRESPONDING-SOURCE.md").read_bytes(),
