@@ -18,7 +18,7 @@ EVIDENCE = {
     "release/browser-source-inputs.json", "docs/audit/debian-sources.json",
     "package.json", "package-lock.json", "web/package.json", "web/package-lock.json",
     "web/probes/browser-docker/debs.lock", "web/git-debs.lock",
-    "web/scripts/prepare-assets.mjs",
+    "web/scripts/prepare-assets.mjs", "web/scripts/bundle-entry.mjs",
     "web/scripts/prepare-devcontainer.sh", "web/scripts/prepare-git.sh",
     "web/probes/browser-docker/prepare-assets.sh", "scripts/package-browser.mts",
     ".vscodeignore", "web/vite.config.mjs", "web/licenses",

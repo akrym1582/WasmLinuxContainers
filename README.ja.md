@@ -4,27 +4,27 @@
 
 WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます。1本の VSIX にデスクトップ版のターミナル、外部ブラウザの開発画面、試験提供の Web 版ターミナルを同梱しています。
 
-| 起点                                     | 対応状況         | 作業する場所                                                                |
-| ---------------------------------------- | ---------------- | --------------------------------------------------------------------------- |
-| デスクトップ版 VS Code                   | VSIX に同梱      | ローカルフォルダーを VS Code で編集し、統合ターミナルで Debian を使います。 |
-| デスクトップ版 VS Code から開く Chromium | 同じ VSIX に同梱 | 別タブのエディター、ターミナル、保存領域を使います。                        |
-| `vscode.dev`                             | 試験提供         | 統合ターミナルでオフラインの Debian を使い、ブラウザに保存します。          |
+| 起点                                     | 対応状況         | 作業する場所                                                                     |
+| ---------------------------------------- | ---------------- | -------------------------------------------------------------------------------- |
+| デスクトップ版 VS Code                   | VSIX に同梱      | ローカルフォルダーを VS Code で編集し、統合ターミナルで Debian を使います。      |
+| デスクトップ版 VS Code から開く Chromium | 同じ VSIX に同梱 | 別タブのエディター、ターミナル、保存領域を使います。                             |
+| `vscode.dev`                             | 試験提供         | エクスプローラーでゲストのファイルを編集し、統合ターミナルで Debian を使います。 |
 
 ## インストール
 
-デスクトップ版 VS Code 1.96 以上で **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.4 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-browser-0.0.4.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。
+デスクトップ版 VS Code 1.96 以上または [vscode.dev](https://vscode.dev/) の Marketplace から **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.5 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.5/wasm-linux-containers-browser-0.0.5.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。
 
-**v0.0.4 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-debian-sources-0.0.4.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-other-sources-0.0.4.tar.gz) はログイン不要でダウンロードできます。[v0.0.4 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.4) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.4) に従って拡張機能と同梱物をビルドしてください。
+**v0.0.5 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.5/wasm-linux-containers-debian-sources-0.0.5.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.5/wasm-linux-containers-other-sources-0.0.5.tar.gz) はログイン不要でダウンロードできます。[v0.0.5 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.5) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.5) に従って拡張機能と同梱物をビルドしてください。
 
-### vscode.dev 開発版
+### vscode.dev での開発（試験提供）
 
-レビュー用の統合 VSIX では **Open Debian Folder** から端末と同じフォルダーを開きます。GitHub スナップショット、ゲスト npm、Vite プレビューと内部 Compose は試験機能です。**Debian の停止前に DB をバックアップしてください。** [操作手順と制限](docs/usage.md#vscodedev-開発版でプロジェクトを扱う)と[検証記録](docs/verification.md#web-development-checks)を参照してください。以下の説明は公開済み v0.0.4 向けです。
+WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡張機能ホストの埋め込みストレージを許可します。信頼するワークスペースで **Open Debian Folder** を実行し、エクスプローラーで `/home/user/workspace` を編集します。端末は **Start Linux** で開きます。タブを閉じる前にファイルを保存し、**Stop** を実行してください。同じプロファイルとオリジンで開き直すと OPFS のファイルを利用できます。サイトデータの消去でファイルも失われる場合があります。
 
-### `vscode.dev` で使うターミナル（試験提供）
+- Git はローカルで使えます。**Import Public GitHub Snapshot** で基点を作り、コミットした差分を確認してから **Publish Committed Snapshot Changes** を実行します。元のブランチ SHA を照合します。認証を伴う更新は未検証で、通常の Git コマンドによるリモート操作はできません。
+- 信頼するプロジェクトで **Restore Guest npm Dependencies** を実行すると、固定した ARM64 ツールとロックファイルの依存を取得します。**Run Guest Vite** と **Preview Guest Port** に同じポートを指定します。対応する React プロジェクトではホット更新を利用できます。
+- **Manage Guest Compose Project** は内部ネットワークのみの構成に対応します。指定の ARM64 プラグインと、ハッシュを別途確認した信頼できる Linux ARM64 イメージアーカイブが必要です。Docker データは一時的です。**Debian 停止前に backup で SQL を保存し、内容を確認してください。** 再起動後はプラグインとイメージを再投入し、サービス起動後に空の PostgreSQL データベースへ信頼済み SQL を restore します。
 
-[vscode.dev](https://vscode.dev/) の Marketplace からのインストールは v0.0.4 で提供しています。[新規プロファイルでのインストール確認](docs/verification.md#check-a-published-marketplace-build)はまだ完了していません。WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡張機能ホストの埋め込みストレージを許可してください。サードパーティのストレージをブロックすると起動できない場合があります。
-
-**Start Linux** で Git を同梱したオフラインの Debian シェルが開きます。ゲストからの外部通信、フォルダー共有、Compose、Dev Containers には対応していません。`/home/user/workspace` にファイルを保存し、タブを閉じる前に **Stop** を実行します。ブラウザのオリジン専用ファイルシステム（OPFS）に保存されるため、再開には同じオリジンとプロファイルを使ってください。サイトデータを消去するとファイルが失われる場合があります。
+ゲストはホストのファイルシステムや一般の LAN・SSH・TCP 通信を利用できません。既定で外部リレーはなく、Dev Containers の全機能には対応していません。[操作手順と制限](docs/usage.md#vscodedev-でプロジェクトを扱う)と[サイドロードでの検証](docs/verification.md#web-development-checks)を参照してください。公開 Marketplace から v0.0.5 への更新は未検証です。
 
 ### デスクトップ版の準備
 
