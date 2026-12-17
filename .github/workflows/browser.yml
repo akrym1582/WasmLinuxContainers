@@ -4,12 +4,23 @@ on:
   pull_request:
     paths:
       - "web/**"
+      - "!web/README.md"
+      - "!web/probes/browser-docker/README.md"
+      - "scripts/vscode-browser-host.*"
+      - "scripts/vscode-linux-host.*"
+      - "src/launch.ts"
+      - "src/browser-workspace.mts"
+      - "src/extension.ts"
+      - "scripts/audit-source-archives*.py"
+      - ".github/workflows/resume-reviewed-browser-release.yml"
       - ".github/workflows/browser.yml"
       - ".github/workflows/publish-extension.yml"
       - "src/project-*.mts"
       - "scripts/project-*.mts"
       - "src/bundled-git.mts"
-      - "src/docker-terminal.mts"
+      - "src/docker*"
+      - "guest/setup-docker.sh"
+      - "scripts/normalize-vsix.py"
       - "scripts/bundled-git.test.mts"
       - "scripts/docker-probe.mts"
       - "scripts/package-browser.mts"
@@ -23,6 +34,10 @@ on:
       - "LICENSE"
       - "THIRD-PARTY-NOTICES.md"
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -42,7 +57,9 @@ jobs:
         with:
           node-version: "24.22.3"
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
       - run: npm ci --ignore-scripts
       - name: Test the reviewed browser release gate
         working-directory: .
@@ -57,22 +74,6 @@ jobs:
       - run: npm run prepare:devcontainer
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Verify default LAN access and operator opt-out in Chromium
-        run: |
-          sudo ip addr add 192.168.253.19/32 dev lo
-          trap 'sudo ip addr del 192.168.253.19/32 dev lo' EXIT
-          WLC_TEST_LAN=default npm run test:e2e -- test/lan.spec.mjs
-          WLC_TEST_LAN=disabled WLC_RELAY_LAN=0 npm run test:e2e -- test/lan.spec.mjs
-      - name: Pull and run official Docker Hub ARM64 image inside Chromium Debian
-        run: bash probes/browser-docker/run-hub.sh
-      - name: Boot and exercise Debian in Chromium with the relay disabled
-        env:
-          WLC_RELAY_ALLOW: ""
-        run: npm run test:e2e
-      - name: Verify default restricted egress against npm, GitHub, and Azure Repos
-        env:
-          WLC_TEST_EGRESS: "1"
-        run: npm run test:e2e -- test/egress.spec.mjs
       - name: Build and unpack the browser workspace VSIX
         working-directory: .
         run: |
@@ -80,12 +81,51 @@ jobs:
           npm run package:browser
           python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix
           unzip -q wasm-linux-containers-browser.vsix -d "$RUNNER_TEMP/wlc-browser-vsix"
-      - name: Verify bundled Git in the packaged desktop Docker launcher
+      - name: Exercise Chromium and packaged desktop guests in parallel
+        run: |
+          # Only the browser suite owns the preview port and LAN alias.
+          (
+            set -e
+            cd ..
+            extension="$RUNNER_TEMP/wlc-browser-vsix/extension"
+            node scripts/docker-probe.mts "$extension/out/docker-terminal.mjs" --git
+            node scripts/project-container-probe.mts "$extension"
+          ) &
+          desktop=$!
+          (
+            sudo ip addr add 192.168.253.19/32 dev lo
+            trap 'sudo ip addr del 192.168.253.19/32 dev lo' EXIT
+            WLC_TEST_LAN=default npm run test:e2e -- test/lan.spec.mjs
+            WLC_TEST_LAN=disabled WLC_RELAY_LAN=0 npm run test:e2e -- test/lan.spec.mjs
+          )
+          bash probes/browser-docker/run-hub.sh
+          WLC_RELAY_ALLOW="" npm run test:e2e
+          WLC_TEST_EGRESS=1 npm run test:e2e -- test/egress.spec.mjs
+          wait "$desktop"
+      - name: Prepare isolated VS Code
         working-directory: .
-        run: node scripts/docker-probe.mts "$RUNNER_TEMP/wlc-browser-vsix/extension/out/docker-terminal.mjs" --git
-      - name: Start a real project in the packaged desktop Dev Container launcher
+        run: |
+          if ! command -v xvfb-run || ! command -v xauth; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb xauth
+          fi
+          mkdir "$RUNNER_TEMP/wlc-vscode"
+          curl --proto '=https' -fLsS --retry 2 \
+            'https://update.code.visualstudio.com/1.151.0/linux-x64/stable' \
+            -o "$RUNNER_TEMP/wlc-vscode.tar.gz"
+          tar -xzf "$RUNNER_TEMP/wlc-vscode.tar.gz" \
+            --strip-components=1 -C "$RUNNER_TEMP/wlc-vscode"
+      - name: Install the VSIX and launch Chromium from VS Code with no Node on PATH
         working-directory: .
-        run: node scripts/project-container-probe.mts "$RUNNER_TEMP/wlc-browser-vsix/extension"
+        run: |
+          chromium=$(node -p 'require("./web/node_modules/@playwright/test").chromium.executablePath()')
+          bash scripts/vscode-browser-host.sh wasm-linux-containers-browser.vsix \
+            "$RUNNER_TEMP/wlc-vscode/code" "$chromium"
+      - name: Start Debian twice from the same VSIX with no Node on PATH
+        working-directory: .
+        run: |
+          bash scripts/vscode-linux-host.sh wasm-linux-containers-browser.vsix \
+            "$RUNNER_TEMP/wlc-vscode/code"
       - name: Boot, edit and restart Chromium through the packaged extension server
         env:
           WLC_RELAY_ALLOW: ""
