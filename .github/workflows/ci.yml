@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          fetch-depth: ${{ runner.os == 'Linux' && github.event_name == 'pull_request' && '0' || '1' }}
+          fetch-depth: ${{ runner.os == 'Linux' && github.event_name == 'pull_request' && '2' || '1' }}
       - uses: actions/setup-node@v5
         with:
           node-version: "24.22.3"
@@ -71,8 +71,10 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           if [[ -n "$BASE_SHA" ]]; then
-            # Compare the tested merge tree to its base, including deleted paths.
-            if git diff --quiet --no-renames "$BASE_SHA" HEAD -- guest/setup-docker.sh 'src/docker*' src/extension.ts scripts/docker-probe.mts package.json package-lock.json .vscodeignore .github/workflows/ci.yml; then
+            # Depth two includes both parents of the PR merge. On diff errors, run the smoke.
+            if git diff --quiet --no-renames "$BASE_SHA" HEAD -- \
+              guest/setup-docker.sh 'src/docker*' src/extension.ts scripts/docker-probe.mts \
+              package.json package-lock.json .vscodeignore .github/workflows/ci.yml; then
               echo "Docker inputs unchanged"
               exit 0
             fi

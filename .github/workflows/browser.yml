@@ -18,7 +18,9 @@ on:
       - "src/project-*.mts"
       - "scripts/project-*.mts"
       - "src/bundled-git.mts"
-      - "src/docker-terminal.mts"
+      - "src/docker*"
+      - "guest/setup-docker.sh"
+      - "scripts/normalize-vsix.py"
       - "scripts/bundled-git.test.mts"
       - "scripts/docker-probe.mts"
       - "scripts/package-browser.mts"
@@ -83,6 +85,7 @@ jobs:
         run: |
           # Only the browser suite owns the preview port and LAN alias.
           (
+            set -e
             cd ..
             extension="$RUNNER_TEMP/wlc-browser-vsix/extension"
             node scripts/docker-probe.mts "$extension/out/docker-terminal.mjs" --git
@@ -99,7 +102,7 @@ jobs:
           WLC_RELAY_ALLOW="" npm run test:e2e
           WLC_TEST_EGRESS=1 npm run test:e2e -- test/egress.spec.mjs
           wait "$desktop"
-      - name: Prepare isolated VS Code and Chromium
+      - name: Prepare isolated VS Code
         working-directory: .
         run: |
           if ! command -v xvfb-run || ! command -v xauth; then
