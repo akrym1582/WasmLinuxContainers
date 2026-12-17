@@ -13,7 +13,7 @@ import {
 import { reserve, storageOutsideShare } from "./storage";
 import { dockerLaunchArgs } from "./docker";
 import { WindowsTerminal } from "./windows-terminal";
-import { offlineAssets } from "./offline";
+import { combinedDistro, offlineAssets } from "./offline";
 
 export function activate(context: v.ExtensionContext) {
   const key = "wasmLinuxContainers";
@@ -144,7 +144,7 @@ export function activate(context: v.ExtensionContext) {
       let bundled: Awaited<ReturnType<typeof bundledRuntime>> | undefined;
       let nodePath = override;
       let source = "nodePath";
-      let offlineDistro: string | undefined;
+      let distro: string | undefined;
       if (offline) {
         stage = "オフライン版の同梱ファイルを検証できませんでした";
         await storageOutsideShare(context.extensionPath, root);
@@ -153,7 +153,7 @@ export function activate(context: v.ExtensionContext) {
           offlineTarget,
         );
         nodePath = assets.node;
-        offlineDistro = assets.distro;
+        distro = assets.distro;
         source = "オフライン同梱";
       } else if (!override) {
         stage =
@@ -171,6 +171,15 @@ export function activate(context: v.ExtensionContext) {
           source +
           ") / unkernel 0.3.0-261211-8c60aa6",
       );
+      if (!offline && context.extension.packageJSON.browser) {
+        stage = "共有パスまたは保存先を確認してください";
+        await storageOutsideShare(context.extensionPath, root);
+        stage =
+          "同梱 Debian イメージを検証できませんでした。拡張機能を再インストールしてください。";
+        distro = await combinedDistro(context.extensionPath);
+        if (!distro) throw Error("Missing combined package metadata");
+        log.appendLine("同梱 Debian イメージを検証しました");
+      }
       stage =
         "共有パスまたは保存先を確認してください。永続ディスクが使用中または終了状態不明の場合は再利用できません";
       if (persistent)
@@ -194,7 +203,7 @@ export function activate(context: v.ExtensionContext) {
               list,
               lease?.disk,
               allocation,
-              offlineDistro,
+              distro ? { path: distro, offline } : undefined,
             );
       const name = projectMode
         ? "Debian ARM64 · Dev Container"

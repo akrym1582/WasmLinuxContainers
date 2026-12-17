@@ -29,7 +29,7 @@ export class WindowsTerminal implements v.Pseudoterminal {
     const args = [...this.args];
     if (!this.docker && size)
       args.push("--size", `${size.columns}x${size.rows}`);
-    this.write.fire("Debian を起動中（初回はイメージを取得します）…\r\n");
+    this.write.fire("Debian を起動中…\r\n");
     try {
       const child = spawn(this.executable, args, {
         cwd: this.cwd,

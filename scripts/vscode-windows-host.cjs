@@ -92,6 +92,10 @@ exports.run = async () => {
       await delay(1000);
     }
     assert(!existsSync(cache));
+    const combined = Boolean(ext.packageJSON.browser);
+    if (combined && process.env.WLC_COMPARE !== "1") {
+      process.env.UNKERNEL_RELEASE_URL = "http://127.0.0.1:1/";
+    }
     for (const phase of ["cold", "warm"]) {
       log(phase, "start");
       await command("wasmLinuxContainers.start");
@@ -122,7 +126,10 @@ exports.run = async () => {
         join(root, "profile/User/globalStorage", ext.id, "node-runtimes"),
       ),
     );
-    if (process.env.WLC_COMPARE !== "1") {
+    if (combined && process.env.WLC_COMPARE !== "1") {
+      assert(!existsSync(cache));
+      log("combined image without distro cache");
+    } else if (process.env.WLC_COMPARE !== "1") {
       // A regular file in our disposable profile cannot be a cache directory.
       const blocked = join(root, "private-cache-fixture");
       writeFileSync(blocked, "fixture");

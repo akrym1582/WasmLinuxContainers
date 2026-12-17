@@ -47,6 +47,10 @@ HOME="$home" "$cli" --user-data-dir "$WLC_VSCODE_PROFILE" \
   --extensions-dir "$WLC_VSCODE_EXTENSIONS" --list-extensions \
   | grep -Fx ymknr1582.wasm-linux-containers
 
+# The combined VSIX must not need the distro index, even on a cold boot.
+if compgen -G "$WLC_VSCODE_EXTENSIONS/ymknr1582.wasm-linux-containers-*/out/browser-web/debian.erofs" >/dev/null; then
+  export UNKERNEL_RELEASE_URL=http://127.0.0.1:1/
+fi
 timeout 180 xvfb-run -a /usr/bin/env \
   -u DBUS_SESSION_BUS_ADDRESS -u ELECTRON_RUN_AS_NODE -u NODE_OPTIONS \
   HOME="$home" PATH="$stage/bin" "$code" "$stage/work" \
