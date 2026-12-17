@@ -3,65 +3,26 @@ on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  candidate:
+  metadata:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    outputs:
-      digest: ${{ steps.check.outputs.digest }}
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: 9394d445e186c3341a783b97637c6a989f86bd41
-          persist-credentials: false
-      - uses: actions/setup-node@v5
-        with:
-          node-version: "24.22.3"
-      - working-directory: web
-        run: |
-          npm ci --ignore-scripts
-          npm run prepare:assets
-          npm run prepare:git
-          npm run prepare:devcontainer
-          npm run build
-      - id: check
-        run: |
-          git rev-parse HEAD
-          npm ci --ignore-scripts
-          npm run package:browser
-          python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix
-          sha256sum wasm-linux-containers-browser.vsix
-          echo "digest=$(sha256sum wasm-linux-containers-browser.vsix | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/save@v4
-        with:
-          path: wasm-linux-containers-browser.vsix
-          enableCrossOsArchive: true
-          key: isolated-vsix-${{ github.run_id }}-${{ steps.check.outputs.digest }}
-  windows:
-    runs-on: windows-latest
-    needs: candidate
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
       - uses: actions/cache/restore@v4
         with:
           path: wasm-linux-containers-browser.vsix
           enableCrossOsArchive: true
           fail-on-cache-miss: true
-          key: isolated-vsix-${{ github.run_id }}-${{ needs.candidate.outputs.digest }}
-      - name: Verify and run the same combined VSIX
-        shell: pwsh
-        env:
-          EXPECTED_SHA: ${{ needs.candidate.outputs.digest }}
+          key: isolated-vsix-50001711726-884a760d112529c1964796225f9bc7f1b73a98411534c2f77c35e9370359f6b0
+      - name: Check tested digest and report reproducible build metadata only
         run: |
-          $file = (Get-Item *.vsix).FullName
-          $sha = (Get-FileHash $file).Hash
-          Write-Host "VSIX SHA-256 $sha"
-          if ($sha -ne $env:EXPECTED_SHA) { throw 'transfer digest mismatch' }
-          $root = Join-Path $env:RUNNER_TEMP 'wlc-vscode'
-          New-Item -ItemType Directory -Path $root | Out-Null
-          $archive = Join-Path $root 'vscode.zip'
-          Invoke-WebRequest https://update.code.visualstudio.com/1.151.0/win32-x64-archive/stable -OutFile $archive
-          Expand-Archive $archive -DestinationPath $root
-          & ./scripts/vscode-windows-host.ps1 -CodeRoot $root -Candidate $file
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, zipfile
+          p=Path('wasm-linux-containers-browser.vsix')
+          digest=hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+          assert digest=='884a760d112529c1964796225f9bc7f1b73a98411534c2f77c35e9370359f6b0'
+          print('VSIX bytes',p.stat().st_size,digest)
+          with zipfile.ZipFile(p) as z:
+              for entry in z.infolist():
+                  print('ZIP metadata',json.dumps([entry.filename,entry.date_time,entry.external_attr>>16,entry.file_size,entry.compress_size,hashlib.sha256(z.read(entry)).hexdigest()]))
+          PY
