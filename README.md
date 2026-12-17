@@ -18,8 +18,6 @@ Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) in desktop
 
 ### Development builds for vscode.dev
 
-The unpublished **Manage Guest .NET** command adds an opt-in Debian ARM64 toolchain, local NuGet restore, C# editing and launch-only debugging. Start with [setup and limitations](docs/usage.md#guest-dotnet). The SDK, language server and debugger are separate downloads. Allow several minutes per cold operation. See [test coverage](docs/verification.md#guest-dotnet-tests) before relying on the integration.
-
 The review build adds **Open Debian Folder** for the terminal's persistent workspace, public GitHub snapshots, guest npm restore, Vite preview and limited internal Compose projects. These commands are experimental and require extension-host storage. **Back up database data before stopping Debian.** See [web development limits](web/README.md#web-extension-development-builds) and [verification](docs/verification.md#web-development-checks). The published v0.0.4 behavior is described below.
 
 ### Experimental terminal in `vscode.dev`
@@ -55,6 +53,10 @@ Use the bundled Git in the Debian terminal to clone your own project. No sample 
 1. Open **Wasm Linux Containers: Open Browser Workspace** from desktop VS Code. Enable **Dev Containers for this boot** if your project uses one, then choose **Start Debian**.
 2. Run `git clone <HTTPS-repository-URL>` in the Debian terminal. For an [image-based ARM64 Dev Container](web/README.md#start-a-dev-container-for-your-own-project), enter the cloned folder name and choose **Start Project Dev Container**.
 3. After starting a project Dev Container, choose a file in **Workspace file**, edit it, and select **Save file**. For other projects, edit from the Debian terminal. Start your app from the terminal and select **Forward guest port** → **Open forwarded app** to test it locally. Use Git to commit and push your changes.
+
+## Guest .NET on vscode.dev
+
+The unpublished **Manage Guest .NET** command adds an opt-in Debian ARM64 toolchain, local NuGet restore, C# editing and launch-only debugging. Start with [setup and limitations](docs/usage.md#guest-dotnet). The SDK, language server and debugger are separate downloads. Allow several minutes per cold operation. See [test coverage](docs/verification.md#guest-dotnet-tests) before relying on the integration.
 
 ## Browser networking
 

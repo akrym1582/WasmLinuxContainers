@@ -18,8 +18,6 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 
 ### vscode.dev 開発版
 
-未公開の **Manage Guest .NET** から Debian ARM64 用 SDK、ローカル NuGet 復元、C# 編集、起動専用デバッグを試せます。SDK、言語サーバー、デバッガーは別途取得します。初回の操作には数分かかります。[準備と制限](docs/usage.md#guest-dotnet)と[検証範囲](docs/verification.md#guest-dotnet-tests)を確認してください。
-
 レビュー用の統合 VSIX では **Open Debian Folder** から端末と同じフォルダーを開きます。GitHub スナップショット、ゲスト npm、Vite プレビューと内部 Compose は試験機能です。**Debian の停止前に DB をバックアップしてください。** [操作手順と制限](docs/usage.md#vscodedev-開発版でプロジェクトを扱う)と[検証記録](docs/verification.md#web-development-checks)を参照してください。以下の説明は公開済み v0.0.4 向けです。
 
 ### `vscode.dev` で使うターミナル（試験提供）
@@ -55,6 +53,10 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 1. デスクトップ版 VS Code から **Wasm Linux Containers: Open Browser Workspace** を開きます。Dev Container を使うなら **Enable Dev Containers for this boot** を選んでから **Start Debian** を押します。
 2. Debian ターミナルで `git clone <HTTPS のリポジトリ URL>` を実行します。[ARM64 イメージ方式の Dev Container](web/README.md#start-a-dev-container-for-your-own-project)なら、取得したフォルダー名を入れて **Start Project Dev Container** を押します。
 3. プロジェクトの Dev Container を起動したら、**Workspace file** でファイルを選び、**Save file** で保存します。Dev Container を使わないプロジェクトはターミナルで編集します。ターミナルからアプリを起動し、**Forward guest port** → **Open forwarded app** で動作を確認できます。変更は Git でコミット・push します。
+
+## vscode.dev のゲスト .NET
+
+未公開の **Manage Guest .NET** から Debian ARM64 用 SDK、ローカル NuGet 復元、C# 編集、起動専用デバッグを試せます。SDK、言語サーバー、デバッガーは別途取得します。初回の操作には数分かかります。[準備と制限](docs/usage.md#guest-dotnet)と[検証範囲](docs/verification.md#guest-dotnet-tests)を確認してください。
 
 ## ブラウザのネットワーク
 
