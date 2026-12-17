@@ -1,6 +1,6 @@
 # 単一 VSIX の公開手順
 
-配布する VSIX は1本です。**Start Linux**（VS Code のターミナル）と **Open Browser Workspace**（外部ブラウザ）を含みます。公開先は **GitHub Releases** です。Visual Studio Marketplace には公開しません。
+配布する VSIX は1本です。**Start Linux**（VS Code のターミナル）と **Open Browser Workspace**（外部ブラウザ）を含みます。通常の公開先は **GitHub Releases** です。Marketplace への自動公開は行いません。
 
 ## 通常のリリース
 
@@ -18,6 +18,12 @@ React/Vite サンプルとゲスト用 Node.js/npm は同梱しません。CI �
 
 0.0.2 の公開対象は React/Vite スターターを含まない単一 VSIX です。Debian、Docker、Git は保持し、対応ソースは [0.0.2 の同梱物レビュー](audit/release-0.0.2-review.md) を参照してください。記録に不足や変更がある場合、公開 Action はビルド・アップロード・タグ作成の前に止まります。[記録の作り方](audit/browser-release-design.md)、[Debian ソース監査](audit/debian-sources.md)、[その他のライセンス表示監査](audit/browser-linked-notices.md)を参照してください。
 
+## Marketplace への公開（v0.0.3）
+
+1. 上記の通常の手順で GitHub Releases に先に公開します。v0.0.3 は v0.0.2 と同じ実行ファイル・ライセンス・対応ソースを使い、インストール案内に対応ソースとビルド手順へのリンクを追加します。
+2. [v0.0.3 の公開ページ](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.3) で VSIX と対応ソース2本を確認します。タグは公開対象の `main` のコミットと一致する必要があります。
+3. **Actions → Verify browser VSIX candidate → Run workflow** で本家の `main` と `publish-marketplace-v0.0.3` を選択します。`publish-extension.yml` は3件の内容を検証し、GitHub と同じ VSIX を再ビルドせず Trusted Publishing で公開します。v0.0.2 は GitHub Releases のみに残します。
+
 ## 公開せずビルドだけ確認する
 
-**Actions → Verify browser VSIX candidate** は単一 VSIX のビルドと検証だけを行います。タグ・リリースを作らず、ファイルもアップロードしません。手元にインストールするには [ローカルビルド手順](../web/README.md#package-the-browser-workspace-as-a-vsix)を使ってください。
+**Actions → Verify browser VSIX candidate** の既定値 `verify` は単一 VSIX のビルドと検証だけを行います。タグ・リリースを作らず、ファイルもアップロードしません。手元にインストールするには [ローカルビルド手順](../web/README.md#package-the-browser-workspace-as-a-vsix)を使ってください。

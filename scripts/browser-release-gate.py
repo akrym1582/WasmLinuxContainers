@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlsplit
 from zipfile import ZipFile
@@ -160,6 +161,20 @@ def asset_receipt(version, source_commit, directory):
         size = path.stat().st_size
         require(0 < size < 2**31, "Release asset exceeds GitHub's per-file limit: " + name)
         assets[name] = {"size": size, "sha256": digest(path)}
+    # Pin the deterministic payload, independent of the eventual merge commit.
+    # Both source archives are byte-identical to the reviewed v0.0.2 downloads.
+    if version == "0.0.3":
+        require(assets == {
+            "wasm-linux-containers-browser-0.0.3.vsix": {
+                "size": 175256166, "sha256": "e432476b7d1513046519fdbdfa96f1f84f007496d2dabbfd917afeb1730b3b88",
+            },
+            "wasm-linux-containers-debian-sources-0.0.3.tar.gz": {
+                "size": 466770854, "sha256": "3eb3d79d0bbf87ad41b6599d1a9ffaf6b89631376884a00b75979a88b2aa872b",
+            },
+            "wasm-linux-containers-other-sources-0.0.3.tar.gz": {
+                "size": 551955015, "sha256": "91b0e180efe0ff714a55600d46407d8be588020ad4cec4afa8dd825de8d30260",
+            },
+        }, "Unexpected v0.0.3 payload size or SHA-256")
     return {"sourceCommit": source_commit, "version": version, "assets": assets}
 
 
@@ -235,6 +250,19 @@ def verify_vsix(version, source, directory):
             )}.intersection(names),
             "The VSIX must not embed release review controls",
         )
+        if version == "0.0.3":
+            xml = ET.fromstring(vsix.read("extension.vsixmanifest"))
+            identity = xml.find("./{*}Metadata/{*}Identity")
+            require(identity is not None and identity.get("Publisher") == "ymknr1582"
+                    and identity.get("Id") == "wasm-linux-containers" and identity.get("Version") == version
+                    and xml.find(".//{*}Property[@Id='Microsoft.VisualStudio.Code.PreRelease']") is None,
+                    "Expected the stable v0.0.3 VSIX identity")
+            for path in ("extension/readme.md", "extension/README.ja.md"):
+                text = vsix.read(path).decode()
+                for name in asset_names(version):
+                    if name.endswith(".tar.gz"):
+                        require(f"]({expected_download(version, name)})" in text,
+                                "Missing corresponding-source link in " + path)
         manifest = json.loads(vsix.read("extension/package.json"), object_pairs_hook=no_duplicates)
         require(
             manifest.get("name") == "wasm-linux-containers"

@@ -10,13 +10,13 @@ Run Debian 13 ARM64 without WSL, Hyper-V, or Docker Desktop. **One VSIX installs
 | Chromium opened by desktop VS Code | Included in the same VSIX | Work in a separate local browser tab with its own editor, terminal, and storage.                       |
 | `vscode.dev`                       | Not yet supported         | The current VSIX has no web extension entry point. The external browser workspace is not `vscode.dev`. |
 
-Support for installing the extension into `vscode.dev` is planned after the first GitHub release of the desktop VSIX.
-
 ## Install
 
-1. The first public VSIX is in preparation. To try it now, [build the combined VSIX locally](web/README.md#package-the-browser-workspace-as-a-vsix). Once released, download `wasm-linux-containers-browser-*.vsix` from [GitHub Releases](https://github.com/akrym1582/WasmLinuxContainers/releases).
-2. In desktop VS Code 1.96 or later, open **Extensions** → **…** → **Install from VSIX…** and select the file.
-3. Open a trusted local folder. Use the Command Palette to choose one of the commands below.
+Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) in desktop VS Code 1.96 or later. For manual installation, [download the v0.0.3 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.3/wasm-linux-containers-browser-0.0.3.vsix) and select **Extensions** → **…** → **Install from VSIX…**. Native installation in `vscode.dev` is unsupported in v0.0.3.
+
+**Corresponding source for v0.0.3** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.3/wasm-linux-containers-debian-sources-0.0.3.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.3/wasm-linux-containers-other-sources-0.0.3.tar.gz) without signing in. Check out [the v0.0.3 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.3) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.3) for the extension and bundled components.
+
+Open a trusted local folder. Use the Command Palette to choose one of the commands below.
 
 The desktop Linux workflow is documented for Windows 11 x64 and Linux x64. The browser workspace also requires a [compatible Chromium browser](web/README.md#static-hosting-and-limits). You do not need to install Node.js or start a Vite server on your computer.
 
