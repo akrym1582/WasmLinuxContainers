@@ -121,3 +121,18 @@ test("launch builds return only the current MSBuild TargetPath and clean up afte
   await assert.rejects(run(), /cancelled/);
   assert.equal(calls.at(-1)[0], "rm");
 });
+
+test("language options scope runtime tuning to Roslyn and pass only solutions as solutions", async () => {
+  const { languageOptions, dotnetEnv } = await import("../src/dotnet.mjs");
+  for (const suffix of [".sln", ".slnx"]) {
+    const name = "/home/user/workspace/例 A/B" + suffix;
+    assert.deepEqual(languageOptions(name).args, ["--solution", name]);
+  }
+  const { env, args } = languageOptions("/home/user/workspace/例 A/B.csproj");
+  assert.deepEqual(args, []);
+  assert.equal(env.DOTNET_TieredPGO, "0");
+  assert.equal(env.DOTNET_TC_CallCountThreshold, "ffff");
+  assert.equal(dotnetEnv.DOTNET_TieredPGO, undefined);
+  assert.equal(dotnetEnv.DOTNET_TC_CallCountThreshold, undefined);
+  assert.equal(env.NUGET_PACKAGES, dotnetEnv.NUGET_PACKAGES);
+});

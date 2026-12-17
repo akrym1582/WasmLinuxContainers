@@ -30,7 +30,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import * as paths from "../out/tool-path.js";
 
-function harness(clock = { setTimeout, clearTimeout }) {
+function harness(clock = { setTimeout, clearTimeout }, capabilities = {}) {
   const hooks = {},
     packets = [],
     shown = [];
@@ -42,6 +42,11 @@ function harness(clock = { setTimeout, clearTimeout }) {
       return disposable;
     };
   const vscode = {
+    CancellationTokenSource: class {
+      token = { onCancellationRequested: () => disposable };
+      cancel() {}
+      dispose() {}
+    },
     CompletionItem: class {
       constructor(label, kind) {
         this.label = label;
@@ -122,7 +127,7 @@ function harness(clock = { setTimeout, clearTimeout }) {
       if (packet?.method === "initialize")
         hooks.event({
           processId,
-          packet: { id: packet.id, result: { capabilities: {} } },
+          packet: { id: packet.id, result: { capabilities } },
         });
     },
   };
@@ -306,4 +311,69 @@ test("Stop C# works during initialization and retry owns a fresh session", async
   assert.ok(lines.some((line) => line.includes("stdin acknowledged")));
   fresh.dispose();
   assert.equal(owned, undefined);
+});
+
+test("workspace load coalesces only diagnostic pulls, discards closed files and matches progress tokens", async () => {
+  const timers = new Map();
+  let id = 0;
+  const { guest, api, packets, hooks } = harness(
+    {
+      setTimeout(fn, ms) {
+        timers.set(++id, { fn, ms });
+        return id;
+      },
+      clearTimeout(id) {
+        timers.delete(id);
+      },
+    },
+    { diagnosticProvider: {} },
+  );
+  const session = await api.languageSession(guest, "/例/App.csproj");
+  const progress = (kind, token) =>
+    hooks.event({
+      processId: packets[0].processId,
+      packet: {
+        method: "$/progress",
+        params: {
+          token,
+          value: { kind, title: "Loading workspace folder /例" },
+        },
+      },
+    });
+  const doc = (name) => ({
+    uri: { scheme: "wlc", path: "/例/" + name + ".cs" },
+    version: 1,
+    getText: () => "",
+  });
+  const a = doc("A"),
+    b = doc("B");
+  hooks.open(a);
+  hooks.open(b);
+  progress("begin", 0);
+  a.version++;
+  const point = { line: 0, character: 0 };
+  hooks.change({
+    document: a,
+    contentChanges: [{ range: { start: point, end: point }, text: "X" }],
+  });
+  hooks.close(b);
+  progress("end", 1);
+  assert.ok(packets.some((p) => p.packet?.method === "textDocument/didChange"));
+  assert.deepEqual(
+    [...timers.values()].map((t) => t.ms),
+    [600000],
+  );
+  progress("end", 0);
+  assert.deepEqual(
+    [...timers.values()].map((t) => t.ms),
+    [400],
+  );
+  for (const [key, timer] of [...timers]) {
+    timers.delete(key);
+    timer.fn();
+  }
+  assert.equal(packets.at(-1).packet.method, "textDocument/diagnostic");
+  assert.match(packets.at(-1).packet.params.textDocument.uri, /A\.cs$/);
+  session.dispose();
+  assert.equal(timers.size, 0);
 });

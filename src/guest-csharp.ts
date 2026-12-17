@@ -66,6 +66,8 @@ type Rpc = {
     version?: number;
     items?: unknown[];
     message?: string;
+    token?: string | number;
+    value?: { kind?: string; title?: string };
   };
 };
 type Suggestion = {
@@ -98,6 +100,28 @@ export async function languageSession(
   const pending = new Map<number, (result: unknown, error?: string) => void>();
   let sequence = 0;
   let cold = true;
+  // didOpen starts workspace loading in csharp-ls. Keep synchronization
+  // and interactive queries live, but don't enqueue analysis of every
+  // superseded buffer while MSBuild is still opening the project.
+  const deferred = new Map<string, () => void>();
+  let buffering = true;
+  let loadToken: string | number | undefined;
+  let fallback: ReturnType<typeof setTimeout> | undefined;
+  function drain(reason: string) {
+    if (!buffering) return;
+    buffering = false;
+    clearTimeout(fallback);
+    trace("diagnostic queue released: " + reason);
+    for (const pull of deferred.values()) pull();
+    deferred.clear();
+  }
+  all.push({
+    dispose() {
+      clearTimeout(fallback);
+      deferred.clear();
+    },
+  });
+
   const loading = v.window?.createStatusBarItem();
   function warming(stage: string) {
     if (!loading || !cold) return;
@@ -136,7 +160,25 @@ export async function languageSession(
     path,
     (packet) => {
       const m = packet as Rpc;
-      if (!m.method && m.id !== undefined) {
+      if (m.method === "$/progress") {
+        const { token, value } = m.params;
+        if (
+          value?.kind === "begin" &&
+          value.title?.startsWith("Loading workspace folder") &&
+          token !== undefined
+        ) {
+          loadToken = token;
+          trace("workspace load began");
+        } else if (
+          value?.kind === "end" &&
+          loadToken !== undefined &&
+          token === loadToken
+        ) {
+          trace("workspace load finished");
+          warming("analyzing documents");
+          drain("workspace loaded");
+        }
+      } else if (!m.method && m.id !== undefined) {
         const done = pending.get(m.id);
         if (done) done(m.result, m.error?.message);
         else if (Number.isSafeInteger(m.id)) trace("late reply #" + m.id);
@@ -222,6 +264,7 @@ export async function languageSession(
           cold
         ) {
           cold = false;
+          drain("document response");
           loading?.dispose();
           trace("first document response");
         }
@@ -266,6 +309,7 @@ export async function languageSession(
         rootUri,
         workspaceFolders: [{ name: folder, uri: rootUri }],
         capabilities: {
+          window: { workDoneProgress: true },
           textDocument: {
             diagnostic: {},
             publishDiagnostics: { versionSupport: true },
@@ -339,13 +383,15 @@ export async function languageSession(
       });
       clearTimeout(timers.get(uri));
       stopPull(uri);
+      deferred.delete(uri);
       if (kind === "didClose") {
         docs.delete(uri);
         diagnostics.delete(u);
         timers.delete(uri);
         return;
       }
-      if (init?.capabilities.diagnosticProvider)
+      if (!init?.capabilities.diagnosticProvider) return;
+      const schedule = () =>
         timers.set(
           uri,
           setTimeout(() => {
@@ -376,6 +422,11 @@ export async function languageSession(
               });
           }, 400),
         );
+      if (buffering) {
+        deferred.set(uri, schedule);
+        // Bound deferral even for servers without progress or a missing end.
+        fallback ??= setTimeout(() => drain("progress fallback"), 600000);
+      } else schedule();
     }
     function query<T>(
       doc: v.TextDocument,

@@ -486,6 +486,19 @@ export async function dotnet(vm, data, signal, hosts, api) {
   );
   return { content: "Launched " + dll + " on guest loopback " + port };
 }
+// Avoid expensive re-JIT of moderately hot paths under ARM64 emulation.
+// Keep these CoreCLR knobs local to the language server and its build host.
+export function languageOptions(target) {
+  return {
+    args: /\.slnx?$/.test(target) ? ["--solution", target] : [],
+    env: {
+      ...dotnetEnv,
+      DOTNET_TieredPGO: "0",
+      DOTNET_TC_CallCountThreshold: "ffff",
+    },
+  };
+}
+
 export function createTools(notify) {
   const pipes = new Map();
   const api = {
@@ -525,11 +538,14 @@ export function createTools(notify) {
       const target = targetPath(path),
         cwd = target.slice(0, target.lastIndexOf("/"));
       const debug = tool === "dap";
+      const { args, env } = debug
+        ? { args: ["--interpreter=vscode"], env: dotnetEnv }
+        : languageOptions(target);
       const pipe = await openPipe(
         vm,
         debug ? root + "/dbg/netcoredbg/netcoredbg" : root + "/ls/csharp-ls",
-        debug ? ["--interpreter=vscode"] : [],
-        { env: dotnetEnv, cwd },
+        args,
+        { env, cwd },
         (packet) => notify({ processId, packet }),
         (reason) => {
           pipes.delete(processId);
