@@ -70,7 +70,7 @@ WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡
 
 1. **Open Debian Folder** で作業領域を開き、**Import Public GitHub Snapshot** などで手元の C# や ASP.NET Core のプロジェクトと参照先を取り込みます。MSBuild はゲスト内でコードを実行できるため、信頼できるプロジェクトだけを許可します。
 2. **Manage Guest .NET** → **info** で確認し、必要なら ICU と Linux ARM64 用 .NET 10 SDK を取り込みます。**Select project** でアプリの `.csproj` と `net10.0` を選び、依存先を含む NuGet パッケージを準備して **restore** します。[ツールの版と準備手順](docs/usage.md#guest-dotnet)も参照してください。
-3. **Browser C# members (experimental)** を実行し、準備完了後に型や変数の後ろにドットを入力して Ctrl+Space を押します。この拡張の候補には **WLC Roslyn** と表示されます。該当するメンバーがなくても、VS Code が他の候補を表示することがあります。Debian が解決した参照とソース、エディターの未保存の C# 変更を使い、ブラウザーの Worker がメンバーを検索します。初回準備には数分かかる場合があります。プロジェクト設定や依存関係を変えたとき、端末から変更したときは再実行してください。**Stop C#** で中止できます。
+3. **Browser C# members (experimental)** を実行し、準備完了後に型や変数の後ろにドットを入力して Ctrl+Space を押します。この拡張の候補には **WLC Roslyn** と表示されます。該当するメンバーがなくても、VS Code が他の候補を表示することがあります。Debian が解決した参照とソース、エディターの未保存の C# 変更を使い、ブラウザーの Worker がメンバーを検索します。vscode.dev での一例では、依存関係を復元した状態でも Debian での初回準備と転送に約 3 分半かかりました。Worker の起動・参照読込後、最初の検索にはさらに約 1.6 秒かかりました。プロジェクト設定や依存関係を変えたとき、端末から変更したときは再実行してください。**Stop C#** で中止できます。
 4. 定義移動と診断には **Import LS** と **Start C#** でゲストの言語サーバーに切り替えます。初回応答には数十分かかる場合があります。デバッグは **Import DBG** 後、実行プロジェクトを選び、すべて保存してブレークポイントを置きます。Debian の C# ファイルで F5 を押し、**Build and debug** でビルドし直してゲスト内で実行します。
 
 ブラウザー補完はアナライザーやソースジェネレーターを実行しません。生成されたメンバーは候補に出ない場合があります。[制限と更新方法](docs/usage.md#browser-members)と[計測結果](docs/verification.md#browser-members)を確認してください。

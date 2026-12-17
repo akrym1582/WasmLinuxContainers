@@ -8,7 +8,12 @@ test("browser member requests drop stale responses, coalesce and stop on setting
     sent = [],
     disposable = { dispose() {} },
     event = () => disposable;
-  let worker, provider, change, close;
+  let worker, provider, change, close, during, signal;
+  const callbacks = {};
+  const capture = (name) => (f) => {
+    callbacks[name] = f;
+    return disposable;
+  };
   class Worker {
     constructor() {
       worker = {
@@ -38,11 +43,11 @@ test("browser member requests drop stale responses, coalesce and stop on setting
     textDocuments: [doc],
     createFileSystemWatcher: () => ({
       ...disposable,
-      onDidCreate: event,
-      onDidDelete: event,
-      onDidChange: event,
+      onDidCreate: capture("Create"),
+      onDidDelete: capture("Delete"),
+      onDidChange: capture("Change"),
     }),
-    onDidSaveTextDocument: event,
+    onDidSaveTextDocument: capture("SaveTextDocument"),
     onDidChangeTextDocument: (f) => {
       change = f;
       return disposable;
@@ -90,16 +95,37 @@ test("browser member requests drop stale responses, coalesce and stop on setting
       {},
       {
         onDidClose: event,
-        request: async () => ({
-          graph: { projects: [{ sources: ["/App.cs"] }] },
-          bytes: new Uint8Array(),
-        }),
+        request: async (_, __, abort) => {
+          signal = abort;
+          during();
+          return {
+            graph: { projects: [{ sources: ["/App.cs"] }] },
+            bytes: new Uint8Array(),
+          };
+        },
       },
       { path: "/App.csproj", framework: "net10.0" },
       () => {},
     );
   assert.throws(open, /trusted/);
   workspace.isTrusted = true;
+  for (const edit of [
+    () => callbacks.Change({ ...doc.uri, path: "/Directory.Build.props" }),
+    () => callbacks.Change(doc.uri),
+    () => callbacks.Create(doc.uri),
+    () => callbacks.Delete(doc.uri),
+    () => {
+      callbacks.SaveTextDocument(doc);
+      close(doc);
+    },
+  ]) {
+    during = edit;
+    await open().start();
+    assert.ok(signal.aborted);
+    assert.equal(worker, undefined);
+    assert.equal(provider, undefined);
+  }
+  during = () => change({ document: doc });
   const session = open();
   await session.start();
   try {

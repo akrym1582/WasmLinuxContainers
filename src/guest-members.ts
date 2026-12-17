@@ -6,7 +6,7 @@ export type Graph = {
   count: number;
 };
 const config =
-  /\.(csproj|props|targets|slnx?|dll)$|\/(global|project\.assets|packages\.lock)\.json$/i;
+  /\.(csproj|props|targets|slnx?|dll|config|editorconfig|rsp)$|\/(global|project\.assets|packages\.lock)\.json$/i;
 const local = (u: v.Uri) =>
   u.scheme === "wlc" && !u.authority && !u.query && !u.fragment;
 type Query = {
@@ -168,10 +168,42 @@ export function browserMembers(
           if (local(u) && (config.test(u.path) || u.path.endsWith(".cs")))
             stale("project file added or removed");
         };
+        // Subscribe before MSBuild can observe the first input. Until we know
+        // the graph, any observed C# disk edit can invalidate its contents.
+        let collecting = true;
+        all.push(
+          watch.onDidCreate(shape),
+          watch.onDidDelete(shape),
+          watch.onDidChange((u) => {
+            if (!local(u)) return;
+            if (config.test(u.path)) return stale("project inputs changed");
+            if (collecting && u.path.endsWith(".cs"))
+              return stale("source changed during preparation");
+            if (!paths.has(u.path)) return;
+            if (
+              !v.workspace.textDocuments.some(
+                (d) => local(d.uri) && d.uri.path === u.path,
+              )
+            )
+              return stale("a closed source changed");
+            changed.add(u.path);
+            invalidate();
+          }),
+          v.workspace.onDidCloseTextDocument((d) => {
+            if (!local(d.uri) || !paths.has(d.uri.path)) return;
+            // VS Code can close and reopen an unchanged document when assigning
+            // its language. Only a newer disk version invalidates the snapshot.
+            if (changed.has(d.uri.path)) stale("a saved source was closed");
+            else invalidate();
+          }),
+        );
         all.push(
           v.workspace.onDidSaveTextDocument((d) => {
-            if (local(d.uri) && d.uri.path.endsWith(".cs"))
-              changed.add(d.uri.path);
+            if (!local(d.uri)) return;
+            if (config.test(d.uri.path)) return stale("project settings saved");
+            if (!d.uri.path.endsWith(".cs")) return;
+            if (collecting) return stale("source saved during preparation");
+            changed.add(d.uri.path);
           }),
           v.workspace.onDidChangeTextDocument(({ document: d }) => {
             if (!local(d.uri)) return;
@@ -198,30 +230,7 @@ export function browserMembers(
         );
         for (const p of graph.projects)
           for (const path of p.sources) paths.add(path);
-        all.push(
-          watch.onDidCreate(shape),
-          watch.onDidDelete(shape),
-          watch.onDidChange((u) => {
-            if (!local(u)) return;
-            if (config.test(u.path)) return stale("project inputs changed");
-            if (!paths.has(u.path)) return;
-            if (
-              !v.workspace.textDocuments.some(
-                (d) => local(d.uri) && d.uri.path === u.path,
-              )
-            )
-              return stale("a closed source changed");
-            changed.add(u.path);
-            invalidate();
-          }),
-          v.workspace.onDidCloseTextDocument((d) => {
-            if (!local(d.uri) || !paths.has(d.uri.path)) return;
-            // VS Code can close and reopen an unchanged document when assigning
-            // its language. Only a newer disk version invalidates the snapshot.
-            if (changed.has(d.uri.path)) stale("a saved source was closed");
-            else invalidate();
-          }),
-        );
+        collecting = false;
         progress.report({ message: "Starting Roslyn in the browser…" });
         const url = v.Uri.joinPath(
           context.extensionUri,
