@@ -2,12 +2,22 @@ name: Verify browser VSIX candidate
 
 on:
   workflow_dispatch:
+    inputs:
+      operation:
+        description: Verify a build or publish the existing GitHub release
+        type: choice
+        required: true
+        default: verify
+        options:
+          - verify
+          - publish-marketplace-v0.0.2
 
 permissions:
   contents: read
 
 jobs:
   verify:
+    if: inputs.operation == 'verify'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -49,3 +59,83 @@ jobs:
             printf 'Source commit: %s\n' "$GITHUB_SHA"
             sha256sum "$package"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  validate-release:
+    if: &marketplace >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.operation == 'publish-marketplace-v0.0.2' &&
+      github.repository == 'akrym1582/WasmLinuxContainers' &&
+      github.repository_id == '1498510193' &&
+      github.repository_owner_id == '37012399' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - &validate
+        name: Verify public tag, released VSIX and corresponding sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo=https://github.com/akrym1582/WasmLinuxContainers
+          tag=$(git ls-remote --exit-code "$repo.git" refs/tags/v0.0.2 | cut -f1)
+          test "$tag" = 47497456be0160ba83d2db3c1fd295c7e84569ab
+
+          base="$repo/releases/download/v0.0.2"
+          curl --proto '=https' -fsSL --retry 3 -o release.vsix "$base/wasm-linux-containers-browser-0.0.2.vsix"
+          test "$(stat -c %s release.vsix)" = 175255657
+          echo '3cd5faf57c59c5989331dd99a3f2508209f5b4ea0718caa7a08a7b9ab010e9ba  release.vsix' | sha256sum -c -
+
+          python3 - "$base" <<'PY'
+          import json, sys, zipfile
+          import xml.etree.ElementTree as ET
+
+          with zipfile.ZipFile("release.vsix") as archive:
+              package = json.loads(archive.read("extension/package.json"))
+              manifest = ET.fromstring(archive.read("extension.vsixmanifest"))
+              identity = manifest.find("./{*}Metadata/{*}Identity").attrib
+              expected = ("ymknr1582", "wasm-linux-containers", "0.0.2")
+              if (package["publisher"], package["name"], package["version"]) != expected:
+                  sys.exit("Unexpected package identity or version")
+              if (identity["Publisher"], identity["Id"], identity["Version"]) != expected:
+                  sys.exit("Unexpected VSIX identity or version")
+              if manifest.find(".//{*}Property[@Id='Microsoft.VisualStudio.Code.PreRelease']") is not None:
+                  sys.exit("Refusing a pre-release")
+              notice = archive.read("extension/release/CORRESPONDING-SOURCE.md").decode()
+              for group in ("debian", "other"):
+                  url = f"{sys.argv[1]}/wasm-linux-containers-{group}-sources-0.0.2.tar.gz"
+                  if f"]({url})" not in notice:
+                      sys.exit(f"Missing source link: {url}")
+          PY
+          for group in debian other; do
+            curl --proto '=https' -fsSLI --retry 3 -o /dev/null "$base/wasm-linux-containers-$group-sources-0.0.2.tar.gz"
+          done
+
+  publish-marketplace:
+    needs: validate-release
+    if: *marketplace
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency: marketplace-v0.0.2
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /package-lock.json
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - name: Install locked Marketplace CLI
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          test "$(node_modules/.bin/vsce --version)" = 4.1.1
+      # Recheck the actual bytes here so no workflow artifact or rebuild is trusted.
+      - *validate
+      - name: Publish the stable GitHub release via Trusted Publishing
+        run: node_modules/.bin/vsce publish --oidc --packagePath release.vsix
