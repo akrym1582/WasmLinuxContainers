@@ -6,7 +6,7 @@
     "THIRD-PARTY-NOTICES.md": "61a48045c71ae0891397c30f63bed6429d764a48201d1c88842ce2f8e4f1b4af",
     "docs/audit/debian-sources.json": "5ce836156cedd35871482b228864a47593ac89b94ab729b4f81c5586282e6140",
     "package-lock.json": "e118e8729c973cfff8a01790c12c84a3df5918104dcdd649d5e70d25e41694e4",
-    "package.json": "e99bc617c2eeb576fbad2444000cc3d9b3ec5ccffca57067bf6cd2f5432b6ea9",
+    "package.json": "8c4349ecf4d0f439ee64fe68ea9b85a9ccf84eb787fe7b5e9d44a3643f9aec03",
     "release/CORRESPONDING-SOURCE.template.md": "a8247749202cbc314c7ab60df840f84daa69bea126ff64ae0b7c1ce05834e081",
     "release/browser-source-inputs.json": "fb0ad2b8d00446a9e4c025390054dd8656a742f0d356880c01e8a8d0d28b99f3",
     "scripts/package-browser.mts": "469913f3675bf5f3c9616e4ac25106ce2f3563a8eb05d917eed17a80c197259f",

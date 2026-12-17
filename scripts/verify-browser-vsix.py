@@ -22,6 +22,7 @@ required = {
     "extension/out/browser-provenance.json",
     "extension/out/browser-web/devcontainer/notices/packages.tsv",
     "extension/out/extension.js",
+    "extension/out/windows-terminal.js",
     "extension/out/browser.js",
     "extension/out/browser-workspace.mjs",
     "extension/out/docker-terminal.mjs",

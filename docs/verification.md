@@ -17,6 +17,12 @@ node scripts/tcp.mts は --distro none の nc で 127.0.0.1:18081 → 8080 の g
 
 npm test は strict コンパイルと Node 標準テスト15件。起動引数、ポート検証とループバック競合、Node.js の検出、信頼・ローカル制限、起動中の再実行拒否、ディスクの同時予約・分離・再オープンを確認。VS Code 本体での端末操作、別窓・復元、Windows 実機は未検証。永続化は実験扱い。終了コードだけでは正常なアンマウントの証明にならないため、必ず sudo poweroff を使用。実機で排他や終了検知に問題があれば永続化を保留し SDK プロセス方式を検討する。
 
+## Desktop v0.0.6
+
+[PR #53](https://github.com/akrym1582/WasmLinuxContainers/pull/53) tested the desktop changes at `679000f9d42f4f231a27ce97a157efa74b0a9fe2`. With VS Code 1.151.0 and built-in Node.js 24.22.3 on Windows Server 2025 x64, **Start Linux** displayed a Debian prompt, accepted input, returned `aarch64`, read `/work`, powered off with exit code 0 and started again. The built-in runtime uses a VS Code pseudoterminal on Windows to avoid the blank console. Resizing after startup is unsupported. Windows 11 and Windows Docker and Dev Container launches have not been verified with this change.
+
+[Linux CI](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49992249041/job/154098466562) used VS Code in Node mode with the unpacked combined VSIX for Docker installation and restart and an ARM64 Dev Container with read-only sharing and HTTP. These were guest CLI probes. The earlier Windows tests below predate this change.
+
 ## Windows 11 x64 での再現
 
 [利用ガイドの npm 手順](usage.md)を使用。18081 を空け、ディスクの空きとタスクマネージャーで node.exe のピークメモリを記録する。--manual は2回起動する。各回に表示される sh コマンドを実行し PASS-first / PASS-restart を目視確認。sleep 30 を Ctrl+C で中断し、端末の幅を変えて stty size を再確認、sudo poweroff で終了する。VSIX でも別の信頼済みフォルダーを使い、同一フォルダーでの二重起動拒否と別フォルダーでのホーム分離を確認する。
@@ -216,7 +222,7 @@ extension is unavailable in the web editor, report that separately.
 
 ## Web development checks
 
-[PR #50](https://github.com/akrym1582/WasmLinuxContainers/pull/50) records the workbench and opt-in tests at `04deef26a2e85b0b1dcd8d1c46cd43cf91234e16`. A clean public v0.0.4 installation previously booted Debian and retained a workspace marker after reopening Chromium. The upgrade from a local v0.0.4 build used the same sideload origin and profile and retained the marker. A public Marketplace upgrade to v0.0.5 and authenticated GitHub writes remain untested.
+[PR #50](https://github.com/akrym1582/WasmLinuxContainers/pull/50) records the workbench and opt-in tests at `04deef26a2e85b0b1dcd8d1c46cd43cf91234e16`. A clean public v0.0.4 installation previously booted Debian and retained a workspace marker after reopening Chromium. The upgrade from a local v0.0.4 build used the same sideload origin and profile and retained the marker. In separate Chromium 156 profiles on vscode.dev, a fresh Marketplace v0.0.5 installation and a public v0.0.4 to v0.0.5 update both passed Explorer read/write and Stop followed by a full profile reopen. The upgrade retained the old workspace marker. Marketplace v0.0.6 and authenticated GitHub writes remain untested.
 
 Test environment: Debian 13.7 x64, Node 24.22.3 and Chromium 156.0.8078.79. The tested guest is Debian 13 ARM64. Use a disposable profile and avoid sensitive data. Keep generated archives and fixtures out of the extension.
 
