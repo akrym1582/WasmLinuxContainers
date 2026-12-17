@@ -8,6 +8,7 @@ import json
 import lzma
 import re
 import subprocess
+import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
@@ -227,7 +228,14 @@ def verify_sources(args):
             requests[key] = (url, sha, size)
     def check(entry):
         (archive, relative), (url, sha, size) = entry
-        fetch(url, args.output / archive / relative, sha, size)
+        target = args.output / archive / relative
+        try:
+            fetch(url, target, sha, size)
+        except (subprocess.CalledProcessError, RuntimeError) as error:
+            # The live pool may still carry the exact file pinned by the snapshot.
+            fallback = f"https://deb.debian.org/{archive}/{quote(str(relative))}"
+            print(f"{error}; retrying {fallback}", file=sys.stderr)
+            fetch(fallback, target, sha, size)
         return size
     workers = min(12, max(1, args.workers))
     with ThreadPoolExecutor(max_workers=workers) as pool:
