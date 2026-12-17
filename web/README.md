@@ -1,6 +1,6 @@
 # Wasm Linux Containers: browser workspace
 
-This browser workspace is the project's main entry point. It runs Debian 13 ARM64 in a Web Worker: all Linux processes run inside the tab. The standard workspace needs only a static file server, not a guest network relay, host Docker, or WSL. The local Vite server can provide the optional outbound relay described below. The desktop VSIX can launch the workspace in a compatible external browser, or you can run the web app directly. The VSIX does not install into `vscode.dev` or embed the workspace in a VS Code Webview.
+This browser workspace is the project's main entry point. It runs Debian 13 ARM64 in a Web Worker: all Linux processes run inside the tab. The standard workspace needs only a static file server, not a guest network relay, host Docker, or WSL. The local Vite server can provide the optional outbound relay described below. The desktop VSIX can launch the workspace in a compatible external browser, or you can run the web app directly. The combined VSIX also has a separate experimental web extension entry.
 
 ## Package the browser workspace as a VSIX
 
@@ -127,3 +127,13 @@ WebSocket traffic. Stop individual forwards from the list, or stop Debian
 or reload the workspace to close them all. Do not
 run untrusted applications. This feature does not expose the app to the LAN or
 Internet, does not share browser cookies, and is unavailable on static hosting.
+
+## Web extension development builds
+
+Use **Open Debian Folder** to add the guest workspace to Explorer. The combined build starts one 2048 MiB VM with OPFS and Web Locks. Files are limited to 4 MiB. Save changes and back up databases before stopping. A storage denial blocks startup.
+
+**Import Public GitHub Snapshot** creates a new folder and a local baseline commit. Commit changes locally and review the file list in **Publish Committed Snapshot Changes**. The public repository API path checks the expected branch SHA atomically. On conflict, import into a different folder and reconcile. Authenticated updates remain unverified. No guest Git HTTP transport is configured.
+
+For trusted projects, **Restore Guest npm Dependencies** fetches pinned ARM64 tools and SHA-512 lockfile packages on demand. **Run Guest Vite** and **Preview Guest Port** share the selected loopback port. The script-only iframe supports a subset of Vite modules. Cyclic imports and arbitrary WebSockets are unsupported.
+
+**Manage Guest Compose Project** accepts the pinned ARM64 Compose plugin and verified Linux ARM64 image archives. Use a self-contained image project with an internal default network. It rejects host mounts, privileged mode and published ports. Each service gets a loopback DNS responder for its project's current service addresses. Rerun up after recreating a service. Docker state is temporary. Use backup and restore for small trusted PostgreSQL dumps. See [verification and limitations](../docs/verification.md#web-development-checks).

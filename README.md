@@ -16,9 +16,13 @@ Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) in desktop
 
 **Corresponding source for v0.0.4** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-debian-sources-0.0.4.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-other-sources-0.0.4.tar.gz) without signing in. Check out [the v0.0.4 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.4) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.4) for the extension and bundled components.
 
+### Development builds for vscode.dev
+
+The review build adds **Open Debian Folder** for the terminal's persistent workspace, public GitHub snapshots, guest npm restore, Vite preview and limited internal Compose projects. These commands are experimental and require extension-host storage. **Back up database data before stopping Debian.** See [web development limits](web/README.md#web-extension-development-builds) and [verification](docs/verification.md#web-development-checks). The published v0.0.4 behavior is described below.
+
 ### Experimental terminal in `vscode.dev`
 
-Marketplace installation in [vscode.dev](https://vscode.dev/) is planned for v0.0.4 and still needs [verification from a clean profile](docs/verification.md#check-a-published-marketplace-build). Use a Chromium browser with WebAssembly JSPI, Web Locks and embedded storage enabled for the extension host. Blocking third-party storage can prevent startup.
+Marketplace installation in [vscode.dev](https://vscode.dev/) is available for v0.0.4 and still needs [verification from a clean profile](docs/verification.md#check-a-published-marketplace-build). Use a Chromium browser with WebAssembly JSPI, Web Locks and embedded storage enabled for the extension host. Blocking third-party storage can prevent startup.
 
 **Start Linux** opens an offline Debian shell with Git. The guest has no external network, folder sharing, Compose or Dev Containers. Save files in `/home/user/workspace` and run **Stop** before closing the tab. Files use the browser’s origin-private file system (OPFS). Reopen the same origin and profile to resume. Clearing site data can delete the files.
 

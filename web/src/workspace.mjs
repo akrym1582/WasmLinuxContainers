@@ -9,7 +9,22 @@ use JSON::PP;
 use MIME::Base64;
 use Digest::SHA;
 use File::Temp qw(tempfile);
-use File::Path qw(remove_tree);
+my $cleanup;
+END { unlink($cleanup) if defined $cleanup }
+sub remove_dir {
+  my ($path)=@_;
+  sysopen(my $d,$path,O_RDONLY|O_DIRECTORY|O_NOFOLLOW) or exit 3;
+  my $p='/proc/self/fd/'.fileno($d);
+  opendir(my $dh,$p) or exit 3;
+  while(defined(my $name=readdir($dh))){
+    next if $name eq '.' || $name eq '..';
+    my $child="$p/$name";
+    my @s=lstat($child) or exit 3;
+    if(S_ISDIR($s[2])){remove_dir($child)}
+    else {unlink($child) or exit 3}
+  }
+  rmdir($path) or exit 3;
+}
 use Time::HiRes qw(lstat);
 my ($root,$op,$path,$dest,$create,$overwrite,$recursive,$expected,$mode)=@ARGV;
 my @dirs;
@@ -67,7 +82,7 @@ elsif ($op eq 'list') {
   rename($file,$to) or exit 3;
 } elsif ($op eq 'delete') {
   if ($meta->{type}==2) {
-    if($recursive){remove_tree($file,{safe=>1,error=>\my $err});exit 3 if @$err}
+    if($recursive){remove_dir($file)}
     else {rmdir($file) or exit 3}
   } else {unlink($file) or exit 3}
 } elsif ($op eq 'read' || $op eq 'write') {
@@ -80,12 +95,12 @@ elsif ($op eq 'list') {
     exit 2 if !$meta && !$create;
     local $/;
     my $bytes=decode_base64(<STDIN> // '');
-    my ($fh,$tmp)=tempfile(DIR=>$dir,UNLINK=>1);
+    my ($fh,$tmp)=tempfile(DIR=>$dir,UNLINK=>0);$cleanup=$tmp;
     print $fh $bytes or exit 7;
     close($fh) or exit 7;
     chmod($meta?$meta->{mode}:$mode,$tmp) or exit 3;
     exit 6 if $expected && (!$meta || Digest::SHA::sha256_hex(contents($file)) ne $expected);
-    if ($meta) {rename($tmp,$file) or exit 3}
+    if ($meta) {rename($tmp,$file) or exit 3;undef $cleanup}
     else {link($tmp,$file) or exit 1}
     $out={hash=>Digest::SHA::sha256_hex($bytes),created=>$meta?0:1};
   }

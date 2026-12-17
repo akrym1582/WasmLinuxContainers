@@ -16,9 +16,13 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 
 **v0.0.4 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-debian-sources-0.0.4.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-other-sources-0.0.4.tar.gz) はログイン不要でダウンロードできます。[v0.0.4 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.4) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.4) に従って拡張機能と同梱物をビルドしてください。
 
+### vscode.dev 開発版
+
+レビュー用の統合 VSIX では **Open Debian Folder** から端末と同じフォルダーを開きます。GitHub スナップショット、ゲスト npm、Vite プレビューと内部 Compose は試験機能です。**Debian の停止前に DB をバックアップしてください。** [操作手順と制限](docs/usage.md#vscodedev-開発版でプロジェクトを扱う)と[検証記録](docs/verification.md#web-development-checks)を参照してください。以下の説明は公開済み v0.0.4 向けです。
+
 ### `vscode.dev` で使うターミナル（試験提供）
 
-[vscode.dev](https://vscode.dev/) の Marketplace からのインストールは v0.0.4 で提供予定です。[新規プロファイルでのインストール確認](docs/verification.md#check-a-published-marketplace-build)はまだ完了していません。WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡張機能ホストの埋め込みストレージを許可してください。サードパーティのストレージをブロックすると起動できない場合があります。
+[vscode.dev](https://vscode.dev/) の Marketplace からのインストールは v0.0.4 で提供しています。[新規プロファイルでのインストール確認](docs/verification.md#check-a-published-marketplace-build)はまだ完了していません。WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡張機能ホストの埋め込みストレージを許可してください。サードパーティのストレージをブロックすると起動できない場合があります。
 
 **Start Linux** で Git を同梱したオフラインの Debian シェルが開きます。ゲストからの外部通信、フォルダー共有、Compose、Dev Containers には対応していません。`/home/user/workspace` にファイルを保存し、タブを閉じる前に **Stop** を実行します。ブラウザのオリジン専用ファイルシステム（OPFS）に保存されるため、再開には同じオリジンとプロファイルを使ってください。サイトデータを消去するとファイルが失われる場合があります。
 

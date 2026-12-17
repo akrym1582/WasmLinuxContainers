@@ -213,3 +213,51 @@ from the published version's Gallery URLs. Repeat the two-tab and profile
 restart checks above. Record the actual host, response statuses, decoded
 image size and terminal evidence. If the version has not propagated or the
 extension is unavailable in the web editor, report that separately.
+
+## Web development checks
+
+Development branch, Debian 13.7 x64, Node 24.22.3 and Chromium 156.0.8078.79. The tested guest is Debian 13 ARM64. Use a disposable profile and avoid sensitive data. Keep generated archives and fixtures out of the extension.
+
+| Operation              | Relay requirement                  | Evidence and remaining checks                                                                                                                                                                                                                                                         |
+| ---------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Explorer and shell     | None from first use                | Packaged API shim, Chromium Worker and real OPFS. The live web extension loaded its worker but storage access was denied.                                                                                                                                                             |
+| Public GitHub snapshot | None from first use if CORS allows | Public read probes and local Git. No authenticated remote test.                                                                                                                                                                                                                       |
+| GitHub update          | Designed for direct HTTPS          | Mocked only. Test ref advance, rewind and expiry with scripts/github.test.mts.                                                                                                                                                                                                        |
+| Guest npm              | None from first use with npm CORS  | Fresh guest npm cache, verified tgz archives, npm ci --offline and Vite 6.4.1 on 5179. Registry fetch still requires internet.                                                                                                                                                        |
+| Vite updates           | None after dependency preparation  | Chromium sandbox iframe with vm.fetch and vm.connect. An App.jsx edit changed Test 1 to Updated 1. Actual VS Code Webview, CSS, error recovery and switching ports still require checks.                                                                                              |
+| Compose and SQL        | None after archive import          | Guest Server 26.1.5, Compose 2.39.4 and PostgreSQL 17.12. The stock embedded resolver failed at 127.0.0.11. With per-container DNS, psql from api resolved postgres and returned 1. The internal bridge has no published ports.                                                       |
+| Docker storage         | None after import                  | Recreating the database container preserved 41 in a named volume. Stopping Debian discards the Docker tmpfs. A separate manual pg_dump to OPFS, complete guest shutdown, reboot, plugin and image reimport and psql restore returned 42. This was a new VM in the same Chromium page. |
+
+### Rebuild and repeat
+
+Run from the repository root on Linux. The web build needs its own lockfile dependencies, including Vite to bundle the browser entry. Verify both entry points against one archive.
+
+```sh
+npm ci --ignore-scripts
+npm ci --ignore-scripts --prefix web
+npm run check
+npm run test:relay --prefix web
+node --test web/unit/*.test.mjs
+npm run prepare:assets --prefix web
+npm run prepare:git --prefix web
+npm run prepare:devcontainer --prefix web
+npm run build --prefix web
+npm run package:browser
+python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix
+sha256sum wasm-linux-containers-browser.vsix
+stage=$(mktemp -d)
+unzip -q wasm-linux-containers-browser.vsix -d "$stage"
+export WLC_TEST_PACKAGED_EXTENSION="$stage/extension"
+export WLC_RELAY_ALLOW=''
+npm run test:e2e --prefix web -- test/web-entry.spec.mjs test/browser.spec.mjs test/inbound.spec.mjs
+```
+
+Use the [sideload procedure](#vscodedev-terminal-experimental) with the same extracted files. Run Open Debian Folder, check that Explorer lists the same names as pwd and ls, then Stop and reopen. Repeat with a dirty buffer and a terminal edit before saving. A browser denying OPFS or Web Locks can display the folder without starting Debian. Check for a working terminal and successful reads before recording a pass.
+
+The following cases are opt-in. Copy web/test/fixtures/development outside the repo. Generate a lock with npm install --package-lock-only --ignore-scripts there and review it. Set WLC_TEST_REACT_LOCK to its absolute path for the Vite case. For the SQL case set WLC_TEST_COMPOSE_ARM64 to the Linux aarch64 Compose 2.39.4 executable, WLC_TEST_POSTGRES_TAR to a docker save archive for Linux ARM64 postgres:17-alpine, and WLC_TEST_POSTGRES_SHA256 to its independently verified digest. The tested Docker Hub manifest was sha256:9124959a4a853dcfc415b43f7f57ba1b40cb44358498014d61bcc5dfc44e0767. Tar hashes vary with the exporter. Run the same web-entry spec with the corresponding variables. Do not expose this trust-authenticated disposable database.
+
+For the integrated check run node configure.mjs inside that copy. Transfer only the project source, lock and integration.yaml to a fresh guest folder. Import the plugin and tar, run config and up on integration.yaml, then ps. Wait for database health. Restore guest npm dependencies, start Vite and open the selected port. The guest process receives the project's service addresses through WLC_COMPOSE_HOSTS. Click Save and check the returned UUID. Recreate the DB using down and up without deleting volumes. Separately export a SQL backup, stop Debian, reopen, import both archives, run up and restore into the empty database. Verify each value using exec with `["psql","-h","postgres","-U","postgres","-c","SELECT value FROM checks"]` in api.
+
+### Browser Fetch observations
+
+In the vscode.dev web extension host iframe on v--…vscode-cdn.net, public GETs used omitted credentials and rejected redirects. GitHub ref and tree returned JSON 200 (395 and 6,684 bytes, Content-Length hidden). npm is-number 7.0.0 metadata and archive returned 200 (JSON 3,199 bytes and octet-stream 3,730 bytes, only the archive exposed Content-Length). Debian trixie InRelease, Docker Hub token and postgres manifest, and Azure DevOps projects failed before a readable response. These probes do not establish authenticated CORS, Azure access, Debian signature verification or direct browser image downloads. No guest or preview receives the GitHub authentication session.
