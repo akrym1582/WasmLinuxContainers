@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { stripVTControlCharacters } from "node:util";
 
 const root = process.env.WLC_TEST_PACKAGED_EXTENSION;
 test.skip(!root, "Requires the extracted combined VSIX");
@@ -454,13 +455,15 @@ test("guest npm offline and stateful Vite updates", async ({ page }) => {
     await window.pty.request({ op: "restore", folder: "react" });
     await window.pty.request({ op: "dev", folder: "react", port: 5179 });
   }, files);
-  await page.waitForFunction(
-    () => window.output.includes("http://127.0.0.1:5179/"),
-    null,
-    {
-      timeout: 100000,
-    },
-  );
+  // npm echoes --port before the server listens. Vite highlights the port
+  // inside the URL with ANSI codes on a real PTY.
+  await expect
+    .poll(
+      async () =>
+        stripVTControlCharacters(await page.evaluate(() => window.output)),
+      { timeout: 100000 },
+    )
+    .toContain("http://127.0.0.1:5179/");
   await page.evaluate(async () => {
     const frame = document.createElement("iframe");
     frame.sandbox = "allow-scripts";
