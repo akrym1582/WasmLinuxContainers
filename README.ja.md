@@ -35,7 +35,7 @@ WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡
 ## 作業する場所を選ぶ
 
 - **自分のプロジェクトを使う → デスクトップ版 VS Code で Start Linux。** 開いているフォルダーが Debian から `/work` に見えます。ソースは VS Code で編集し、Linux のコマンドは統合ターミナルで実行します。既定では Debian 側から読み取り専用です。Debian のツールからファイルを書き換えるなら **Start Linux (Choose Options)** で書き込みを許可します。その場合、`/work` への変更は PC の元ファイルに反映されます。
-- **ブラウザに独立した作業環境を開く → Wasm Linux Containers: Open Browser Workspace。** `http://127.0.0.1:41724/` に専用エディター・Debian ターミナル・プレビューが開きます。**Start Debian** を押すと、そのタブの中で Linux が動きます。起動しても VS Code のフォルダーはコピーされません。
+- **ブラウザに独立した作業環境を開く → Wasm Linux Containers: Open Browser Workspace。** `http://127.0.0.1:41724/` に専用エディター・Debian ターミナル・プレビューが開きます。**Start Debian** を押すと、そのタブの中で Linux が動きます。起動しても VS Code のフォルダーはコピーされません。 [既存ファイルの救出と移行](docs/browser-recovery.ja.md)
 
 ### ブラウザでできること・制限
 

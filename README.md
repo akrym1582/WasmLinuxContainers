@@ -35,7 +35,7 @@ The desktop Linux workflow is documented for Windows 11 x64 and Linux x64. The b
 ## Choose where to open your project
 
 - **Work on your own project → Start Linux in desktop VS Code.** Your open folder appears in Debian at `/work`. Keep editing it in VS Code while running Linux commands in the integrated terminal. Debian sees it as read-only by default; use **Start Linux (Choose Options)** if Debian tools need to write back. Writes to a writable `/work` change the files on your computer.
-- **Open a separate workspace in your browser → Wasm Linux Containers: Open Browser Workspace.** A browser tab opens at `http://127.0.0.1:41724/` with its own editor, Debian terminal, and preview. Click **Start Debian**. Linux runs locally in that tab. Opening the workspace does not copy your VS Code folder into it.
+- **Open a separate workspace in your browser → Wasm Linux Containers: Open Browser Workspace.** A browser tab opens at `http://127.0.0.1:41724/` with its own editor, Debian terminal, and preview. Click **Start Debian**. Linux runs locally in that tab. Opening the workspace does not copy your VS Code folder into it. [Recover or move existing files](docs/browser-recovery.md).
 
 ### What the browser workspace can do
 
