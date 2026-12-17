@@ -1,0 +1,52 @@
+name: Resume verified v0.0.2 GitHub Release
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: reviewed-browser-github-release
+  cancel-in-progress: false
+
+jobs:
+  resume:
+    if: github.repository == 'akrym1582/WasmLinuxContainers' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the original run and exact transfer archive before extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source_sha=47497456be0160ba83d2db3c1fd295c7e84569ab
+          git merge-base --is-ancestor "$source_sha" "$GITHUB_SHA"
+          git worktree add --detach "$RUNNER_TEMP/reviewed" "$source_sha"
+          artifact=repos/akrym1582/WasmLinuxContainers/actions/artifacts/17069431125
+          cd "$RUNNER_TEMP"
+          gh api "$artifact" | jq -e --arg sha "$source_sha" '
+            .id == 17069431125 and .name == "browser-release-payload" and .expired == false and
+            .size_in_bytes == 1193982753 and .workflow_run.id == 49948782601 and
+            .workflow_run.repository_id == 1498510193 and .workflow_run.head_repository_id == 1498510193 and
+            .workflow_run.head_branch == "main" and .workflow_run.head_sha == $sha'
+          gh api "$artifact/zip" > payload.zip
+          test "$(stat -c %s payload.zip)" = 1193982753
+          echo '3dc873cb726d3839ee64e349f6d7b1ea6f69ced0129ab22b91d48b9ca5d1d5a7  payload.zip' | sha256sum --check
+          mkdir payload
+          unzip -nq payload.zip -d payload
+          mv payload/receipt.json receipt.json
+      - name: Resume only release 485689043 with the existing v0.0.2 tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_PROMPT_DISABLED: "1"
+        run: |
+          python3 scripts/publish-reviewed-browser-release.py --resume-0-0-2 \
+            --source "$RUNNER_TEMP/reviewed" --receipt "$RUNNER_TEMP/receipt.json" \
+            --payload "$RUNNER_TEMP/payload"
