@@ -106,3 +106,33 @@ host. Startup then fails explicitly. Use a dedicated test profile according
 to local policy. The disk belongs to the browser profile and extension host
 origin and is shared across workspaces there. Changing origins or clearing
 site data can make files unavailable. Keep separate backups.
+
+### Reproduce the web terminal checks
+
+From the repository root after building the combined package, use a fresh
+directory and a temporary localhost certificate trusted by the disposable
+test profile. Keep the key outside the served directory.
+
+```sh
+stage=$(mktemp -d)
+unzip -q wasm-linux-containers-browser.vsix -d "$stage"
+export WLC_TEST_PACKAGED_EXTENSION="$stage/extension"
+(cd web && WLC_RELAY_ALLOW='' npm run test:e2e -- test/web-entry.spec.mjs)
+node scripts/serve-web-test.mts "$stage/extension" /path/to/localhost.pem /path/to/localhost-key.pem
+```
+
+The offline Playwright check supplies a small VS Code API shim. It runs the
+packaged browser entry in Chromium, cancels pending imports, image reads
+and Git preparation, and checks timeouts, two-tab lock contention and
+persistence. Use the separate hosted check above with
+`https://localhost:5000` and stop the server with Ctrl+C afterward.
+Select the exact **Stop** command, avoiding **Codespaces: Stop Codespace**.
+No GitHub sign-in is needed.
+
+For hosted evidence record the head, archive SHA-256, Chromium version and
+storage policy. While the first shell is active, open the same workspace
+in a second tab in the same profile. Verify that the second start reports
+the lock conflict when both tabs share the extension host origin. Stop the
+first guest, retry in the second tab and read the marker. Reopen the profile
+and check the marker again. Capture the terminal output and any storage
+errors separately from the offline harness results.

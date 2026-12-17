@@ -4,37 +4,34 @@ import { createReadStream } from "node:fs";
 import {
   cp,
   mkdir,
+  mkdtemp,
   readFile,
   readdir,
   rm,
   stat,
   writeFile,
 } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = resolve(root, "web/dist");
-const out = resolve(root, "out");
-const app = resolve(out, "browser-web");
-const relay = resolve(out, "browser-relay");
-const provenance = resolve(out, "browser-provenance.json");
-
-async function digest(path: string) {
+async function digest(path: string, base: string) {
   const hash = createHash("sha256");
-  for await (const part of createReadStream(resolve(root, path))) {
+  for await (const part of createReadStream(resolve(base, path))) {
     hash.update(part);
   }
   return hash.digest("hex");
 }
 
-async function inventory(path: string): Promise<string[]> {
-  const entries = await readdir(resolve(root, path), { withFileTypes: true });
+async function inventory(path: string, base = root): Promise<string[]> {
+  const entries = await readdir(resolve(base, path), { withFileTypes: true });
   return (
     await Promise.all(
       entries.map((entry) => {
         const child = `${path}/${entry.name}`;
-        if (entry.isDirectory()) return inventory(child);
+        if (entry.isDirectory()) return inventory(child, base);
         if (!entry.isFile()) {
           throw new Error(`Unexpected non-file in browser staging: ${child}`);
         }
@@ -44,10 +41,10 @@ async function inventory(path: string): Promise<string[]> {
   ).flat();
 }
 
-async function hashes(paths: string[]) {
+async function hashes(paths: string[], base = root) {
   return Object.fromEntries(
     await Promise.all(
-      paths.sort().map(async (path) => [path, await digest(path)]),
+      paths.sort().map(async (path) => [path, await digest(path, base)]),
     ),
   );
 }
@@ -86,12 +83,49 @@ for (const file of await inventory("web/dist")) {
     );
   }
 }
-for (const dir of [app, relay, provenance]) {
-  if (await stat(dir).catch(() => null))
-    throw new Error(`Refusing to replace existing staging directory: ${dir}`);
-}
-
+// Build in isolation. A failed combined build must never change the manifest
+// or leave browser assets behind for desktop-only packages.
+const stage = await mkdtemp(resolve(tmpdir(), "wlc-combined-"));
 try {
+  const manifest = JSON.parse(
+    await readFile(resolve(root, "package.json"), "utf8"),
+  );
+  manifest.browser = "./out/browser.js";
+  manifest.capabilities.virtualWorkspaces = {
+    supported: "limited",
+    description:
+      "The web terminal uses browser storage. Desktop commands require a local folder.",
+  };
+  for (const command of manifest.contributes.commands) {
+    if (
+      ![
+        "wasmLinuxContainers.start",
+        "wasmLinuxContainers.stop",
+        "wasmLinuxContainers.showLog",
+      ].includes(command.command)
+    )
+      command.enablement = "!isWeb";
+  }
+  await writeFile(
+    resolve(stage, "package.json"),
+    JSON.stringify(manifest, null, 2),
+  );
+  for (const name of [
+    ".vscodeignore",
+    "package-lock.json",
+    "README.md",
+    "README.ja.md",
+    "THIRD-PARTY-NOTICES.md",
+    "LICENSE",
+    "docs",
+    "guest",
+    "out",
+    "node_modules",
+  ])
+    await cp(resolve(root, name), resolve(stage, name), { recursive: true });
+  const app = resolve(stage, "out/browser-web");
+  const relay = resolve(stage, "out/browser-relay");
+  const provenance = resolve(stage, "out/browser-provenance.json");
   await mkdir(app);
   await mkdir(relay);
   await cp(dist, app, { recursive: true });
@@ -111,10 +145,13 @@ try {
     "web/probes/browser-docker/debs.lock",
     "web/git-debs.lock",
   ]);
-  const files = await hashes([
-    ...(await inventory("out/browser-web")),
-    ...(await inventory("out/browser-relay")),
-  ]);
+  const files = await hashes(
+    [
+      ...(await inventory("out/browser-web", stage)),
+      ...(await inventory("out/browser-relay", stage)),
+    ],
+    stage,
+  );
   await writeFile(
     provenance,
     JSON.stringify(
@@ -132,16 +169,12 @@ try {
       "package",
       "--skip-license",
       "--out",
-      "wasm-linux-containers-browser.vsix",
+      resolve(root, "wasm-linux-containers-browser.vsix"),
     ],
-    { cwd: root, stdio: "inherit" },
+    { cwd: stage, stdio: "inherit" },
   );
   if (result.error) throw result.error;
   process.exitCode = result.status ?? 1;
 } finally {
-  await Promise.all(
-    [app, relay, provenance].map((dir) =>
-      rm(dir, { recursive: true, force: true }),
-    ),
-  );
+  await rm(stage, { recursive: true, force: true, maxRetries: 3 });
 }

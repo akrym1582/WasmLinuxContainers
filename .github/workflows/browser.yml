@@ -15,6 +15,7 @@ on:
       - ".github/workflows/resume-reviewed-browser-release.yml"
       - ".github/workflows/browser.yml"
       - ".github/workflows/publish-extension.yml"
+      - "src/browser.ts"
       - "src/project-*.mts"
       - "scripts/project-*.mts"
       - "src/bundled-git.mts"
@@ -131,7 +132,7 @@ jobs:
           WLC_RELAY_ALLOW: ""
         run: |
           export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
-          npm run test:e2e -- test/browser.spec.mjs test/inbound.spec.mjs
+          npm run test:e2e -- test/browser.spec.mjs test/inbound.spec.mjs test/web-entry.spec.mjs
       - name: Verify the Docker Hub Dev Container through the packaged relay
         env:
           WLC_TEST_DEVCONTAINER: "1"

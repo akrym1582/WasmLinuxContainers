@@ -44,6 +44,7 @@ async function run() {
     );
     signal.throwIfAborted();
     const arch = await initializeWorkspace(vm);
+    signal.throwIfAborted();
     postMessage({
       output:
         "Debian " +
@@ -53,6 +54,8 @@ async function run() {
     await prepareGit(vm, signal);
     signal.throwIfAborted();
     shell = await openShell(vm, dimensions.columns, dimensions.rows);
+    signal.throwIfAborted();
+    postMessage({ running: true });
     shell.resize(dimensions.columns, dimensions.rows);
     const decoder = new TextDecoder();
     await shell.output.pipeTo(
@@ -71,6 +74,7 @@ async function run() {
           : error,
       );
   } finally {
+    postMessage({ stopping: true });
     shell = undefined;
     try {
       if (vm) await shutdownLinux(vm, fail);
