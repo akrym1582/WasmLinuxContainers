@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:https";
 import { resolve } from "node:path";
 import send from "send";
+import { gzipSync } from "node:zlib";
 
 const [directory, certificate, key] = process.argv.slice(2);
 if (!directory || !certificate || !key)
@@ -18,6 +19,13 @@ if (
   manifest.name !== "wasm-linux-containers"
 )
   throw Error("Expected the extension/ directory from the combined VSIX");
+
+// Exercise a compressed full GET without changing the 206 probe.
+const compressed = process.argv.includes("--gzip-image")
+  ? gzipSync(readFileSync(resolve(root, "out/browser-web/debian.erofs")), {
+      level: 1,
+    })
+  : undefined;
 
 createServer(
   { cert: readFileSync(certificate), key: readFileSync(key) },
@@ -44,6 +52,22 @@ createServer(
     response.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
     response.setHeader("Cache-Control", "no-store");
     if (request.method === "OPTIONS") return response.writeHead(204).end();
+    if (
+      compressed &&
+      request.url === "/out/browser-web/debian.erofs" &&
+      !request.headers.range &&
+      /\bgzip\b/u.test(request.headers["accept-encoding"] ?? "")
+    ) {
+      response.writeHead(200, {
+        "Content-Type": "application/octet-stream",
+        "Content-Encoding": "gzip",
+        "Content-Length": compressed.length,
+        Vary: "Accept-Encoding",
+      });
+      console.log("Serving compressed Debian image", compressed.length);
+      response.end(compressed);
+      return;
+    }
     const stream = send(request, (request.url ?? "/").split("?")[0], {
       root,
       dotfiles: "deny",

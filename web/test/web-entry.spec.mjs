@@ -241,7 +241,11 @@ test("the web image fallback rejects a bad range, truncation, overflow and corru
             opts.credentials !== "omit"
           )
             throw Error("unsafe fetch");
-          return new Response(new Uint8Array(length));
+          // Model a decoded response with a smaller wire Content-Length.
+          // It still must reach the decoded length and checksum checks.
+          return new Response(new Uint8Array(length), {
+            headers: { "Content-Length": "1" },
+          });
         };
         try {
           await verifiedImage(signal);

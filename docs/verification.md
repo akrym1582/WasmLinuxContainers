@@ -147,6 +147,10 @@ command. This keeps the trusted HTTPS source cross-origin and omits
 `Content-Range` triggers one full GET per boot from the same extension
 directory. Expect a 200 response, exactly 77,791,232 decoded bytes and SHA-256
 `15c80aff5089bf6cbcd82964bcecafa1bea5086aa526170bcbd4974b947cdf78`.
+Add `--gzip-image` alongside `--gallery-headers` to serve the full image
+with gzip content encoding. The wire Content-Length may differ from the
+decoded size. The worker checks the decoded stream and cancels on overflow.
+A full download is required on each fallback boot, including restarts.
 An incorrect visible range or failed digest stops startup. When headers
 are exposed the SDK still reads ranges directly.
 
@@ -176,8 +180,9 @@ await probe.body?.cancel();
 ### Combined package review
 
 For this web entry change, compare the candidate ZIP inventory and contents
-against the reviewed v0.0.2 combined VSIX. The staging script is the only
-changed input in the redistribution digest map. The added terminal and
+against the reviewed v0.0.2 combined VSIX. Two inputs in the redistribution
+digest map changed. The merged desktop manifest updates the Node setting
+description, and the staging script prepares the web entry and release notice. The added terminal and
 worker modules are repository code under the existing license. The npm
 payload, runtime files and notices, Git and Docker archives, Debian image,
 and their source inventories are unchanged. The Vite bundle includes the
@@ -196,3 +201,15 @@ npm run package:browser -- --with-source-notice
 python3 scripts/normalize-vsix.py wasm-linux-containers-browser.vsix
 python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix --with-source-notice
 ```
+
+### Check a published Marketplace build
+
+After publication, use a fresh Chromium profile with embedded storage
+available. Stop any local sideload server. Open https://vscode.dev, search
+Extensions for `@id:ymknr1582.wasm-linux-containers`, and install the stable
+build from the listing. Check the installed version against the intended
+release. In DevTools Network, confirm the browser entry and worker load
+from the published version's Gallery URLs. Repeat the two-tab and profile
+restart checks above. Record the actual host, response statuses, decoded
+image size and terminal evidence. If the version has not propagated or the
+extension is unavailable in the web editor, report that separately.

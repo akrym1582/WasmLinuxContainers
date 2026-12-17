@@ -11,12 +11,9 @@ export async function verifiedImage(signal, sdk) {
     redirect: "error",
     cache: "no-store",
   });
-  const length = response.headers.get("content-length");
-  if (
-    response.status !== 200 ||
-    !response.body ||
-    (length !== null && Number(length) !== size)
-  ) {
+  // Fetch decodes HTTP compression. Content-Length describes the wire
+  // representation and CORS can hide Content-Encoding. Bound decoded bytes.
+  if (response.status !== 200 || !response.body) {
     void response.body?.cancel().catch(() => {});
     throw Error("Expected the complete pinned Debian image.");
   }
