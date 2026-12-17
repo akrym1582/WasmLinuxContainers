@@ -154,8 +154,8 @@ export async function saveSource(vm, source, file = "index.html") {
     );
 }
 
-export function openShell(vm, cols, rows) {
-  return vm.spawn("sh", ["-i"], { cwd: WORKSPACE, cols, rows });
+export function openShell(vm, cols, rows, env) {
+  return vm.spawn("sh", ["-i"], { cwd: WORKSPACE, cols, rows, env });
 }
 
 export async function shutdownLinux(vm, warn) {
