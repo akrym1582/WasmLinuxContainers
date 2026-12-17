@@ -264,3 +264,57 @@ test("project plans accept a restricted user and refuse unsafe mount targets", (
   for (const field of ["postCreateCommand", "mounts", "runArgs", "privileged"])
     assert.throws(() => project({ [field]: "never" }), /unsupported property/);
 });
+
+test(
+  "startup cleanup releases only a Docker self-bind on this guest's tmpfs",
+  { skip: process.platform === "win32" },
+  async () => {
+    const { stopDevContainer } =
+      await import("../src/devcontainer-runtime.mjs");
+    const { spawnSync } = await import("node:child_process");
+    const lab = "/tmp/wlc-browser-devcontainer";
+    for (const [parent, child, want] of [
+      ["ours", "ours[/docker]", [lab + "/docker", lab]],
+      ["ours", "ours", [lab + "/docker", lab]],
+      ["ours", "", [lab]],
+      ["ours", "foreign", []],
+      ["foreign", "ours", []],
+    ]) {
+      let stdout;
+      const vm = {
+        async exec(command, args) {
+          assert.equal(command, "sh");
+          const script =
+            `
+       findmnt(){ if [ "$5" = "$LAB" ]; then echo "$PARENT"; else echo "$CHILD"; fi; }
+       readlink(){ return 1; }
+       rm(){ exit 99; }
+       umount(){ echo "$1"; }
+     ` + args[1];
+          const result = spawnSync(
+            "/bin/sh",
+            ["-ec", script, ...args.slice(2)],
+            {
+              encoding: "utf8",
+              env: {
+                PATH: "/nonexistent",
+                PARENT: parent,
+                CHILD: child,
+                LAB: lab,
+              },
+            },
+          );
+          stdout = result.stdout;
+          return {
+            exitCode: result.status,
+            stdout: result.stdout,
+            stderr: result.stderr,
+          };
+        },
+      };
+      await stopDevContainer(vm, { prepared: true, mountSource: "ours" });
+      assert.equal(typeof stdout, "string");
+      assert.deepEqual(stdout.trim().split("\n").filter(Boolean), want);
+    }
+  },
+);

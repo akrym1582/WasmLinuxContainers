@@ -179,7 +179,15 @@ export async function stopDevContainer(vm, session) {
         "-ec",
         `
       actual=$(findmnt -n -o SOURCE --mountpoint "$2" 2>/dev/null || true)
-      if [ "$actual" = "$3" ]; then
+      if [ -n "$3" ] && [ "$actual" = "$3" ]; then
+        # dockerd can leave a self-bind after an interrupted first start.
+        # Only release a child on this session's randomly tagged tmpfs.
+        child=$(findmnt -n -o SOURCE --mountpoint "$2/docker" 2>/dev/null || true)
+        case "$child" in
+          "") ;;
+          "$3"|"$3[/docker]") umount "$2/docker" ;;
+          *) exit 1 ;;
+        esac
         if [ "$(readlink /usr/bin/crun || true)" = "$1" ]; then rm /usr/bin/crun; fi
         umount "$2"
       fi
