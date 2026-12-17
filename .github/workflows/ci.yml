@@ -59,6 +59,10 @@ jobs:
           $file = Get-Item *.vsix
           $zip = [System.IO.Compression.ZipFile]::OpenRead($file.FullName)
           try {
+            $reader = [IO.StreamReader]::new($zip.GetEntry("extension/package.json").Open())
+            try { $manifest = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+            if ($manifest.main -ne './out/extension.js' -or $manifest.PSObject.Properties['browser']) { throw "Expected a desktop-only manifest" }
+            if ($zip.Entries | Where-Object { $_.FullName -like "extension/out/browser-web/*" }) { throw "Unexpected web runtime in desktop VSIX" }
             foreach ($item in 'out/extension.js','out/docker-terminal.mjs','guest/setup-docker.sh','node_modules/unkernel/dist/cli.mjs','node_modules/unkernel/dist/unkernel.wasm') {
               if (!$zip.GetEntry("extension/$item").Length) { throw "Missing $item" }
             }

@@ -1,7 +1,10 @@
 export const WORKSPACE = "/home/user/workspace";
 const MAX_SOURCE_BYTES = 512 * 1024;
 
-const BASE = new URL(import.meta.env.BASE_URL, location.href);
+// The web extension stages this module beside the pinned image without Vite.
+const BASE = import.meta.env
+  ? new URL(import.meta.env.BASE_URL, location.href)
+  : import.meta.url;
 export const asset = (path) => new URL(path, BASE);
 
 export function browserPrerequisite() {
@@ -35,25 +38,43 @@ export function lockWorkspace() {
   });
 }
 
-export async function bootLinux(onProgress, signal, relay, memoryMiB = 768) {
+export async function bootLinux(
+  onProgress,
+  signal,
+  relay,
+  memoryMiB = 768,
+  onHiddenRange,
+) {
   const url = asset("debian.erofs");
   const check = await fetch(url, {
     headers: { Range: "bytes=0-1" },
+    ...(onHiddenRange ? { credentials: "omit", redirect: "error" } : {}),
     signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
   });
   const range = check.headers.get("content-range");
   void check.body?.cancel().catch(() => {});
-  if (check.status !== 206 || range !== "bytes 0-1/77791232") {
+  const hidden =
+    check.status === 206 &&
+    range === null &&
+    typeof onHiddenRange === "function";
+  if (hidden) {
+    onProgress({
+      stage: "Verifying complete Debian image (Content-Range hidden)",
+    });
+  } else if (check.status !== 206 || range !== "bytes 0-1/77791232") {
     throw new Error(
       "Debian image unavailable or range requests are disabled. Run npm run prepare:assets before building and serve the assets with byte ranges.",
     );
   }
   const sdk = await loadSdk();
+  // A direct BlockDevice stays in the extension's dedicated worker. SDK
+  // subworkers accept serializable disk specs only.
+  const distro = hidden ? await onHiddenRange(signal, sdk) : url.href;
   return sdk.createKernel({
-    worker: true,
+    worker: !hidden,
     cpus: 1,
     memoryMiB,
-    distro: url.href,
+    distro,
     disks: [
       {
         kind: "data",
@@ -135,4 +156,20 @@ export async function saveSource(vm, source, file = "index.html") {
 
 export function openShell(vm, cols, rows) {
   return vm.spawn("sh", ["-i"], { cwd: WORKSPACE, cols, rows });
+}
+
+export async function shutdownLinux(vm, warn) {
+  if (!(await vm.sync({ timeout: 4_000 })))
+    warn("The guest disk flush did not complete before shutdown.");
+  vm.write("sudo poweroff\n");
+  const halted = await Promise.race([
+    vm.exited,
+    new Promise((resolve) => setTimeout(resolve, 8_000)),
+  ]);
+  if (!halted) {
+    warn(
+      "Debian did not power off in time; it was stopped. Check your saved files on next start.",
+    );
+    await vm.stop();
+  }
 }

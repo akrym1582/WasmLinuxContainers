@@ -71,3 +71,145 @@ Extension CI の Run workflow で通常試験は mode を none、起動試験は
 Docker の自動試験は、初回インストールとイメージ取得に同意した場合に Extension CI で mode に docker を指定するか、ホストで `npm run probe:dev -- docker` を実行する。専用ディスクで空き、DNS、apt、Server バージョン、BusyBox の pull と実行、nginx の pull と起動を順に確認し、ホストの 127.0.0.1:18081 から nginx の応答本文を照合する。終了時に試験ディスクを削除する。
 
 [Windows の Docker 試験](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49716081612) は成功。初回の apt による事前導入では daemon 確認で停止した。標準ラッパーによるセットアップと Server 応答の再確認を使い、BusyBox の docker-ok と nginx の Welcome to nginx! を確認した。Docker のビルド、Compose、Buildx、再起動後のイメージ保持は未判定。
+
+## vscode.dev terminal (experimental)
+
+Use the combined VSIX from `npm run package:browser`. The smaller desktop
+development builds omit the browser assets. Verify the archive with
+`python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix`
+and extract it into an empty directory. Use that same archive for both
+desktop checks.
+
+1. Follow [Microsoft's web extension sideloading instructions](https://code.visualstudio.com/api/extension-guides/web-extensions#test-your-web-extension-in-vscode.dev).
+   Serve only the extracted `extension/` directory on loopback with trusted
+   HTTPS, JavaScript and Wasm MIME types, CORS for both the page and extension
+   host, and `Cross-Origin-Resource-Policy: cross-origin`. Expose
+   `Content-Range` to CORS. A request for `bytes=0-1` on
+   `out/browser-web/debian.erofs` must return 206 and `bytes 0-1/77791232`.
+2. In a disposable Chromium profile open https://vscode.dev, run
+   **Developer: Install Extension From Location…**, and enter the HTTPS root
+   containing package.json. Keep the source available for on-demand reads.
+   Allow access to this trusted local source if prompted.
+3. Run **Start Linux**, wait for the shell, then run
+   `uname -m; git --version; echo saved > marker`. Expect `aarch64`.
+   Resize the terminal, check `stty size`, run **Stop**, wait for the
+   terminal to close, start again and check `cat marker`. Use **Show Log**
+   for diagnostics. Stop before leaving the page or removing the test source.
+
+The guest runs locally without a network backend. The editor and asset
+downloads still require connectivity to their respective hosts. There is
+no editor folder mount, desktop relay, Docker integration or port forwarding
+in this entry point. External Git, Docker Hub, LAN and raw sockets are
+outside this check. JSPI, Web Workers, OPFS and Web Locks are required.
+Profiles blocking embedded site storage can deny access to the extension
+host. Startup then fails explicitly. Use a dedicated test profile according
+to local policy. The disk belongs to the browser profile and extension host
+origin and is shared across workspaces there. Changing origins or clearing
+site data can make files unavailable. Keep separate backups.
+
+### Reproduce the web terminal checks
+
+From the repository root after building the combined package, use a fresh
+directory and a temporary localhost certificate trusted by the disposable
+test profile. Keep the key outside the served directory.
+
+```sh
+stage=$(mktemp -d)
+unzip -q wasm-linux-containers-browser.vsix -d "$stage"
+export WLC_TEST_PACKAGED_EXTENSION="$stage/extension"
+(cd web && WLC_RELAY_ALLOW='' npm run test:e2e -- test/web-entry.spec.mjs)
+node scripts/serve-web-test.mts "$stage/extension" /path/to/localhost.pem /path/to/localhost-key.pem
+```
+
+The offline Playwright check supplies a small VS Code API shim. It runs the
+packaged browser entry in Chromium, cancels pending imports, image reads
+and Git preparation, and checks timeouts, two-tab lock contention and
+persistence. Use the separate hosted check above with
+`https://localhost:5000` and stop the server with Ctrl+C afterward.
+Select the exact **Stop** command, avoiding **Codespaces: Stop Codespace**.
+No GitHub sign-in is needed.
+
+For hosted evidence record the head, archive SHA-256, Chromium version and
+storage policy. While the first shell is active, open the same workspace
+in a second tab in the same profile. Verify that the second start reports
+the lock conflict when both tabs share the extension host origin. Stop the
+first guest, retry in the second tab and read the marker. Reopen the profile
+and check the marker again. Capture the terminal output and any storage
+errors separately from the offline harness results.
+
+### Gallery range behavior
+
+Repeat the hosted check with `--gallery-headers` appended to the test server
+command. This keeps the trusted HTTPS source cross-origin and omits
+`Access-Control-Expose-Headers`, as observed for the published 0.0.3
+`vscode-unpkg.net` image in Chromium. Inspect the network requests and
+**Show Log**. A 206 response to the two-byte probe with no readable
+`Content-Range` triggers one full GET per boot from the same extension
+directory. Expect a 200 response, exactly 77,791,232 decoded bytes and SHA-256
+`15c80aff5089bf6cbcd82964bcecafa1bea5086aa526170bcbd4974b947cdf78`.
+Add `--gzip-image` alongside `--gallery-headers` to serve the full image
+with gzip content encoding. The wire Content-Length may differ from the
+decoded size. The worker checks the decoded stream and cancels on overflow.
+A full download is required on each fallback boot, including restarts.
+An incorrect visible range or failed digest stops startup. When headers
+are exposed the SDK still reads ranges directly.
+
+The fallback holds a 74.2 MiB image in the extension's dedicated worker
+until termination. Hash verification needs temporary memory as well.
+The worker gives unkernel a read-only BaseDisk over verified bytes because
+the hosted worker refused Blob URL fetches. OPFS stores guest changes.
+The desktop-launched workspace still requires readable byte ranges.
+
+For an independent public-asset probe, run this in a disposable vscode.dev
+tab's developer console. Check the raw header in Network and compare the
+JavaScript result. This checks asset delivery only. A sideload test does
+not establish installation from Marketplace.
+
+```js
+const imageURL =
+  "https://ymknr1582.vscode-unpkg.net/ymknr1582/wasm-linux-containers/0.0.3/extension/out/browser-web/debian.erofs";
+const probe = await fetch(imageURL, {
+  headers: { Range: "bytes=0-1" },
+  credentials: "omit",
+  redirect: "error",
+});
+console.log(probe.status, probe.headers.get("content-range"));
+await probe.body?.cancel();
+```
+
+### Combined package review
+
+For this web entry change, compare the candidate ZIP inventory and contents
+against the reviewed v0.0.2 combined VSIX. Two inputs in the redistribution
+digest map changed. The merged desktop manifest updates the Node setting
+description, and the staging script prepares the web entry and release notice. The added terminal and
+worker modules are repository code under the existing license. The npm
+payload, runtime files and notices, Git and Docker archives, Debian image,
+and their source inventories are unchanged. The Vite bundle includes the
+updated workspace code. No new dependencies or third-party source inputs
+were added.
+
+In a fresh checkout with prepared assets, check the ordinary package with
+the default verifier first. To check the release form without publishing,
+run the production gate and packaging steps below. The generated notice
+must be the only file under `extension/release/`. The production receipt
+gate additionally checks its exact contents against the generated file.
+
+```sh
+python3 scripts/browser-release-gate.py prepare --source "$PWD" --revision "$(git rev-parse HEAD)"
+npm run package:browser -- --with-source-notice
+python3 scripts/normalize-vsix.py wasm-linux-containers-browser.vsix
+python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix --with-source-notice
+```
+
+### Check a published Marketplace build
+
+After publication, use a fresh Chromium profile with embedded storage
+available. Stop any local sideload server. Open https://vscode.dev, search
+Extensions for `@id:ymknr1582.wasm-linux-containers`, and install the stable
+build from the listing. Check the installed version against the intended
+release. In DevTools Network, confirm the browser entry and worker load
+from the published version's Gallery URLs. Repeat the two-tab and profile
+restart checks above. Record the actual host, response statuses, decoded
+image size and terminal evidence. If the version has not propagated or the
+extension is unavailable in the web editor, report that separately.

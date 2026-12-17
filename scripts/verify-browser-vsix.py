@@ -11,7 +11,9 @@ from zipfile import ZipFile
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("vsix")
-package = parser.parse_args().vsix
+parser.add_argument("--with-source-notice", action="store_true")
+args = parser.parse_args()
+package = args.vsix
 
 required = {
     "extension/package.json",
@@ -20,6 +22,7 @@ required = {
     "extension/out/browser-provenance.json",
     "extension/out/browser-web/devcontainer/notices/packages.tsv",
     "extension/out/extension.js",
+    "extension/out/browser.js",
     "extension/out/browser-workspace.mjs",
     "extension/out/docker-terminal.mjs",
     "extension/guest/setup-docker.sh",
@@ -37,6 +40,11 @@ required = {
     "extension/out/browser-web/licenses/xterm-addon-fit.txt",
     "extension/out/browser-web/debian.erofs",
     "extension/out/browser-web/runtime/web.mjs",
+    "extension/out/browser-web/runtime/_chunks/core.mjs",
+    "extension/out/browser-web/vscode-worker.mjs",
+    "extension/out/browser-web/vscode-image.mjs",
+    "extension/out/browser-web/linux.mjs",
+    "extension/out/browser-web/git-runtime.mjs",
     "extension/out/browser-web/runtime/unkernel.wasm",
     "extension/out/browser-web/devcontainer/engine.tgz",
     "extension/out/browser-web/devcontainer/runtime.json",
@@ -66,6 +74,16 @@ with ZipFile(package) as archive:
     missing = sorted(path for path in required if not entries.get(path))
     if missing:
         raise SystemExit("Missing or empty combined VSIX entries: " + ", ".join(missing))
+    notice = "release/CORRESPONDING-SOURCE.md"
+    expected_release = {"extension/" + notice} if args.with_source_notice else set()
+    if {p for p in entries if p.startswith("extension/release/")} != expected_release:
+        raise SystemExit("Unexpected release directory contents")
+    if args.with_source_notice and (not entries["extension/" + notice] or archive.read("extension/" + notice) != (root / notice).read_bytes()):
+        raise SystemExit("Packaged source notice differs from the generated notice")
+    image = "extension/out/browser-web/debian.erofs"
+    with archive.open(image) as stream:
+        if entries[image] != 77_791_232 or hashlib.file_digest(stream, "sha256").hexdigest() != "15c80aff5089bf6cbcd82964bcecafa1bea5086aa526170bcbd4974b947cdf78":
+            raise SystemExit("Debian image differs from the pinned release")
     # vsce normalizes the root LICENSE filename to LICENSE.txt in the archive.
     for source, packaged in (
         ("LICENSE", "extension/LICENSE.txt"),
@@ -209,6 +227,11 @@ with ZipFile(package) as archive:
     if seen_git_debs != set(expected_git_debs):
         raise SystemExit("Combined VSIX lacks locked Git .deb members")
     manifest = json.loads(archive.read("extension/package.json"))
+    if manifest.get("main") != "./out/extension.js" or manifest.get("browser") != "./out/browser.js":
+        raise SystemExit("Expected desktop and web entry points in the same VSIX")
+    for name in ("linux.mjs", "git-runtime.mjs", "vscode-worker.mjs", "vscode-image.mjs"):
+        if archive.read("extension/out/browser-web/" + name) != (root / "web/src" / name).read_bytes():
+            raise SystemExit("Web terminal module mismatch: " + name)
     commands = {command["command"] for command in manifest["contributes"]["commands"]}
     if missing_commands := required_commands - commands:
         raise SystemExit("Missing combined VSIX commands: " + ", ".join(sorted(missing_commands)))
