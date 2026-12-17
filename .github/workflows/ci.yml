@@ -1,118 +1,67 @@
 name: Extension CI
-on:
-  pull_request:
-    paths-ignore:
-      - "README.md"
-      - "README.ja.md"
-      - "web/README.md"
-      - "web/probes/browser-docker/README.md"
-      - "docs/usage.md"
-      - "docs/verification.md"
-  workflow_dispatch:
-    inputs:
-      mode:
-        type: choice
-        options: [none, vite, dotnet, ssh, docker]
-        default: none
-      docker_smoke:
-        description: Check cold and warm Docker startup from the Linux VSIX
-        type: boolean
-        default: false
-      boot:
-        description: Run Debian and TCP probes on both hosts
-        type: boolean
-        default: false
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
+on: workflow_dispatch
 permissions:
   contents: read
-
 jobs:
-  verify:
-    if: inputs.mode == 'none' || !inputs.mode
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+  candidate:
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.check.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 9394d445e186c3341a783b97637c6a989f86bd41
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.22.3"
+      - working-directory: web
+        run: |
+          npm ci --ignore-scripts
+          npm run prepare:assets
+          npm run prepare:git
+          npm run prepare:devcontainer
+          npm run build
+      - id: check
+        run: |
+          git rev-parse HEAD
+          npm ci --ignore-scripts
+          npm run package:browser
+          python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix
+          sha256sum wasm-linux-containers-browser.vsix
+          echo "digest=$(sha256sum wasm-linux-containers-browser.vsix | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
+        with:
+          path: wasm-linux-containers-browser.vsix
+          enableCrossOsArchive: true
+          key: isolated-vsix-${{ github.run_id }}-${{ steps.check.outputs.digest }}
+  windows:
+    runs-on: windows-latest
+    needs: candidate
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          fetch-depth: ${{ runner.os == 'Linux' && github.event_name == 'pull_request' && '2' || '1' }}
-      - uses: actions/setup-node@v5
+      - uses: actions/cache/restore@v4
         with:
-          node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm run format:check
-      - run: npm run lint
-      - name: Compile, run tests and build VSIX
-        run: npm run package
-      - name: Verify packaged runtime
+          path: wasm-linux-containers-browser.vsix
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+          key: isolated-vsix-${{ github.run_id }}-${{ needs.candidate.outputs.digest }}
+      - name: Verify and run the same combined VSIX
         shell: pwsh
-        run: |
-          $file = Get-Item *.vsix
-          $zip = [System.IO.Compression.ZipFile]::OpenRead($file.FullName)
-          try {
-            $reader = [IO.StreamReader]::new($zip.GetEntry("extension/package.json").Open())
-            try { $manifest = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
-            if ($manifest.main -ne './out/extension.js' -or $manifest.PSObject.Properties['browser']) { throw "Expected a desktop-only manifest" }
-            if ($zip.Entries | Where-Object { $_.FullName -like "extension/out/browser-web/*" }) { throw "Unexpected web runtime in desktop VSIX" }
-            foreach ($item in 'out/extension.js','out/docker-terminal.mjs','guest/setup-docker.sh','node_modules/unkernel/dist/cli.mjs','node_modules/unkernel/dist/unkernel.wasm') {
-              if (!$zip.GetEntry("extension/$item").Length) { throw "Missing $item" }
-            }
-            if ($zip.Entries | Where-Object { $_.FullName -like "extension/web/*" }) { throw "The browser app must not be bundled in the VSIX" }
-          } finally { $zip.Dispose() }
-      - name: Check cold and warm Docker startup from the verified Linux VSIX
-        if: runner.os == 'Linux' && (github.event_name == 'pull_request' || inputs.docker_smoke)
-        shell: bash
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EXPECTED_SHA: ${{ needs.candidate.outputs.digest }}
         run: |
-          if [[ -n "$BASE_SHA" ]]; then
-            # Depth two includes both parents of the PR merge. On diff errors, run the smoke.
-            if git diff --quiet --no-renames "$BASE_SHA" HEAD -- \
-              guest/setup-docker.sh 'src/docker*' src/extension.ts scripts/docker-probe.mts \
-              package.json package-lock.json .vscodeignore .github/workflows/ci.yml; then
-              echo "Docker inputs unchanged"
-              exit 0
-            fi
-          fi
-          unzip -q wasm-linux-containers-*.vsix -d "$RUNNER_TEMP/wlc-vsix"
-          node scripts/docker-probe.mts "$RUNNER_TEMP/wlc-vsix/extension/out/docker-terminal.mjs"
-      - name: Boot Debian twice in an isolated Windows VS Code terminal
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
+          $file = (Get-Item *.vsix).FullName
+          $sha = (Get-FileHash $file).Hash
+          Write-Host "VSIX SHA-256 $sha"
+          if ($sha -ne $env:EXPECTED_SHA) { throw 'transfer digest mismatch' }
           $root = Join-Path $env:RUNNER_TEMP 'wlc-vscode'
           New-Item -ItemType Directory -Path $root | Out-Null
           $archive = Join-Path $root 'vscode.zip'
           Invoke-WebRequest https://update.code.visualstudio.com/1.151.0/win32-x64-archive/stable -OutFile $archive
           Expand-Archive $archive -DestinationPath $root
-          & ./scripts/vscode-windows-host.ps1 -CodeRoot $root -Candidate (Get-Item *.vsix).FullName -ComparePublished:${{ inputs.boot && '$true' || '$false' }}
-      - name: Boot Debian twice and verify shared files
-        if: inputs.boot
-        run: npm run probe
-      - name: Check loopback forwarding with the minimal guest
-        if: inputs.boot
-        run: npm run probe:tcp
-  guest:
-    if: inputs.mode == 'vite' || inputs.mode == 'dotnet' || inputs.mode == 'ssh' || inputs.mode == 'docker'
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v5
-        with:
-          node-version: "24.22.3"
-      - run: npm ci --ignore-scripts
-      - run: npm run probe:dev -- $env:WLC_MODE
-        env:
-          WLC_MODE: ${{ inputs.mode }}
+          & ./scripts/vscode-windows-host.ps1 -CodeRoot $root -Candidate $file

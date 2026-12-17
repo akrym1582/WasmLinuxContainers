@@ -1,17 +1,16 @@
 param([string]$CodeRoot, [string]$Candidate, [switch]$ComparePublished)
 $ErrorActionPreference = 'Stop'
 
-foreach ($version in @('0.0.5','0.0.6')) {
+foreach ($version in @('0.0.5')) {
   $file = "$CodeRoot/$version.vsix"
   Invoke-WebRequest "https://github.com/akrym1582/WasmLinuxContainers/releases/download/v$version/wasm-linux-containers-browser-$version.vsix" -OutFile $file
   $sha = (Get-FileHash $file).Hash
   Write-Host "$version $sha"
   if ($version -eq '0.0.5' -and $sha -ne '85dc8e2e5134a12b8e959f9d988cfff15e7fc8d53b2518342863a0d134ff68cd') { throw 'bad 005' }
-  if ($version -eq '0.0.6' -and $sha -ne 'd9b389c17d8e6406ce815023627c1cc412ad2b5005bcb8eb7d76ad386a6d9c88') { throw 'bad 006' }
 }
 $originalPath = $env:PATH
-foreach ($mode in @('fresh','upgrade 日本語 OneDrive (Test)','blocked')) {
-  $vsix = "$CodeRoot/0.0.6.vsix"
+foreach ($mode in @('fresh','upgrade 日本語 OneDrive (Test)')) {
+  $vsix = $Candidate
   $dir = Join-Path $env:RUNNER_TEMP $mode
   $env:WLC_MODE = $mode
   $env:WLC_RUN = $dir
@@ -22,7 +21,6 @@ foreach ($mode in @('fresh','upgrade 日本語 OneDrive (Test)','blocked')) {
   'exports.activate=()=>{}' | Set-Content "$dir/harness/extension.cjs"
   'shared-content' | Set-Content "$dir/work/input"
 
-  if ($mode -eq 'blocked') { 'blocked' | Set-Content $env:UNKERNEL_CACHE_DIR }
   if ($mode -like 'upgrade*') {
     & "$CodeRoot/bin/code.cmd" --user-data-dir "$dir/profile" --extensions-dir "$dir/extensions" --install-extension "$CodeRoot/0.0.5.vsix" --force
     if ($LASTEXITCODE) { throw '005' }
@@ -30,6 +28,10 @@ foreach ($mode in @('fresh','upgrade 日本語 OneDrive (Test)','blocked')) {
     & "$CodeRoot/Code.exe" "$PSScriptRoot/seed.cjs" | Out-Host
     if ($LASTEXITCODE) { throw 'seed' }
     $env:ELECTRON_RUN_AS_NODE = $null
+    $disk = (Get-ChildItem "$dir/profile/User/globalStorage" -Recurse -Filter data.img).FullName
+    $before = (Get-FileHash $disk).Hash
+    $cacheFile = (Get-ChildItem "$dir/distro" -Recurse -Filter debian.erofs).FullName
+    $beforeCache = (Get-FileHash $cacheFile).Hash
   }
   & "$CodeRoot/bin/code.cmd" --user-data-dir "$dir/profile" --extensions-dir "$dir/extensions" --install-extension "$vsix" --force
   if ($LASTEXITCODE) { throw "Failed installation" }
@@ -53,6 +55,12 @@ foreach ($mode in @('fresh','upgrade 日本語 OneDrive (Test)','blocked')) {
   Get-ChildItem "$dir/profile/logs" -Recurse -Include '*Wasm Linux Containers.log','main.log','renderer.log','exthost.log','ptyhost.log' | ForEach-Object {
     Write-Host $_.Name
     Get-Content $_.FullName -Tail 8
+  }
+  $channel = Get-ChildItem "$dir/profile/logs" -Recurse -Filter '*Wasm Linux Containers.log' | Get-Content -Raw
+  if (!($channel -match 'Debian キャッシュの書き込み先.*ENOTDIR') -or $channel -match 'private-cache-fixture') { throw 'Missing or unsafe diagnostic' }
+  if ($mode -like 'upgrade*') {
+    if ($before -ne (Get-FileHash $disk).Hash -or $beforeCache -ne (Get-FileHash $cacheFile).Hash) { throw 'changed stored data' }
+    Write-Host 'Preserved data.img and debian.erofs SHA-256'
   }
   if (($app.ExitCode -or !(Select-String -Path "$dir/result.log" -SimpleMatch '["PASS"]' -Quiet))) { throw 'Windows Start Linux failed' }
 }

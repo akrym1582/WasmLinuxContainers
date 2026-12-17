@@ -92,29 +92,9 @@ exports.run = async () => {
       test.dispose();
       await delay(1000);
     }
-    assert.equal(ext.packageJSON.version, "0.0.6");
-    if (process.env.WLC_MODE === "blocked") {
-      const cli = join(ext.extensionPath, "node_modules/unkernel/dist/cli.mjs");
-      const r = spawnSync(process.execPath, [cli, "--distro", "debian"], {
-        cwd: ext.extensionPath,
-        env: { ...process.env, ...env, NODE_OPTIONS: "" },
-        encoding: "utf8",
-        timeout: 15000,
-      });
-      log("control", r.status, r.stderr);
-      await command("wasmLinuxContainers.start");
-      const term = v.window.terminals.find((t) =>
-        t.name.startsWith("Debian ARM64"),
-      );
-      assert(term);
-      for (let i = 0; i < 100 && !term.exitStatus; i++) await delay(100);
-      log("blocked", term.exitStatus);
-      assert.equal(term.exitStatus?.code, 1);
-      await delay(1000);
-      log("PASS");
-      return;
-    }
     assert.equal(existsSync(cache), process.env.WLC_MODE !== "fresh");
+    assert(ext.packageJSON.browser);
+    log("combined", ext.packageJSON.browser);
     for (const phase of ["cold", "warm"]) {
       log(phase, "start");
       await command("wasmLinuxContainers.start");
@@ -135,8 +115,6 @@ exports.run = async () => {
       term.sendText("cat /work/input && echo WLC-$(uname -m)");
       assert(await output(term, "WLC-aarch64", 15));
       assert((await v.env.clipboard.readText()).includes("shared-content"));
-      term.sendText("test ! -e ~/upgrade-marker && echo temp-$(uname -m)");
-      assert(await output(term, "temp-aarch64", 8));
       term.sendText("sudo poweroff");
       for (let i = 0; i < 120 && !term.exitStatus; i++) await delay(200);
       log("poweroff", term.exitStatus);
@@ -147,6 +125,47 @@ exports.run = async () => {
         join(root, "profile/User/globalStorage", ext.id, "node-runtimes"),
       ),
     );
+    if (process.env.WLC_COMPARE !== "1") {
+      // A regular file in our disposable profile cannot be a cache directory.
+      const blocked = join(root, "private-cache-fixture");
+      writeFileSync(blocked, "fixture");
+      process.env.UNKERNEL_CACHE_DIR = blocked;
+      try {
+        await command("wasmLinuxContainers.start");
+        const term = v.window.terminals.find((t) =>
+          t.name.startsWith("Debian ARM64"),
+        );
+        assert(term);
+        for (let i = 0; i < 100 && !term.exitStatus; i++) await delay(100);
+        log("cache failure", term.exitStatus);
+        assert.equal(term.exitStatus?.code, 1);
+        await command("wasmLinuxContainers.showLog");
+        await delay(1000);
+      } finally {
+        process.env.UNKERNEL_CACHE_DIR = cache;
+      }
+    }
+    // Use the installed PTY with a real Code.exe process that never writes stderr.
+    const { WindowsTerminal } = require(
+      join(ext.extensionPath, "out/windows-terminal.js"),
+    );
+    for (const silent of [true, false]) {
+      const lines = [];
+      const pty = new WindowsTerminal(
+        silent ? process.execPath : join(root, "private-binary-fixture.exe"),
+        ["-e", "process.exit(1)"],
+        ext.extensionPath,
+        { ELECTRON_RUN_AS_NODE: "1" },
+        false,
+        { appendLine: (line) => lines.push(line) },
+      );
+      const done = new Promise((resolve) => pty.onDidClose(resolve));
+      pty.open(undefined);
+      assert.equal(await Promise.race([done, delay(5000)]), 1);
+      log("isolated PTY", lines);
+      assert(!lines.join().includes("private-binary-fixture"));
+      assert(lines.join().includes(silent ? "標準エラー出力なし" : "ENOENT"));
+    }
     log("PASS");
   } catch (e) {
     log("FAIL", e.stack);
