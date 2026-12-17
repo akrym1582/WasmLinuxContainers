@@ -42,6 +42,12 @@ required = {
     "extension/out/browser-web/runtime/web.mjs",
     "extension/out/browser-web/runtime/_chunks/core.mjs",
     "extension/out/browser-web/vscode-worker.mjs",
+    "extension/out/browser-web/roslyn-worker.mjs",
+    "extension/out/browser-web/roslyn-project.mjs",
+    *("extension/out/browser-web/roslyn/" + file for file in (
+        "dotnet.js", "dotnet.native.wasm", "BrowserMembers.wasm", "Microsoft.CodeAnalysis.wasm",
+        "Microsoft.CodeAnalysis.CSharp.wasm", "common-notices.rtf", "csharp-notices.rtf",
+        "LICENSE.TXT", "THIRD-PARTY-NOTICES.TXT", "SDK-NOTICES.TXT")),
     "extension/out/browser-web/vscode-image.mjs",
     "extension/out/browser-web/linux.mjs",
     "extension/out/browser-web/git-runtime.mjs",
@@ -53,6 +59,10 @@ required = {
     "extension/out/browser-web/git-runtime/notices/packages.tsv",
 }
 input_paths = {
+    "web/roslyn/packages.lock.json",
+    "web/roslyn/global.json",
+    "web/roslyn/BrowserMembers.csproj",
+    "web/roslyn/Program.cs",
     "package-lock.json",
     "web/package-lock.json",
     "web/probes/browser-docker/debs.lock",

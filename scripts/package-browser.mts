@@ -1,3 +1,4 @@
+import { stageRoslyn } from "./stage-roslyn.mts";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
@@ -175,7 +176,12 @@ try {
   const { bundleEntry } = await import("../web/scripts/bundle-entry.mjs");
   await bundleEntry(resolve(stage, "out"));
   await rm(resolve(stage, "out/github.js"));
-  for (const file of ["guest-csharp", "guest-dotnet", "tool-path"])
+  for (const file of [
+    "guest-csharp",
+    "guest-dotnet",
+    "guest-members",
+    "tool-path",
+  ])
     await rm(resolve(stage, "out/" + file + ".js"));
   const app = resolve(stage, "out/browser-web");
   const relay = resolve(stage, "out/browser-relay");
@@ -192,6 +198,8 @@ try {
     "guest-queue.mjs",
     "tool-pipe.mjs",
     "dotnet.mjs",
+    "roslyn-project.mjs",
+    "roslyn-worker.mjs",
     "devcontainer-runtime.mjs",
     "devcontainer.mjs",
     "development.mjs",
@@ -208,7 +216,17 @@ try {
     resolve(root, "web/src/devcontainer.mjs"),
     resolve(relay, "devcontainer.mjs"),
   );
+  const members = await mkdtemp(resolve(tmpdir(), "wlc-roslyn-"));
+  try {
+    await stageRoslyn(root, members, app);
+  } finally {
+    await rm(members, { recursive: true, force: true, maxRetries: 3 });
+  }
   const inputs = await hashes([
+    "web/roslyn/packages.lock.json",
+    "web/roslyn/global.json",
+    "web/roslyn/BrowserMembers.csproj",
+    "web/roslyn/Program.cs",
     "package-lock.json",
     "web/package-lock.json",
     "web/probes/browser-docker/debs.lock",

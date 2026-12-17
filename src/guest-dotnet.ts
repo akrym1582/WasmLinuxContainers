@@ -1,3 +1,4 @@
+import { browserMembers } from "./guest-members.js";
 import * as v from "vscode";
 import type { DebianTerminal } from "./browser.js";
 import { problem } from "./tool-path.js";
@@ -14,6 +15,11 @@ export function registerDotnet(
   const trace = (line: string) =>
     output.appendLine(new Date().toISOString() + " " + line);
   const diagnostics = v.languages.createDiagnosticCollection("Guest build");
+  let members: v.Disposable | undefined;
+  function stopMembers() {
+    members?.dispose();
+    members = undefined;
+  }
   let language: v.Disposable | undefined;
   async function startLanguage(guest: DebianTerminal, path: string) {
     language?.dispose();
@@ -227,6 +233,7 @@ export function registerDotnet(
     diagnostics,
     {
       dispose() {
+        stopMembers();
         language?.dispose();
       },
     },
@@ -247,6 +254,7 @@ export function registerDotnet(
           "test",
           "run",
           "stop",
+          "Browser C# members (experimental)",
           "Start C#",
           "Stop C#",
           "Debug",
@@ -255,6 +263,7 @@ export function registerDotnet(
       );
       if (!action) return;
       if (action === "Stop C#") {
+        stopMembers();
         language?.dispose();
         language = undefined;
         return;
@@ -288,6 +297,8 @@ export function registerDotnet(
         if (debugging.active()) throw Error("End debugging first");
         return prepare(false);
       }
+      if (["Select project", "restore", "build", "Start C#"].includes(action))
+        stopMembers();
       const project = await choose(guest, action === "Select project");
       if (
         !project ||
@@ -295,6 +306,15 @@ export function registerDotnet(
         !(await confirm(project.path))
       )
         return;
+      if (action.startsWith("Browser C#")) {
+        stopMembers();
+        language?.dispose();
+        language = undefined;
+        const session = browserMembers(context, guest, project, trace);
+        members = session;
+        await session.start();
+        return;
+      }
       if (action === "Start C#") {
         await startLanguage(guest, project.path);
         return;

@@ -269,6 +269,7 @@ export class DebianTerminal implements v.Pseudoterminal {
 
 type Entry = v.FileStat & { mode: number; ino: number };
 type Result = {
+  graph: import("./guest-members.js").Graph;
   environment: Record<string, string>;
   paths: string[];
   frameworks: string[];

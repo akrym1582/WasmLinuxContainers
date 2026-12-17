@@ -1,3 +1,4 @@
+import { resolveProject } from "./roslyn-project.mjs";
 import { loadSdk, WORKSPACE } from "./linux.mjs";
 import { bounded } from "./development.mjs";
 import { files, validatePath } from "./workspace.mjs";
@@ -392,6 +393,11 @@ export async function dotnet(vm, data, signal, hosts, api) {
   if (framework && !/^[\w.-]+$/.test(framework))
     throw Error("Invalid target framework");
   const options = { cwd, env: dotnetEnv, signal, maxBuffer: 2 * 1024 * 1024 };
+  if (action === "members") {
+    if (framework !== "net10.0" || !path.endsWith(".csproj"))
+      throw Error("Select a net10.0 .csproj");
+    return resolveProject(vm, target, options);
+  }
   if (action === "restore") {
     const config = await vm.exec(
       "sh",

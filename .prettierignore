@@ -14,3 +14,7 @@ web/playwright-report/
 docs/audit/other-source-audit.json
 
 /release/CORRESPONDING-SOURCE.md
+
+web/roslyn/bin/
+web/roslyn/obj/
+web/roslyn/packages.lock.json
