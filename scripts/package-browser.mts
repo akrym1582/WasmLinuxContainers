@@ -92,6 +92,7 @@ try {
     await readFile(resolve(root, "package.json"), "utf8"),
   );
   manifest.browser = "./out/browser.js";
+  manifest.activationEvents = ["onFileSystem:wlc"];
   manifest.capabilities.virtualWorkspaces = {
     supported: "limited",
     description:
@@ -106,6 +107,22 @@ try {
       ].includes(command.command)
     )
       command.enablement = "!isWeb";
+  }
+  for (const [name, title] of Object.entries({
+    openFiles: "Open Debian Folder",
+    compose: "Manage Guest Compose Project",
+    npmRestore: "Restore Guest npm Dependencies",
+    vite: "Run Guest Vite",
+    preview: "Preview Guest Port",
+    importGithub: "Import Public GitHub Snapshot",
+    publishGithub: "Publish Committed Snapshot Changes",
+  })) {
+    manifest.contributes.commands.push({
+      command: "wasmLinuxContainers." + name,
+      title,
+      category: "Wasm Linux Containers",
+      enablement: "isWeb",
+    });
   }
   await writeFile(
     resolve(stage, "package.json"),
@@ -136,6 +153,9 @@ try {
       throw Error("Expected a regular generated source notice.");
     await cp(file, resolve(stage, notice));
   }
+  const { bundleEntry } = await import("../web/scripts/bundle-entry.mjs");
+  await bundleEntry(resolve(stage, "out"));
+  await rm(resolve(stage, "out/github.js"));
   const app = resolve(stage, "out/browser-web");
   const relay = resolve(stage, "out/browser-relay");
   const provenance = resolve(stage, "out/browser-provenance.json");
@@ -146,6 +166,14 @@ try {
     "linux.mjs",
     "git-runtime.mjs",
     "vscode-worker.mjs",
+    "workspace.mjs",
+    "compose.mjs",
+    "guest-queue.mjs",
+    "devcontainer-runtime.mjs",
+    "devcontainer.mjs",
+    "development.mjs",
+    "preview-client.mjs",
+    "vite-socket.mjs",
     "vscode-image.mjs",
   ])
     await cp(resolve(root, "web/src", name), resolve(app, name));

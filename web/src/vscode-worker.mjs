@@ -19,6 +19,7 @@ function fail(error) {
 }
 
 self.onmessage = ({ data }) => {
+  if (data.kind) return request(data);
   if (data.stop) controller.abort();
   if (data.size) {
     dimensions = data.size;
@@ -27,7 +28,10 @@ self.onmessage = ({ data }) => {
   if (data.input && shell) {
     input = input.then(() => shell?.write(data.input)).catch(fail);
   }
-  if (data.start) void run();
+  if (data.start && !session) {
+    session = data.session;
+    void run();
+  }
 };
 
 async function run() {
@@ -43,7 +47,7 @@ async function run() {
       ({ stage }) => postMessage({ stage }),
       AbortSignal.any([signal, AbortSignal.timeout(120000)]),
       undefined,
-      undefined,
+      2048,
       verifiedImage,
     );
     signal.throwIfAborted();
@@ -59,6 +63,7 @@ async function run() {
     signal.throwIfAborted();
     shell = await openShell(vm, dimensions.columns, dimensions.rows);
     signal.throwIfAborted();
+    guest = vm;
     postMessage({ running: true });
     shell.resize(dimensions.columns, dimensions.rows);
     const decoder = new TextDecoder();
@@ -80,6 +85,14 @@ async function run() {
   } finally {
     postMessage({ stopping: true });
     shell = undefined;
+    await queue.stop();
+    await server?.close().catch(() => {});
+    for (const ws of sockets.values()) ws.close();
+    if (engine.daemon) {
+      for (const name of engine.dns?.keys() ?? []) await stopDNS(engine, name);
+      await stopDevContainer(vm, engine).catch(fail);
+    }
+    guest = undefined;
     try {
       if (vm) await shutdownLinux(vm, fail);
     } catch (error) {
@@ -93,3 +106,188 @@ async function run() {
 }
 
 postMessage({ ready: true });
+
+import { files, git } from "./workspace.mjs";
+let guest, session;
+import { GuestQueue } from "./guest-queue.mjs";
+const queue = new GuestQueue();
+const transfers = new Map();
+
+function request(data) {
+  const { id, kind, chunk } = data;
+  if (!guest || session !== data.session || controller.signal.aborted) return;
+  if (kind === "cancel") {
+    queue.cancel(id);
+    transfers.delete(id);
+    return;
+  }
+  if (kind === "chunk") {
+    const parts = transfers.get(id) ?? [];
+    if (parts.length < 64 && chunk.length <= 65536) {
+      parts.push(chunk);
+      transfers.set(id, parts);
+    }
+    return;
+  }
+  if (kind !== "request") return;
+  const parts = transfers.get(id) ?? [];
+  transfers.delete(id);
+  const reply = (value) => postMessage({ session, id, ...value });
+  queue.enqueue(data, async (signal) => {
+    try {
+      signal.throwIfAborted();
+      const bytes = new Uint8Array(data.length);
+      let offset = 0;
+      for (const part of parts) {
+        bytes.set(part, offset);
+        offset += part.length;
+      }
+      if (offset !== bytes.length) throw Error("Incomplete upload");
+      const result = await dispatch(data, bytes, signal);
+      if (result.data !== undefined) {
+        const raw = Uint8Array.fromBase64(result.data);
+        delete result.data;
+        result.length = raw.length;
+        for (let i = 0; i < raw.length; i += 65536)
+          reply({ kind: "chunk", chunk: raw.slice(i, i + 65536) });
+      }
+      reply({ kind: "result", result });
+    } catch (e) {
+      reply({ kind: "failure", reason: e.message });
+    }
+  });
+}
+import { restore, http } from "./development.mjs";
+import { viteSocket } from "./vite-socket.mjs";
+const projects = new Map(),
+  sockets = new Map();
+let server;
+async function dispatch(data, bytes, signal) {
+  const { op, folder, port, preview, socket } = data;
+  const key = preview + ":" + socket;
+  switch (op) {
+    case "discard":
+      if (upload?.id === data.upload) upload = undefined;
+      return {};
+    case "compose":
+      if (data.action === "load") return loadArchive(data, bytes, signal);
+      if (!engine.daemon) throw Error("Load Compose and image archives first");
+      return { content: await composeAction(guest, engine, data, signal) };
+    case "restore":
+      projects.set(
+        folder,
+        await restore(guest, folder, signal, (stage) => postMessage({ stage })),
+      );
+      return {};
+    case "dev": {
+      const options = projects.get(folder);
+      if (!options) throw Error("Restore dependencies in this session first");
+      await server?.close();
+      server = await guest.spawn(
+        "npm",
+        [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          String(port),
+          "--strictPort",
+        ],
+        {
+          ...options,
+          env: {
+            ...options.env,
+            WLC_COMPOSE_HOSTS: JSON.stringify(
+              engine.hosts?.get(await projectName(folder)) ?? {},
+            ),
+          },
+        },
+      );
+      const decoder = new TextDecoder();
+      void server.output
+        .pipeTo(
+          new WritableStream({
+            write: (b) =>
+              postMessage({ output: decoder.decode(b, { stream: true }) }),
+          }),
+        )
+        .catch(() => {});
+      return {};
+    }
+    case "http":
+      return http(guest, data, bytes, signal);
+    case "open": {
+      const ws = await viteSocket(
+        guest,
+        port,
+        data.path,
+        (event, text) => {
+          if (event === "close") sockets.delete(key);
+          postMessage({
+            session,
+            kind: "preview",
+            preview,
+            id: socket,
+            event,
+            text,
+          });
+        },
+        AbortSignal.any([signal, controller.signal]),
+      );
+      sockets.set(key, ws);
+      return {};
+    }
+    case "send":
+      await sockets.get(key)?.send(data.text);
+      return {};
+    case "close":
+      sockets.get(key)?.close();
+      return {};
+    case "initGit":
+    case "gitTree":
+    case "gitBlob":
+      return git(guest, data, signal);
+    default:
+      return files(guest, data, bytes, signal);
+  }
+}
+
+import { stopDevContainer } from "./devcontainer-runtime.mjs";
+import { composeAction, install, stopDNS, projectName } from "./compose.mjs";
+const engine = {};
+let upload;
+async function loadArchive(data, bytes, signal) {
+  if (data.offset === 0) {
+    if (upload) throw Error("Another transfer is active");
+    upload = { id: data.upload, size: 0, parts: [] };
+  }
+  if (
+    !upload ||
+    data.upload !== upload.id ||
+    upload.size !== data.offset ||
+    upload.size + bytes.length > 268435456
+  )
+    throw Error("Invalid archive transfer");
+  upload.parts.push(bytes);
+  upload.size += bytes.length;
+  if (!data.last) return {};
+  const archive = new Uint8Array(upload.size);
+  let offset = 0;
+  for (const part of upload.parts) {
+    archive.set(part, offset);
+    offset += part.length;
+  }
+  upload = undefined;
+  const content = await install(
+    guest,
+    engine,
+    data.kindOfFile,
+    archive,
+    data.expected,
+    signal,
+    (stage) => postMessage({ stage }),
+  );
+  return { content };
+}
