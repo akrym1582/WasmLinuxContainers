@@ -837,7 +837,8 @@ async function archivePanel(guest: DebianTerminal, kind: string) {
   const expected =
     kind === "nuget"
       ? await v.window.showInputBox({
-          prompt: "Trusted SHA-512 of this NuGet package (hex or base64)",
+          prompt:
+            "Trusted SHA-512 (hex/base64) or JSON object mapping package filenames to digests",
         })
       : kind === "image"
         ? await v.window.showInputBox({
@@ -845,6 +846,10 @@ async function archivePanel(guest: DebianTerminal, kind: string) {
           })
         : undefined;
   if (kind === "nuget" && !expected) return;
+  const hashes: Record<string, string> | undefined =
+    kind === "nuget" && expected?.trim().startsWith("{")
+      ? JSON.parse(expected)
+      : undefined;
   if (kind === "image" && !expected?.match(/^[a-f0-9]{64}$/)) return;
   const panel = v.window.createWebviewPanel(
     "wlc.load",
@@ -886,7 +891,7 @@ async function archivePanel(guest: DebianTerminal, kind: string) {
           action: "load",
           upload,
           kindOfFile: kind,
-          expected,
+          expected: hashes ? hashes[msg.filename] : expected,
           offset: msg.offset,
           total: msg.total,
           filename: msg.filename,
@@ -895,10 +900,12 @@ async function archivePanel(guest: DebianTerminal, kind: string) {
         msg.bytes,
         controller.signal,
       );
-      if (msg.last) {
+      if (msg.last && (!hashes || msg.finalFile)) {
         done = true;
         panel.dispose();
-        void v.window.showInformationMessage(r.content);
+        void v.window.showInformationMessage(
+          hashes ? "Installed selected NuGet packages" : r.content,
+        );
       } else await panel.webview.postMessage(true);
     } catch (e) {
       panel.dispose();
@@ -907,19 +914,22 @@ async function archivePanel(guest: DebianTerminal, kind: string) {
       busy = false;
     }
   });
-  panel.webview.html = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'"><p>${prompt}</p><input type=file><p id=status></p><script nonce="${nonce}">
+  panel.webview.html = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'"><p>${prompt}</p><input type=file ${hashes ? "multiple" : ""}><p id=status></p><script nonce="${nonce}">
  const api=acquireVsCodeApi(),input=document.querySelector("input");
- let file,offset=0;
+ let file,offset=0,index=0;
+ function nextFile(){
+ file=input.files[index++];offset=0;
+ if(!file||!file.size||file.size>268435456){document.querySelector("#status").textContent="Invalid size";return}
+ send()
+ }
  async function send(){
  const bytes=new Uint8Array(await file.slice(offset,offset+1048576).arrayBuffer());
- api.postMessage({offset,bytes,total:file.size,filename:file.name,last:offset+bytes.length===file.size});
+ api.postMessage({offset,bytes,total:file.size,filename:file.name,finalFile:index===input.files.length,last:offset+bytes.length===file.size});
  offset+=bytes.length;
  document.querySelector("#status").textContent=offset===file.size?"Verifying and loading in Debian…":Math.floor(100*offset/file.size)+"%";
  }
- input.onchange=()=>{file=input.files[0];if(!file)return;
- if(!file.size||file.size>268435456){document.querySelector("#status").textContent="Invalid size";return}
- input.disabled=true;send()};
- addEventListener("message",()=>send());
+ input.onchange=()=>{input.disabled=true;nextFile()};
+ addEventListener("message",()=>offset===file.size?nextFile():send());
  </script>`;
 }
 

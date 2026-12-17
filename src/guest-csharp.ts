@@ -136,7 +136,10 @@ export async function languageSession(guest: DebianTerminal, path: string) {
         send({ method: "$/cancelRequest", params: { id } });
         pending.get(id)?.(undefined);
       };
-      const timer = setTimeout(cancel, 180000);
+      const timer = setTimeout(
+        cancel,
+        method === "initialize" ? 600000 : 180000,
+      );
       const listener = token?.onCancellationRequested(cancel);
       pending.set(id, (value, error) => {
         pending.delete(id);
@@ -172,7 +175,11 @@ export async function languageSession(guest: DebianTerminal, path: string) {
         for (const timer of timers.values()) clearTimeout(timer);
       },
     });
-    function update(doc: v.TextDocument, kind: string) {
+    function update(
+      doc: v.TextDocument,
+      kind: string,
+      changes?: readonly v.TextDocumentContentChangeEvent[],
+    ) {
       const u = doc.uri;
       if (
         u.scheme !== "wlc" ||
@@ -198,8 +205,24 @@ export async function languageSession(guest: DebianTerminal, path: string) {
         params: {
           textDocument,
           ...(kind === "didChange"
-            ? { contentChanges: [{ text: doc.getText() }] }
-            : {}),
+            ? {
+                contentChanges: changes?.map(({ range, text }) => ({
+                  range: {
+                    start: {
+                      line: range.start.line,
+                      character: range.start.character,
+                    },
+                    end: {
+                      line: range.end.line,
+                      character: range.end.character,
+                    },
+                  },
+                  text,
+                })),
+              }
+            : kind === "didSave"
+              ? { text: doc.getText() }
+              : {}),
         },
       });
       clearTimeout(timers.get(uri));
@@ -247,7 +270,8 @@ export async function languageSession(guest: DebianTerminal, path: string) {
     all.push(
       v.workspace.onDidOpenTextDocument((d) => update(d, "didOpen")),
       v.workspace.onDidChangeTextDocument((e) => {
-        if (e.contentChanges.length) update(e.document, "didChange");
+        if (e.contentChanges.length)
+          update(e.document, "didChange", e.contentChanges);
       }),
       v.workspace.onDidSaveTextDocument((d) => update(d, "didSave")),
       v.workspace.onDidCloseTextDocument((d) => update(d, "didClose")),

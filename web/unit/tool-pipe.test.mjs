@@ -56,3 +56,20 @@ test("failed tool drops further sends and reports exit once", async () => {
   await assert.rejects(pipe.send({}), /stopped/);
   assert.deepEqual(events, ["Tool pipe failed"]);
 });
+test("wait for signal delivery before closing a tool transport", async () => {
+  const { terminate } = await import("../src/tool-pipe.mjs");
+  const ended = Promise.withResolvers(),
+    events = [];
+  const stop = terminate({
+    ended: ended.promise,
+    kill: (s) => events.push(s),
+    async close() {
+      events.push("close");
+    },
+  });
+  await Promise.resolve();
+  assert.deepEqual(events, ["SIGKILL"]);
+  ended.resolve({ type: "signal" });
+  await stop;
+  assert.deepEqual(events, ["SIGKILL", "close"]);
+});

@@ -1,7 +1,7 @@
 import { loadSdk, WORKSPACE } from "./linux.mjs";
 import { bounded } from "./development.mjs";
 import { files, validatePath } from "./workspace.mjs";
-import { openPipe } from "./tool-pipe.mjs";
+import { openPipe, terminate } from "./tool-pipe.mjs";
 
 const root = "/home/user/.wlc-dotnet",
   sdk = root + "/10.0.405",
@@ -165,7 +165,14 @@ trap 'rm -rf -- "$stage"' EXIT
 mkdir "$stage/out"
 case "$2" in
  sdk|dbg) tar --no-same-owner --no-same-permissions -xzf /wlc-tools/asset -C "$stage/out";;
- icu) dpkg-deb -x /wlc-tools/asset "$stage/out";;
+ icu) dpkg-deb -x /wlc-tools/asset "$stage/out"
+ dir="$stage/out/usr/lib/aarch64-linux-gnu"
+ for lib in data i18n io test tu uc; do
+   name="libicu$lib.so.76"
+   test "$(readlink "$dir/$name")" = "$name.1"
+   test -f "$dir/$name.1" && test ! -L "$dir/$name.1" || exit 1
+   ln -fT "$dir/$name.1" "$dir/$name"
+ done;;
  ls) cp /wlc-tools/asset "$stage/csharp-ls.0.27.0.nupkg"
  printf '<configuration><packageSources><clear/><add key="local" value="%s"/></packageSources></configuration>' "$PWD/$stage" > "$stage/local.config"
  dotnet tool install csharp-ls --version 0.27.0 --tool-path "$stage/out" --configfile "$stage/local.config" --no-http-cache;;
@@ -444,22 +451,21 @@ export function createTools(notify) {
       const p = this.proc;
       this.proc = undefined;
       if (p) {
-        p.kill("SIGKILL");
-        await p.close();
+        await terminate(p);
       }
     },
   };
   return {
     api,
     async close() {
-      for (const p of pipes.values()) p.close();
+      await Promise.all(Array.from(pipes.values(), (p) => p.close()));
       pipes.clear();
       await api.stop();
     },
     async request(vm, data) {
       const { processId, action, tool, path } = data;
       if (action === "close") {
-        pipes.get(processId)?.close();
+        await pipes.get(processId)?.close();
         return {};
       }
       if (action === "write") {

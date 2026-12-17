@@ -52,18 +52,34 @@ export class Frames {
     if (this.#header || this.#body) throw Error("Truncated tool message");
   }
 }
+// kwtty sends signals asynchronously. Closing the connection immediately
+// can discard the kill frame and leave the process behind.
+export async function terminate(proc) {
+  let timer;
+  try {
+    proc.kill("SIGKILL");
+    await Promise.race([
+      proc.ended.catch(() => {}),
+      new Promise((resolve) => {
+        timer = setTimeout(resolve, 5000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+    await proc.close().catch(() => {});
+  }
+}
 export async function openPipe(vm, file, args, options, receive, exit) {
   const proc = await vm.spawn(file, args, { ...options, pty: false });
   const writer = proc.stdin.getWriter(),
     frames = new Frames();
-  let closed = false,
+  let closed,
     queued = 0;
   const finish = (reason) => {
-    if (closed) return;
-    closed = true;
-    proc.kill("SIGKILL");
-    void proc.close().catch(() => {});
+    if (closed) return closed;
+    closed = terminate(proc);
     exit(reason);
+    return closed;
   };
   // Consume stderr independently. Project output can contain credentials.
   const drain = proc.stderr.pipeTo(new WritableStream({ write() {} }));
@@ -94,7 +110,7 @@ export async function openPipe(vm, file, args, options, receive, exit) {
       }
     },
     close() {
-      finish("Stopped");
+      return finish("Stopped");
     },
   };
 }
