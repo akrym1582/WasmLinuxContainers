@@ -16,7 +16,7 @@ React/Vite サンプルとゲスト用 Node.js/npm は同梱しません。CI �
 
 **初回と、同梱する依存・ライセンス表示・ソース資料などが変わったとき**に確認します。通常のバージョン更新では確認済みの記録を再利用できます。Linux カーネル、Debian、Docker/Git、ブラウザ実行環境などの同梱物に必要なライセンス・著作権表示と、配布する実物に対応するソースと構築手順を確認してください。
 
-初回の同梱物レビューと公開用の記録はまだ揃っていません。不足や変更がある場合、公開 Action はビルド・アップロード・タグ作成の前に止まります。[記録の作り方](audit/browser-release-design.md)、[Debian ソース監査](audit/debian-sources.md)、[その他のライセンス表示監査](audit/browser-linked-notices.md)を参照してください。
+0.0.2 の公開対象は React/Vite スターターを含まない単一 VSIX です。Debian、Docker、Git は保持し、対応ソースは [0.0.2 の同梱物レビュー](audit/release-0.0.2-review.md) を参照してください。記録に不足や変更がある場合、公開 Action はビルド・アップロード・タグ作成の前に止まります。[記録の作り方](audit/browser-release-design.md)、[Debian ソース監査](audit/debian-sources.md)、[その他のライセンス表示監査](audit/browser-linked-notices.md)を参照してください。
 
 ## 公開せずビルドだけ確認する
 
