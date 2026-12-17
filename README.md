@@ -8,23 +8,23 @@ Run Debian 13 ARM64 without WSL, Hyper-V, or Docker Desktop. One VSIX includes t
 | ---------------------------------- | ------------------------- | -------------------------------------------------------------------------------- |
 | Desktop VS Code                    | Included in the VSIX      | Edit a local folder in VS Code; run Debian in the integrated terminal.           |
 | Chromium opened by desktop VS Code | Included in the same VSIX | Work in a separate local browser tab with its own editor, terminal, and storage. |
-| `vscode.dev`                       | Experimental              | Run an offline Debian shell in the integrated terminal with browser storage.     |
+| `vscode.dev`                       | Experimental              | Edit guest files in Explorer and run Debian in the integrated terminal.          |
 
 ## Install
 
-Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) in desktop VS Code 1.96 or later. For manual installation, [download the v0.0.4 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-browser-0.0.4.vsix) and select **Extensions** → **…** → **Install from VSIX…**.
+Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) from the Marketplace in desktop VS Code 1.96 or later or in [vscode.dev](https://vscode.dev/). For manual installation, [download the v0.0.5 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.5/wasm-linux-containers-browser-0.0.5.vsix) and select **Extensions** → **…** → **Install from VSIX…**.
 
-**Corresponding source for v0.0.4** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-debian-sources-0.0.4.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-other-sources-0.0.4.tar.gz) without signing in. Check out [the v0.0.4 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.4) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.4) for the extension and bundled components.
+**Corresponding source for v0.0.5** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.5/wasm-linux-containers-debian-sources-0.0.5.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.5/wasm-linux-containers-other-sources-0.0.5.tar.gz) without signing in. Check out [the v0.0.5 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.5) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.5) for the extension and bundled components.
 
-### Development builds for vscode.dev
+### Working in vscode.dev (experimental)
 
-The review build adds **Open Debian Folder** for the terminal's persistent workspace, public GitHub snapshots, guest npm restore, Vite preview and limited internal Compose projects. These commands are experimental and require extension-host storage. **Back up database data before stopping Debian.** See [web development limits](web/README.md#web-extension-development-builds) and [verification](docs/verification.md#web-development-checks). The published v0.0.4 behavior is described below.
+Use Chromium with WebAssembly JSPI, Web Locks and embedded storage allowed for the extension host. In a trusted workspace, choose **Open Debian Folder** to edit `/home/user/workspace` in Explorer. Choose **Start Linux** for the terminal. Save files and run **Stop** before closing the tab. Reopen with the same browser profile and origin to recover files from OPFS. Clearing site data can erase them.
 
-### Experimental terminal in `vscode.dev`
+- Git works locally. **Import Public GitHub Snapshot** creates a local baseline. Review committed changes before **Publish Committed Snapshot Changes**, which checks the original branch SHA. Authenticated updates are unverified. Normal remote Git commands are unavailable.
+- For trusted projects, **Restore Guest npm Dependencies** downloads pinned ARM64 tools and lockfile packages on demand. Use **Run Guest Vite** and **Preview Guest Port** on the same port. React hot updates work for supported projects.
+- **Manage Guest Compose Project** requires the pinned ARM64 plugin and trusted Linux ARM64 image archives with independently checked hashes. Only isolated internal projects are supported. **Before stopping Debian, run backup and verify the SQL dump.** Docker data is temporary. After restart, reload the plugin and images, bring services up and restore trusted SQL into an empty PostgreSQL database.
 
-Marketplace installation in [vscode.dev](https://vscode.dev/) is available for v0.0.4 and still needs [verification from a clean profile](docs/verification.md#check-a-published-marketplace-build). Use a Chromium browser with WebAssembly JSPI, Web Locks and embedded storage enabled for the extension host. Blocking third-party storage can prevent startup.
-
-**Start Linux** opens an offline Debian shell with Git. The guest has no external network, folder sharing, Compose or Dev Containers. Save files in `/home/user/workspace` and run **Stop** before closing the tab. Files use the browser’s origin-private file system (OPFS). Reopen the same origin and profile to resume. Clearing site data can delete the files.
+The guest has no host filesystem access, default external relay or general LAN, SSH or TCP access. This is a limited workflow without full Dev Containers support. See [limits](web/README.md#web-extension-development-builds) and [sideload verification](docs/verification.md#web-development-checks). A public Marketplace upgrade to v0.0.5 has not been tested.
 
 ### Desktop setup
 

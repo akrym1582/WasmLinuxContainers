@@ -668,6 +668,20 @@
     },
     {
       "component": "browser-npm",
+      "filename": "rolldown-1.5.0-runtime-base.js",
+      "size": 11880,
+      "sha256": "a2e9dd6d0d000aa0dd08d2f6b17bf3d407d6de4c6144b39307e0b5dc0554b9dd",
+      "url": "https://raw.githubusercontent.com/rolldown/rolldown/8f03933d7466b036ff7894d4a1aab8052a5677dd/crates/rolldown/src/runtime/runtime-base.js"
+    },
+    {
+      "component": "browser-npm",
+      "filename": "rolldown-1.5.0.tgz",
+      "size": 248112,
+      "sha256": "d5337a51418eb9309ab4b3ae58c6f0b2accf2531f5138db41268b2b470dd6e9b",
+      "url": "https://registry.npmjs.org/rolldown/-/rolldown-1.5.0.tgz"
+    },
+    {
+      "component": "browser-npm",
       "filename": "send-1.2.1.tgz",
       "size": 10317,
       "sha256": "fa254fb316dd23ddcb2beebd533b23788aec4cf6a3dba58af34150170435c472",
