@@ -454,9 +454,13 @@ test("guest npm offline and stateful Vite updates", async ({ page }) => {
     await window.pty.request({ op: "restore", folder: "react" });
     await window.pty.request({ op: "dev", folder: "react", port: 5179 });
   }, files);
-  await page.waitForFunction(() => window.output.includes("5179"), null, {
-    timeout: 100000,
-  });
+  await page.waitForFunction(
+    () => window.output.includes("http://127.0.0.1:5179/"),
+    null,
+    {
+      timeout: 100000,
+    },
+  );
   await page.evaluate(async () => {
     const frame = document.createElement("iframe");
     frame.sandbox = "allow-scripts";

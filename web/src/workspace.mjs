@@ -5,10 +5,7 @@ import { WORKSPACE } from "./linux.mjs";
 const helper = String.raw`
 use strict;
 use Fcntl qw(:DEFAULT :mode O_DIRECTORY O_NOFOLLOW);
-use JSON::PP;
-use MIME::Base64;
-use Digest::SHA;
-use File::Temp qw(tempfile);
+
 my $cleanup;
 END { unlink($cleanup) if defined $cleanup }
 sub remove_dir {
@@ -87,15 +84,17 @@ elsif ($op eq 'list') {
   } else {unlink($file) or exit 3}
 } elsif ($op eq 'read' || $op eq 'write') {
   exit 5 if $meta && $meta->{type}==2;
+  require MIME::Base64; require Digest::SHA;
   if($op eq 'read'){
     my $bytes=contents($file);
-    $out={data=>encode_base64($bytes,''),hash=>Digest::SHA::sha256_hex($bytes)};
+    $out={data=>MIME::Base64::encode_base64($bytes,''),hash=>Digest::SHA::sha256_hex($bytes)};
   } else {
     exit 1 if $meta && !$overwrite;
     exit 2 if !$meta && !$create;
     local $/;
-    my $bytes=decode_base64(<STDIN> // '');
-    my ($fh,$tmp)=tempfile(DIR=>$dir,UNLINK=>0);$cleanup=$tmp;
+    my $bytes=MIME::Base64::decode_base64(<STDIN> // '');
+    require File::Temp;
+    my ($fh,$tmp)=File::Temp::tempfile(DIR=>$dir,UNLINK=>0);$cleanup=$tmp;
     print $fh $bytes or exit 7;
     close($fh) or exit 7;
     chmod($meta?$meta->{mode}:$mode,$tmp) or exit 3;
@@ -105,7 +104,7 @@ elsif ($op eq 'list') {
     $out={hash=>Digest::SHA::sha256_hex($bytes),created=>$meta?0:1};
   }
 } else {exit 3}
-print encode_json($out);
+require JSON::PP; print JSON::PP::encode_json($out);
 `;
 
 export function validatePath(path, root = false) {

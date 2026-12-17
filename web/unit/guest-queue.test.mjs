@@ -46,3 +46,20 @@ for (const op of ["restore", "compose"])
       undefined,
     );
   });
+test("only archive assembly can bypass guest writes", async () => {
+  const queue = new GuestQueue(),
+    gate = Promise.withResolvers();
+  const events = [];
+  queue.enqueue({ id: 1, op: "write" }, () => gate.promise);
+  const load = (id, last) =>
+    queue.enqueue({ id, op: "compose", action: "load", last }, () =>
+      events.push(id),
+    );
+  await load(2, false);
+  const install = load(3, true);
+  await Promise.resolve();
+  assert.deepEqual(events, [2]);
+  gate.resolve();
+  await install;
+  assert.deepEqual(events, [2, 3]);
+});

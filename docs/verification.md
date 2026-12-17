@@ -220,7 +220,7 @@ Development branch, Debian 13.7 x64, Node 24.22.3 and Chromium 156.0.8078.79. Th
 
 | Operation              | Relay requirement                  | Evidence and remaining checks                                                                                                                                                                                                                                                         |
 | ---------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Explorer and shell     | None from first use                | Packaged API shim, Chromium Worker and real OPFS. The live web extension loaded its worker but storage access was denied.                                                                                                                                                             |
+| Explorer and shell     | None from first use                | Packaged API shim, Chromium Worker and real OPFS. Live vscode.dev also saved a Japanese filename and refused a stale save with both edits intact.                                                                                                                                     |
 | Public GitHub snapshot | None from first use if CORS allows | Public read probes and local Git. No authenticated remote test.                                                                                                                                                                                                                       |
 | GitHub update          | Designed for direct HTTPS          | Mocked only. Test ref advance, rewind and expiry with scripts/github.test.mts.                                                                                                                                                                                                        |
 | Guest npm              | None from first use with npm CORS  | Fresh guest npm cache, verified tgz archives, npm ci --offline and Vite 6.4.1 on 5179. Registry fetch still requires internet.                                                                                                                                                        |
@@ -253,6 +253,15 @@ npm run test:e2e --prefix web -- test/web-entry.spec.mjs test/browser.spec.mjs t
 ```
 
 Use the [sideload procedure](#vscodedev-terminal-experimental) with the same extracted files. Run Open Debian Folder, check that Explorer lists the same names as pwd and ls, then Stop and reopen. Repeat with a dirty buffer and a terminal edit before saving. A browser denying OPFS or Web Locks can display the folder without starting Debian. Check for a working terminal and successful reads before recording a pass.
+
+For Chromium automation, retain the browser's default partitioned storage.
+On Chromium 156 the standard Playwright feature overrides included
+`ThirdPartyStoragePartitioning` in `--disable-features`. In the embedded
+`v--….vscode-cdn.net` host both OPFS and Web Locks returned SecurityError.
+Omitting that automation override in a disposable persistent profile made
+both APIs available. Keep browser security, TLS and CORS enabled. A positive
+iframe probe alone is insufficient. Confirm the Debian terminal and Explorer
+actually work. Initial metadata probes from the editor can take time.
 
 The following cases are opt-in. Copy web/test/fixtures/development outside the repo. Generate a lock with npm install --package-lock-only --ignore-scripts there and review it. Set WLC_TEST_REACT_LOCK to its absolute path for the Vite case. For the SQL case set WLC_TEST_COMPOSE_ARM64 to the Linux aarch64 Compose 2.39.4 executable, WLC_TEST_POSTGRES_TAR to a docker save archive for Linux ARM64 postgres:17-alpine, and WLC_TEST_POSTGRES_SHA256 to its independently verified digest. The tested Docker Hub manifest was sha256:9124959a4a853dcfc415b43f7f57ba1b40cb44358498014d61bcc5dfc44e0767. Tar hashes vary with the exporter. Run the same web-entry spec with the corresponding variables. Do not expose this trust-authenticated disposable database.
 

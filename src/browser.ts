@@ -638,7 +638,10 @@ async function preview(guest: DebianTerminal, url: string, port: number) {
   const channel = panel.webview;
   const sockets = new Set<number>(),
     requests = new Map<number, AbortController>();
-  const send = (msg: unknown) => void channel.postMessage(msg);
+  // VS Code masks window.parent in webviews. Authenticate host replies
+  // with a per-panel nonce that never crosses into the guest iframe.
+  const nonce = crypto.randomUUID();
+  const send = (msg: unknown) => void channel.postMessage({ nonce, msg });
   const listener = guest.previewEvents.event((msg) => {
     if (msg.preview === id) send(msg);
   });
@@ -729,7 +732,9 @@ async function preview(guest: DebianTerminal, url: string, port: number) {
   channel.html =
     '<meta http-equiv="Content-Security-Policy" content="' +
     policy +
-    '"><body style="margin:0"><iframe sandbox="allow-scripts" style="width:100%;height:100vh;border:0"></iframe><script>const api=acquireVsCodeApi(),frame=document.querySelector("iframe");addEventListener("message",e=>{if(e.source===frame.contentWindow)api.postMessage(e.data);else if(e.source===window||e.source===parent||!e.source)frame.contentWindow.postMessage(e.data,"*")});frame.srcdoc=' +
+    '"><body style="margin:0"><iframe sandbox="allow-scripts" style="width:100%;height:100vh;border:0"></iframe><script>const api=acquireVsCodeApi(),frame=document.querySelector("iframe");addEventListener("message",e=>{if(e.source===frame.contentWindow)api.postMessage(e.data);else if(e.data?.nonce==="' +
+    nonce +
+    '")frame.contentWindow.postMessage(e.data.msg,"*")});frame.srcdoc=' +
     JSON.stringify(child).replaceAll("<", "\\u003c") +
     "</script>";
 }
