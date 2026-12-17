@@ -23,17 +23,17 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 ## 作業する場所を選ぶ
 
 - **自分のプロジェクトを使う → デスクトップ版 VS Code で Start Linux。** 開いているフォルダーが Debian から `/work` に見えます。ソースは VS Code で編集し、Linux のコマンドは統合ターミナルで実行します。既定では Debian 側から読み取り専用です。Debian のツールからファイルを書き換えるなら **Start Linux (Choose Options)** で書き込みを許可します。その場合、`/work` への変更は PC の元ファイルに反映されます。
-- **ブラウザに独立した作業環境を開く → Wasm Linux Containers: Open Browser Workspace。** `http://127.0.0.1:41724/` に専用エディター・Debian ターミナル・プレビューが開きます。**Start Debian** または **Start Debian + React Dev Container** を押すと、そのタブの中で Linux が動きます。起動しても VS Code のフォルダーはコピーされません。
+- **ブラウザに独立した作業環境を開く → Wasm Linux Containers: Open Browser Workspace。** `http://127.0.0.1:41724/` に専用エディター・Debian ターミナル・プレビューが開きます。**Start Debian** を押すと、そのタブの中で Linux が動きます。起動しても VS Code のフォルダーはコピーされません。
 
 ### ブラウザでできること・制限
 
-ブラウザの Debian ターミナルで、同梱の Git を使って自分のリポジトリを取得できます。サンプルは動作確認用で、PC のフォルダーはコピーしません。
+ブラウザの Debian ターミナルで、同梱の Git を使って自分のリポジトリを取得できます。サンプル、ゲスト用 Node.js、npm 依存は同梱していません。PC のフォルダーもブラウザ側へコピーしません。
 
 - **保存：** **Save file** で保存し、終わるときは **Stop Debian**。同じブラウザプロファイルで同じ URL を開けば、続きから作業できます。VS Code や `/work` とは同期しません。ポート番号やプロファイルを変えると保存先も別になります。サイトデータを消すとファイルが失われるため、大事なファイルは別の場所にもコピーしてください。
 - **編集：** 専用エディターで開けるのは、1ファイルあたり512 KiBまでの UTF-8 ファイルです。それ以外は Debian のターミナルで扱います。普段の VS Code 拡張、補完、デバッガーを使いたいときはデスクトップ側で作業してください。
-- **Web アプリ：** 自分の Web アプリは [Debian のポートを転送](web/README.md#open-a-running-guest-app-locally)して、この PC のブラウザで確認できます。HTTP と WebSocket が通り、Vite の保存時更新（HMR）も使えます。外部 URL は公開しません。付属サンプルのプレビューは手動ビルドのままです。
+- **Web アプリ：** 自分の Web アプリは [Debian のポートを転送](web/README.md#open-a-running-guest-app-locally)して、この PC のブラウザで確認できます。HTTP と WebSocket が通り、Vite の保存時更新（HMR）も使えます。外部 URL は公開しません。
 - **Debian から外への通信：** ローカル版では、通信中継を使って LAN のプライベート IPv4 にある API や DB、許可した公開サイトに、Debian のターミナルやプログラムから接続できます。たとえば LAN 上の `192.168.1.20:8080` には接続できますが、PC の `127.0.0.1` にしか待ち受けていないサービスには接続できません。これは Debian から外への通信で、PC から Debian に入るポート転送とは別です。[中継の詳細](web/README.md#optional-outbound-relay-for-local-development)
-- **Docker：** 付属の React サンプルのほか、[Debian 内に置いた自分のプロジェクトを、その設定で起動](web/README.md#start-a-dev-container-for-your-own-project)できます。ARM64 イメージを指定する設定に対応します。PC のフォルダー共有、Dockerfile・Compose、自動実行コマンドには対応していません。Docker イメージは再起動後に再取得します。
+- **Docker：** [Debian 内に置いた自分のプロジェクトを、その設定で起動](web/README.md#start-a-dev-container-for-your-own-project)できます。ARM64 イメージを指定する設定に対応します。PC のフォルダー共有、Dockerfile・Compose、自動実行コマンドには対応していません。Docker イメージは再起動後に再取得します。
 - **開く場所：** デスクトップ版 VS Code から外部ブラウザに開きます。VS Code のエディタータブ内に埋め込んで使ったり、`vscode.dev` にこの VSIX をインストールしたりはできません。拡張の開発・検証用に [VS Code なしでソースから起動](web/README.md#run-locally)する方法もあります。
 
 ## ブラウザで自分のプロジェクトを開発する
@@ -42,13 +42,9 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 2. Debian ターミナルで `git clone <HTTPS のリポジトリ URL>` を実行します。[ARM64 イメージ方式の Dev Container](web/README.md#start-a-dev-container-for-your-own-project)なら、取得したフォルダー名を入れて **Start Project Dev Container** を押します。
 3. プロジェクトの Dev Container を起動したら、**Workspace file** でファイルを選び、**Save file** で保存します。Dev Container を使わないプロジェクトはターミナルで編集します。ターミナルからアプリを起動し、**Forward guest port** → **Open forwarded app** で動作を確認できます。変更は Git でコミット・push します。
 
-## ブラウザで React/Vite を試す
+## ブラウザのネットワーク
 
-1. ブラウザワークスペースで **Start Debian + React Dev Container** を押します。初回セットアップには Docker Hub のイメージと npm の依存パッケージを取得するためのネット接続が必要です。
-2. `devcontainer/src/App.jsx` を編集し、**Save file** → **Build container preview** を押します。コンテナ内でビルドした結果が右側のプレビューに出ます。
-3. Docker を使わず軽く試すなら、**Start Debian** → **Set up React/Vite**。編集・保存後に **Build React preview** を押します。
-
-ローカルでは通信中継が既定でオンです。npm、Docker Hub、GitHub と Azure Repos の主要 HTTPS ホストを許可します。オフラインで起動したい場合は、起動前にチェックを外してください。静的サイトとして配信する場合は中継がありません。[通信中継の詳細](web/README.md#optional-outbound-relay-for-local-development)・[ブラウザのサンプル手順](web/README.md#try-the-shared-react-dev-container-local-only)
+ローカルでは通信中継が既定でオンです。npm、Docker Hub、GitHub と Azure Repos の主要 HTTPS ホストを許可します。オフラインで起動したい場合は、起動前にチェックを外してください。静的サイトとして配信する場合は中継がありません。[通信中継の詳細](web/README.md#optional-outbound-relay-for-local-development)
 
 ## デスクトップで同じ Dev Container と HTTP を試す
 
@@ -56,8 +52,8 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 
 標準の Dev Containers 拡張を使う場合は、次の別手順です。
 
-1. [Remote - SSH の手順](docs/usage.md#ブラウザ版と同じ-reactvite-プロジェクトを試す)でゲスト Docker に接続し、`~/react-vite` を開きます。Microsoft の **Dev Containers: Reopen in Container** を実行します。
-2. コンテナの端末で `npm ci` → `npm run dev -- --host 0.0.0.0`。VS Code の［ポート］ビューから 5173 を開き、実際の HTTP 画面を確認します。標準 Dev Containers CLI では確認済みですが、Remote - SSH と Reopen in Container の組み合わせは GUI 未検証です。
+1. [Remote - SSH の手順](docs/usage.md#remote---ssh-経由で自分のプロジェクトを開く)でゲスト Docker に接続し、自分のプロジェクトを開いて Microsoft の **Dev Containers: Reopen in Container** を実行します。
+2. コンテナの端末でプロジェクトの手順に沿ってアプリを起動します。VS Code の［ポート］ビューからアプリのポートを開き、実際の HTTP 画面を確認します。標準 Dev Containers CLI では確認済みですが、Remote - SSH と Reopen in Container の組み合わせは GUI 未検証です。
 3. Dev Container を使わず、デスクトップ側の Debian で直接 HTTP サーバーを試す場合は、起動前に `"wasmLinuxContainers.forwards": ["18081:8080"]` を設定します。ゲストの 8080 でアプリを別途起動し、ホストのブラウザで `http://127.0.0.1:18081/` を開きます。
 
 ## デスクトップ VS Code 拡張

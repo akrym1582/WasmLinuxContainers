@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
-test("packaged Chromium Debian independently forwards Vite and an API with outbound disabled", async ({
+test("packaged Chromium Debian independently forwards two HTTP services with outbound disabled", async ({
   page,
   context,
   request,
@@ -16,22 +17,18 @@ test("packaged Chromium Debian independently forwards Vite and an API with outbo
     timeout: 45_000,
   });
   await expect(page.locator("#network-pill")).toHaveText("Guest network off");
-  await page.getByRole("button", { name: "Set up React/Vite" }).click();
-  await expect(
-    page.getByRole("button", { name: "Build React preview" }),
-  ).toBeEnabled({ timeout: 120_000 });
   const shell = page.locator("#terminal .xterm-helper-textarea");
   const run = async (cmd) => {
     await page.bringToFront();
     await shell.focus();
-    await page.keyboard.type(cmd);
+    await page.keyboard.insertText(cmd);
     await page.keyboard.press("Enter");
   };
-  await run(
-    'cd react && PATH="$PWD/.node/bin:$PATH" CHOKIDAR_USEPOLLING=true CHOKIDAR_INTERVAL=300 npm run dev -- --host 127.0.0.1 > /tmp/wlc-hmr.log 2>&1 &',
+  const server = await readFile(
+    new URL("./fixtures/loopback-preview.pl", import.meta.url),
   );
   await run(
-    `~/workspace/react/.node/bin/node -e 'require("node:http").createServer((_req,res)=>res.end("second guest API")).listen(3001,"127.0.0.1")' > /tmp/wlc-api.log 2>&1 &`,
+    `printf %s '${server.toString("base64")}' | base64 -d > /tmp/wlc-test-preview.pl; printf %s '<h1>First guest service</h1>' > /tmp/wlc-first.html; printf %s 'second guest API' > /tmp/wlc-second.html; perl /tmp/wlc-test-preview.pl 5173 /tmp/wlc-first.html >/tmp/wlc-first.log 2>&1 & perl /tmp/wlc-test-preview.pl 3001 /tmp/wlc-second.html >/tmp/wlc-second.log 2>&1 &`,
   );
   const portInput = page.getByRole("spinbutton", {
     name: "Guest port",
@@ -79,66 +76,11 @@ test("packaged Chromium Debian independently forwards Vite and an API with outbo
   await expect
     .poll(async () => (await request.get(url)).status(), { timeout: 30_000 })
     .toBe(200);
-  const forwardedHost = new URL(url).host;
-  const hmrFrames = [];
-  context.on("page", (target) => {
-    target.on("websocket", (socket) => {
-      if (new URL(socket.url()).host !== forwardedHost) return;
-      socket.on("framereceived", ({ payload }) => {
-        try {
-          hmrFrames.push(JSON.parse(payload.toString()));
-        } catch {
-          // Ignore non-JSON frames; only Vite's typed packets count.
-        }
-      });
-    });
-  });
   const popup = context.waitForEvent("page");
   await link.click();
   const app = await popup;
   await expect(app).toHaveURL(url);
-  await expect(app.getByRole("heading")).toHaveText(
-    "React runs inside browser Debian",
-  );
-  // HTTP and first paint can finish before Vite's asynchronous WebSocket
-  // handshake. An edit before "connected" may not reach that browser.
-  await expect
-    .poll(() => hmrFrames.some((frame) => frame?.type === "connected"), {
-      timeout: 30_000,
-      message: "the forwarded app receives Vite's WebSocket handshake",
-    })
-    .toBe(true);
-  await app.evaluate(() => {
-    window.wlcHmrSentinel = "same document";
-  });
-  await run(
-    "printf '\\nbody { background: rgb(2, 97, 43) !important; }\\n' >> ~/workspace/react/src/style.css && printf 'WLC_%s\\n' CSS_WRITTEN",
-  );
-  await expect(page.locator("#terminal")).toContainText("WLC_CSS_WRITTEN");
-  await expect
-    .poll(
-      () =>
-        hmrFrames.some(
-          (frame) =>
-            frame?.type === "update" &&
-            frame.updates?.some(
-              ({ path, acceptedPath }) =>
-                path === "/src/style.css" || acceptedPath === "/src/style.css",
-            ),
-        ),
-      { timeout: 30_000, message: "Vite broadcasts the updated CSS module" },
-    )
-    .toBe(true);
-  await expect
-    .poll(
-      () =>
-        app
-          .locator("body")
-          .evaluate((el) => getComputedStyle(el).backgroundColor),
-      { timeout: 30_000 },
-    )
-    .toBe("rgb(2, 97, 43)");
-  expect(await app.evaluate(() => window.wlcHmrSentinel)).toBe("same document");
+  await expect(app.getByRole("heading")).toHaveText("First guest service");
   expect(
     (
       await request.get(url, { headers: { Origin: "http://example.org" } })
