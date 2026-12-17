@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+import { combinedDistro } from "./offline.js";
 import { access, readFile } from "node:fs/promises";
 import { createServer, type Socket } from "node:net";
 import { Duplex } from "node:stream";
@@ -52,7 +54,11 @@ async function main() {
   const git = await loadBundledGit(
     new URL("./browser-web/git-runtime/", import.meta.url),
   );
-  const distro = await fetchDistro("debian");
+  // This runner also runs directly in packaged guest probes. Resolve only
+  // against its own installation, never the workspace or the data directory.
+  const distro =
+    (await combinedDistro(fileURLToPath(new URL("../", import.meta.url)))) ??
+    (await fetchDistro("debian"));
   const kernel = await loadKernelModule(bundledKernelUrl, { smp: cpus > 1 });
   try {
     await access(disk);
