@@ -110,6 +110,8 @@ try {
   }
   for (const [name, title] of Object.entries({
     openFiles: "Open Debian Folder",
+    importGithub: "Import Public GitHub Snapshot",
+    publishGithub: "Publish Committed Snapshot Changes",
   })) {
     manifest.contributes.commands.push({
       command: "wasmLinuxContainers." + name,

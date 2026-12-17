@@ -101,7 +101,7 @@ async function run() {
 
 postMessage({ ready: true });
 
-import { files } from "./workspace.mjs";
+import { files, git } from "./workspace.mjs";
 let guest, session;
 let pending = Promise.resolve();
 const transfers = new Map();
@@ -138,7 +138,9 @@ function request(data) {
         offset += part.length;
       }
       if (offset !== bytes.length) throw Error("Incomplete upload");
-      const result = await files(guest, data, bytes, task.signal);
+      const result = ["initGit", "gitTree", "gitBlob"].includes(data.op)
+        ? await git(guest, data, task.signal)
+        : await files(guest, data, bytes, task.signal);
       if (result.data !== undefined) {
         const raw = Uint8Array.fromBase64(result.data);
         delete result.data;

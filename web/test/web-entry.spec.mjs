@@ -13,63 +13,72 @@ async function host(page) {
   );
   const code = await readFile(resolve(root, manifest.browser), "utf8");
   await page.goto("/linux.mjs");
-  await page.evaluate((source) => {
-    const commands = {};
-    window.errors = [];
-    window.closedCount = 0;
-    const vscode = {
-      workspace: {
-        isTrusted: true,
-        textDocuments: [],
-        registerFileSystemProvider(_, fs) {
-          window.fs = fs;
+  const github = await readFile(resolve(root, "out/github.js"), "utf8");
+  await page.evaluate(
+    ([source, github]) => {
+      const commands = {};
+      window.errors = [];
+      window.closedCount = 0;
+      const vscode = {
+        workspace: {
+          isTrusted: true,
+          textDocuments: [],
+          registerFileSystemProvider(_, fs) {
+            window.fs = fs;
+          },
         },
-      },
-      FileSystemError: new Proxy({}, { get: () => (s) => Error(s) }),
-      commands: {
-        registerCommand(id, fn) {
-          commands[id] = fn;
+        FileSystemError: new Proxy({}, { get: () => (s) => Error(s) }),
+        commands: {
+          registerCommand(id, fn) {
+            commands[id] = fn;
+          },
         },
-      },
-      // The packaged workspace test server already roots URLs at out/browser-web.
-      Uri: {
-        joinPath: (_root, ...parts) =>
-          new URL(parts.slice(2).join("/"), location.href),
-      },
-      EventEmitter: class {
-        event = (fn) => (this.listener = fn);
-        fire(data) {
-          this.listener?.(data);
+        // The packaged workspace test server already roots URLs at out/browser-web.
+        Uri: {
+          joinPath: (_root, ...parts) =>
+            new URL(parts.slice(2).join("/"), location.href),
+        },
+        EventEmitter: class {
+          event = (fn) => (this.listener = fn);
+          fire(data) {
+            this.listener?.(data);
+          }
+          dispose() {}
+        },
+        window: {
+          createOutputChannel: () => ({ appendLine() {} }),
+          showErrorMessage: (message) => window.errors.push(message),
+          createTerminal({ pty }) {
+            window.output = "";
+            window.pty = pty;
+            pty.onDidWrite((s) => (window.output += s));
+            pty.onDidClose(() => window.closedCount++);
+            let opened = false;
+            return {
+              show() {
+                if (!opened) pty.open();
+                opened = true;
+              },
+            };
+          },
+        },
+      };
+      const api = {};
+      new Function("exports", "require", source)(api, (id) => {
+        if (id === "./github.js") {
+          const mod = {};
+          new Function("exports", github)(mod);
+          return mod;
         }
-        dispose() {}
-      },
-      window: {
-        createOutputChannel: () => ({ appendLine() {} }),
-        showErrorMessage: (message) => window.errors.push(message),
-        createTerminal({ pty }) {
-          window.output = "";
-          window.pty = pty;
-          pty.onDidWrite((s) => (window.output += s));
-          pty.onDidClose(() => window.closedCount++);
-          let opened = false;
-          return {
-            show() {
-              if (!opened) pty.open();
-              opened = true;
-            },
-          };
-        },
-      },
-    };
-    const api = {};
-    new Function("exports", "require", source)(api, (id) => {
-      if (id !== "vscode") throw Error("Unexpected import " + id);
-      return vscode;
-    });
-    api.activate({ subscriptions: [] });
-    window.start = commands["wasmLinuxContainers.start"];
-    window.stopGuest = commands["wasmLinuxContainers.stop"];
-  }, code);
+        if (id !== "vscode") throw Error("Unexpected import " + id);
+        return vscode;
+      });
+      api.activate({ subscriptions: [] });
+      window.start = commands["wasmLinuxContainers.start"];
+      window.stopGuest = commands["wasmLinuxContainers.stop"];
+    },
+    [code, github],
+  );
 }
 
 test("web entry cancels startup, enforces the OPFS lock and restarts", async ({

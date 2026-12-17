@@ -236,6 +236,9 @@ class DebianTerminal implements v.Pseudoterminal {
 
 type Entry = v.FileStat & { mode: number; ino: number };
 type Result = {
+  entries: import("./github.js").BlobRef[];
+  commit: string;
+  content: string;
   bytes: Uint8Array;
   hash: string;
   created: boolean;
@@ -381,6 +384,7 @@ export function activate(context: v.ExtensionContext) {
     return active;
   };
   const fs = new LinuxFiles(start);
+  registerGit(context, fs, start);
   context.subscriptions.push(
     fs,
     v.workspace.registerFileSystemProvider("wlc", fs, {
@@ -411,4 +415,153 @@ export function activate(context: v.ExtensionContext) {
 
 export function deactivate() {
   return active?.close();
+}
+import {
+  difference,
+  github,
+  safePath,
+  validateTree,
+  type Target,
+} from "./github.js";
+
+async function project() {
+  const folder = await v.window.showInputBox({
+    prompt: "Debian folder name directly under ~/workspace",
+  });
+  if (!folder) return;
+  safePath(folder);
+  if (folder.includes("/")) throw Error("Select a direct child folder");
+  return folder;
+}
+function registerGit(
+  context: v.ExtensionContext,
+  fs: LinuxFiles,
+  start: () => DebianTerminal,
+) {
+  const key = (folder: string) => "github:" + folder;
+  context.subscriptions.push(
+    v.commands.registerCommand("wasmLinuxContainers.importGithub", async () => {
+      const repo = await v.window.showInputBox({
+        prompt: "Public GitHub snapshot (owner/repository)",
+      });
+      if (!repo) return;
+      const branch = await v.window.showInputBox({
+        prompt: "Branch",
+        value: "main",
+      });
+      if (!branch) return;
+      const folder = await project();
+      if (!folder) return;
+      const api = github({ repo, branch });
+      const base = await api.head(),
+        entries = await api.tree(base);
+      const root = v.Uri.parse("wlc:/").with({ path: "/" + folder });
+      const guest = start();
+      await fs.createDirectory(root);
+      await context.globalState.update(key(folder), undefined);
+      const dirs = new Set<string>();
+      await v.window.withProgress(
+        {
+          location: v.ProgressLocation.Notification,
+          title: "Importing " + repo + " @ " + base,
+          cancellable: true,
+        },
+        async (progress, token) => {
+          for (const e of entries) {
+            if (token.isCancellationRequested)
+              throw Error("Import stopped. Partial files remain in " + folder);
+            progress.report({
+              message: e.path,
+              increment: 100 / entries.length,
+            });
+            const parts = e.path.split("/");
+            parts.pop();
+            for (let i = 1; i <= parts.length; i++) {
+              const dir = parts.slice(0, i).join("/");
+              if (!dirs.has(dir)) {
+                await fs.createDirectory(v.Uri.joinPath(root, dir));
+                dirs.add(dir);
+              }
+            }
+            const bytes = await api.blob(e);
+            if (active !== guest) throw Error("Session changed");
+            await fs.writeFile(v.Uri.joinPath(root, e.path), bytes, {
+              create: true,
+              overwrite: false,
+              executable: e.mode === "100755",
+            });
+          }
+          await guest.request({ op: "initGit", folder, base });
+          await context.globalState.update(key(folder), {
+            repo,
+            branch,
+            base,
+            folder,
+          });
+        },
+      );
+    }),
+    v.commands.registerCommand(
+      "wasmLinuxContainers.publishGithub",
+      async () => {
+        const folder = await project();
+        if (!folder) return;
+        const target = context.globalState.get<Target>(key(folder));
+        if (!target)
+          throw Error("Import a snapshot into a new directory first");
+        if (
+          v.workspace.textDocuments.some(
+            (d) => d.isDirty && d.uri.scheme === "wlc",
+          )
+        )
+          throw Error("Save pending changes first");
+        const guest = start();
+        const local = await guest.request({ op: "gitTree", folder });
+        const after = validateTree(local.entries);
+        const before = await github(target).tree(target.base);
+        const diff = difference(before, after);
+        if (!diff.changed.length && !diff.removed.length)
+          throw Error("No committed changes");
+        const message = await v.window.showInputBox({
+          prompt: "GitHub commit message",
+        });
+        if (!message) return;
+        const detail = [
+          ...diff.changed.map((e) => "+/M " + e.mode + " " + e.path),
+          ...diff.removed.map((e) => "- " + e.path),
+        ].join("\n");
+        if (
+          (await v.window.showWarningMessage(
+            "Publish local HEAD " +
+              local.commit +
+              " to " +
+              target.repo +
+              " / " +
+              target.branch +
+              " from " +
+              target.base +
+              "?",
+            { modal: true, detail },
+            "Publish",
+          )) !== "Publish"
+        )
+          return;
+        const auth = await v.authentication.getSession(
+          "github",
+          ["public_repo"],
+          { createIfNone: true },
+        );
+        const base = await github(target, auth.accessToken).publish(
+          target.base,
+          diff,
+          message,
+          async (e) =>
+            (await guest.request({ op: "gitBlob", folder, sha: e.sha }))
+              .content,
+        );
+        await context.globalState.update(key(folder), { ...target, base });
+        void v.window.showInformationMessage("Published " + base);
+      },
+    ),
+  );
 }

@@ -149,3 +149,63 @@ export async function files(
     );
   return JSON.parse(result.stdout);
 }
+
+export async function git(vm, { op, folder, base, sha }, signal) {
+  validatePath("/" + folder);
+  if (folder.includes("/")) throw Error("Invalid folder");
+  const cwd = WORKSPACE + "/" + folder;
+  async function run(cmd, args) {
+    const result = await vm.exec(cmd, args, {
+      cwd,
+      signal,
+      maxBuffer: 6 * 1024 * 1024,
+    });
+    if (result.exitCode !== 0) throw Error("Local Git operation failed");
+    return result.stdout;
+  }
+  if ((await run("pwd", ["-P"])) !== cwd + "\n") throw Error("Invalid project");
+  const command = (...args) =>
+    run("/usr/bin/git", ["-c", "core.hooksPath=/dev/null", ...args]);
+  if (op === "initGit") {
+    await command("init", "-q");
+    await command("add", "-f", "--", ".");
+    await command(
+      "-c",
+      "user.name=Snapshot",
+      "-c",
+      "user.email=snapshot@localhost",
+      "commit",
+      "--allow-empty",
+      "-qm",
+      "Snapshot " + base,
+    );
+    return {};
+  }
+  if ((await command("rev-parse", "--show-toplevel")).trimEnd() !== cwd)
+    throw Error("Expected local repository");
+  if (op === "gitBlob") {
+    if (!/^[a-f0-9]{40}$/.test(sha)) throw Error("Invalid blob");
+    return {
+      content: await run("sh", [
+        "-ec",
+        'git cat-file blob "$1" | base64 -w0',
+        "git",
+        sha,
+      ]),
+    };
+  }
+  const commit = (await command("rev-parse", "HEAD")).trim();
+  const entries = (await command("ls-tree", "-rlz", commit))
+    .split("\0")
+    .filter(Boolean)
+    .map((line) => {
+      const [mode, , sha, size] = line.slice(0, line.indexOf("\t")).split(/ +/);
+      return {
+        mode,
+        sha,
+        size: Number(size),
+        path: line.slice(line.indexOf("\t") + 1),
+      };
+    });
+  return { commit, entries };
+}
