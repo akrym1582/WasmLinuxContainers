@@ -5,7 +5,7 @@ Invoke-WebRequest 'https://github.com/akrym1582/WasmLinuxContainers/releases/dow
 if ((Get-FileHash $baseline).Hash -ne '243fc9150e138bc4423f3bfbd99891d975c1043358db35cbc34b93c7e55cc992') { throw 'Unexpected release digest' }
 $originalPath = $env:PATH
 foreach ($vsix in @($baseline, $Candidate)) {
-  $dir = Join-Path $CodeRoot ([IO.Path]::GetFileNameWithoutExtension($vsix))
+  $dir = Join-Path $env:RUNNER_TEMP ([IO.Path]::GetFileNameWithoutExtension($vsix))
   $env:WLC_RUN = $dir
   $env:UNKERNEL_CACHE_DIR = "$dir/distro"
   New-Item -ItemType Directory -Path "$dir/profile/User","$dir/work","$dir/harness" | Out-Null
@@ -17,12 +17,24 @@ foreach ($vsix in @($baseline, $Candidate)) {
   if ($LASTEXITCODE) { throw "Failed installation" }
   $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
   $test = Join-Path $PSScriptRoot 'vscode-windows-host.cjs'
-  $argsList = @("--user-data-dir=$dir/profile","--extensions-dir=$dir/extensions","--extensionDevelopmentPath=$dir/harness","--extensionTestsPath=$test","--disable-workspace-trust","--skip-welcome","--skip-release-notes","--disable-gpu","--force-disable-user-env","$dir/work")
+  $argsList = @("--user-data-dir=$dir/profile","--extensions-dir=$dir/extensions","--extensionDevelopmentPath=$dir/harness","--extensionTestsPath=$test","--disable-workspace-trust","--skip-welcome","--skip-release-notes","--disable-gpu","--no-sandbox","--disable-updates","--skip-add-to-recently-opened","--force-disable-user-env","$dir/work")
   $app = Start-Process "$CodeRoot/Code.exe" -ArgumentList ($argsList | ForEach-Object { '"'+$_+'"' }) -PassThru
-  if (!$app.WaitForExit(210000)) { $app.Kill($true); throw 'VS Code timeout' }
+  for ($i=0; $i -lt 24 -and !$app.WaitForExit(5000); $i++) {
+    if (Test-Path "$dir/result.log") {
+      if (Select-String -Path "$dir/result.log" -Pattern 'PASS|FAIL' -Quiet) { $app.WaitForExit(5000); break }
+    } elseif ($i -gt 6) { break }
+  }
+  if (!$app.HasExited) {
+    Write-Host "VS Code still running"
+    $app.Kill($true)
+    $app.WaitForExit()
+  }
   $env:PATH = $originalPath
   Write-Host "$vsix exited $($app.ExitCode)"
   if (Test-Path "$dir/result.log") { Get-Content "$dir/result.log" }
-  Get-ChildItem "$dir/profile/logs" -Recurse -Filter '*Wasm Linux Containers.log' | Get-Content
+  Get-ChildItem "$dir/profile/logs" -Recurse -Include '*Wasm Linux Containers.log','main.log','renderer.log','exthost.log','ptyhost.log' | ForEach-Object {
+    Write-Host $_.Name
+    Get-Content $_.FullName -Tail 8
+  }
   if ($vsix -eq $Candidate -and ($app.ExitCode -or !(Select-String -Path "$dir/result.log" -SimpleMatch '["PASS"]' -Quiet))) { throw 'Windows Start Linux failed' }
 }

@@ -21,6 +21,7 @@ async function output(term, marker, seconds) {
   for (let i = 0; i < seconds; i++) {
     await delay(1000);
     if (term.exitStatus) break;
+    if (i === 0) log("reading terminal", marker);
     await command("workbench.action.terminal.selectAll");
     await command("workbench.action.terminal.copySelection");
     const text = await v.env.clipboard.readText();
@@ -38,6 +39,7 @@ async function output(term, marker, seconds) {
   return false;
 }
 exports.run = async () => {
+  log("test entry");
   try {
     const ext = v.extensions.getExtension("ymknr1582.wasm-linux-containers");
     assert(ext);
@@ -70,6 +72,7 @@ exports.run = async () => {
       file,
       `require("node:fs").writeFileSync(process.env.WLC_RUN+"/stdio.json",JSON.stringify({env:process.env.ELECTRON_RUN_AS_NODE,pid:process.pid,tty:[process.stdin.isTTY,process.stdout.isTTY,process.stderr.isTTY]}));console.log("WLC_STDOUT"); console.error("WLC_STDERR");process.stdin.resume();setTimeout(()=>process.exit(0),20000);`,
     );
+    log("starting stdio");
     const test = v.window.createTerminal({
       name: "stdio",
       shellPath: process.execPath,
@@ -78,7 +81,7 @@ exports.run = async () => {
       isTransient: true,
     });
     test.show();
-    log("stdio pid", await test.processId);
+    log("stdio pid", await Promise.race([test.processId, delay(5000)]));
     await output(test, "WLC_STDERR", 6);
     const report = join(root, "stdio.json");
     log("stdio", existsSync(report) && readFileSync(report, "utf8"));
@@ -86,14 +89,19 @@ exports.run = async () => {
     await delay(1000);
     assert(!existsSync(cache));
     for (const phase of ["cold", "warm"]) {
+      log(phase, "start");
       await command("wasmLinuxContainers.start");
       const term = v.window.terminals.find((t) =>
         t.name.startsWith("Debian ARM64"),
       );
       assert(term, "Start Linux did not create a terminal");
-      log(phase, "terminal pid", await term.processId);
+      log(
+        phase,
+        "terminal pid",
+        await Promise.race([term.processId, delay(5000)]),
+      );
       assert(
-        await output(term, "Welcome to Debian", 65),
+        await output(term, "Welcome to Debian", 35),
         "Debian banner missing",
       );
       term.sendText("echo WLC-$(uname -m); cat /work/input");
