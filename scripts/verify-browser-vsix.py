@@ -233,6 +233,8 @@ with ZipFile(package) as archive:
     for name in ("linux.mjs", "git-runtime.mjs", "vscode-worker.mjs", "vscode-image.mjs", "workspace.mjs", "compose.mjs", "guest-queue.mjs", "dotnet.mjs", "tool-pipe.mjs", "devcontainer-runtime.mjs", "devcontainer.mjs", "development.mjs", "preview-client.mjs", "vite-socket.mjs"):
         if archive.read("extension/out/browser-web/" + name) != (root / "web/src" / name).read_bytes():
             raise SystemExit("Web terminal module mismatch: " + name)
+    if {"language": "csharp"} not in manifest["contributes"].get("breakpoints", []) or not any(d.get("type") == "wlc-coreclr" for d in manifest["contributes"].get("debuggers", [])):
+        raise SystemExit("Missing guest debug adapter or C# breakpoints")
     commands = {command["command"] for command in manifest["contributes"]["commands"]}
     if missing_commands := required_commands - commands:
         raise SystemExit("Missing combined VSIX commands: " + ", ".join(sorted(missing_commands)))

@@ -44,3 +44,32 @@ test("missing nupkg and external catalogs fail closed", async (t) => {
   await assert.rejects(download(data), /Invalid NuGet/);
   assert.equal(request.mock.callCount(), 2);
 });
+test("guest launch waits for PostgreSQL and uses the refreshed Compose IP", async () => {
+  const { postgresAddress } = await import("../src/dotnet.mjs");
+  const hosts = { pg: "172.17.0.2" },
+    request = Promise.withResolvers(),
+    calls = [];
+  const vm = {
+    async exec(file, args) {
+      calls.push(args.at(-1));
+      return request.promise;
+    },
+  };
+  let running = false;
+  const wait = postgresAddress(vm, hosts, "pg").then((ip) => {
+    running = true;
+    return ip;
+  });
+  await Promise.resolve();
+  assert.equal(running, false);
+  request.resolve({ exitCode: 0 });
+  assert.equal(await wait, hosts.pg);
+  hosts.pg = "172.17.0.3";
+  assert.equal(await postgresAddress(vm, hosts, "pg"), hosts.pg);
+  assert.deepEqual(calls, ["172.17.0.2", "172.17.0.3"]);
+  await assert.rejects(postgresAddress(vm, hosts, "missing"), /Compose up/);
+  await assert.rejects(
+    postgresAddress({ exec: async () => ({ exitCode: 1 }) }, hosts, "pg"),
+    /did not respond/,
+  );
+});

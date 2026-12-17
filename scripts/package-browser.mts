@@ -92,6 +92,7 @@ try {
     await readFile(resolve(root, "package.json"), "utf8"),
   );
   manifest.browser = "./out/browser.js";
+  manifest.contributes.breakpoints = [{ language: "csharp" }];
   manifest.contributes.debuggers = [
     {
       type: "wlc-coreclr",

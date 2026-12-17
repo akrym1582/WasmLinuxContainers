@@ -327,6 +327,7 @@ export async function dotnet(vm, data, signal, hosts, api) {
         "-ec",
         `command -v dotnet || { echo 'Install the SDK'; exit 1; }
  /sbin/ldconfig -p | grep -q libssl.so || echo 'Check libssl3t64'
+ if ! /sbin/ldconfig -p | grep -q libicuuc && ! test -f "$LD_LIBRARY_PATH/libicuuc.so.76"; then echo 'Missing ICU. Use Import ICU for Debian ARM64.'; exit 1; fi
  dotnet --info && dotnet --list-sdks && dotnet --list-runtimes`,
       ],
       { env: dotnetEnv, signal },
@@ -396,6 +397,11 @@ export async function dotnet(vm, data, signal, hosts, api) {
       signal,
     );
     if (stat.type !== 1) throw Error("Build Debug with a portable PDB first");
+    if (file.endsWith(".pdb")) {
+      const magic = await vm.exec("head", ["-c", "4", file], { signal });
+      if (magic.exitCode !== 0 || magic.stdout !== "BSJB")
+        throw Error("Expected a Portable PDB next to TargetPath");
+    }
   }
   const port = data.port;
   if (!Number.isInteger(port) || port < 1024 || port > 65535)
@@ -406,22 +412,7 @@ export async function dotnet(vm, data, signal, hosts, api) {
     WLC_COMPOSE_HOSTS: JSON.stringify(hosts),
   };
   if (data.service) {
-    const ip = hosts[data.service];
-    if (!Object.hasOwn(hosts, data.service) || !/^\d+\.\d+\.\d+\.\d+$/.test(ip))
-      throw Error("Run Compose up for this project first");
-    const ready = await vm.exec(
-      "perl",
-      [
-        "-MIO::Socket::INET",
-        "-e",
-        'for(1..30){exit 0 if IO::Socket::INET->new(PeerAddr=>$ARGV[0],PeerPort=>5432,Proto=>"tcp",Timeout=>1);sleep 1}exit 1',
-        ip,
-      ],
-      { signal },
-    );
-    if (ready.exitCode !== 0)
-      throw Error("PostgreSQL port did not become ready");
-    env.PGHOST = ip;
+    env.PGHOST = await postgresAddress(vm, hosts, data.service, signal);
   }
   if (action === "target") return { dll, environment: env };
   await api.stop();
@@ -498,4 +489,35 @@ export function createTools(notify) {
       return {};
     },
   };
+}
+
+// Check the PostgreSQL SSLRequest response without transmitting credentials.
+// No connection is reused. Authentication and SQL remain application concerns.
+export async function postgresAddress(vm, hosts, service, signal) {
+  const ip = hosts[service];
+  if (!Object.hasOwn(hosts, service) || !/^\d+\.\d+\.\d+\.\d+$/.test(ip))
+    throw Error("Run Compose up for this project first");
+  const ready = await vm.exec(
+    "perl",
+    [
+      "-MIO::Socket::INET",
+      "-e",
+      `alarm 180;
+ for(1..90){
+  my $socket=IO::Socket::INET->new(PeerAddr=>$ARGV[0],PeerPort=>5432,Proto=>"tcp",Timeout=>1);
+  if ($socket) {
+    $socket->send(pack("NN",8,80877103));
+    my $answer;
+    exit 0 if $socket->read($answer,1) && $answer =~ /^[SN]$/;
+  }
+  sleep 1;
+ }
+ exit 1`,
+      ip,
+    ],
+    { signal },
+  );
+  if (ready.exitCode !== 0)
+    throw Error("PostgreSQL did not respond. Check service health and retry.");
+  return ip;
 }
