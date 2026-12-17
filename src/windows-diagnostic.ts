@@ -1,12 +1,35 @@
+const knownCode =
+  /^(?:EACCES|EPERM|EBUSY|ENOENT|EEXIST|ENOTDIR|ENOSPC|ENOMEM|EADDRINUSE|ETIMEDOUT|ECONNRESET|ENOTFOUND|ERR_MODULE_NOT_FOUND|MODULE_NOT_FOUND|EPIPE|ERR_STREAM_DESTROYED)$/;
+
+function suffix(code: unknown) {
+  return typeof code === "string" && knownCode.test(code)
+    ? " (" + code + ")"
+    : "";
+}
+
+export function windowsIoDetail(error: unknown) {
+  return error && typeof error === "object" && "code" in error
+    ? suffix(error.code)
+    : "";
+}
+
 // Never copy raw stderr into VS Code logs: it can include paths, URLs,
 // environment values, stack traces or guest-controlled text.
 export function windowsDiagnostic(stderr: string) {
   if (!stderr.trim()) return "標準エラー出力なし";
-  const code = stderr.match(
-    /\b(EACCES|EPERM|EBUSY|ENOENT|EEXIST|ENOTDIR|ENOSPC|ENOMEM|EADDRINUSE|ETIMEDOUT|ECONNRESET|ENOTFOUND|ERR_MODULE_NOT_FOUND|MODULE_NOT_FOUND)\b/,
-  )?.[1];
-  const detail = code ? " (" + code + ")" : "";
-  const host = stderr.slice(Math.max(0, stderr.lastIndexOf("[host] ")));
+  // Do not attach a previous warning's code to a later failure.
+  const lines = stderr.trimEnd().split(/[\r\n]+/);
+  const host =
+    lines
+      .reverse()
+      .find((line) =>
+        /^\[host\] |^\s*code: |^(?:\w*Error|Exception)[: []/.test(line),
+      ) ?? "";
+  const code = Array.from(
+    host.matchAll(/(?:^|: |\bcode: ['"])([A-Z_]+)(?=[:'", ]|$)/g),
+    (match) => match[1],
+  ).find((value) => knownCode.test(value));
+  const detail = suffix(code);
   if (host.startsWith("[host] --distro debian:")) {
     if (
       /cannot write the cache directory|no writable cache directory/.test(host)

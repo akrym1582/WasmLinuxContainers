@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { windowsDiagnostic } from "../out/windows-diagnostic.js";
+import {
+  windowsDiagnostic,
+  windowsIoDetail,
+} from "../out/windows-diagnostic.js";
 
 test("Windows startup diagnostics identify the failing step without logging user data", () => {
   const prefix = "[host] --distro debian: ";
@@ -27,4 +30,37 @@ test("Windows startup diagnostics identify the failing step without logging user
     assert(!result.includes("\x1b"));
   }
   assert.equal(windowsDiagnostic(""), "標準エラー出力なし");
+});
+
+test("Windows diagnostics only use a code from the selected failure line", () => {
+  const warning = "[host] warning: EACCES: PRIVATE\r\n";
+  const mount = "[host] --mount: PRIVATE is not a directory";
+  assert.equal(windowsDiagnostic(warning + mount), "/work 共有の確認失敗");
+  assert.equal(
+    windowsDiagnostic(
+      warning + "[host] boot failed: ENOMEM: PRIVATE\n    at PRIVATE",
+    ),
+    "仮想マシンの起動失敗 (ENOMEM)",
+  );
+  assert.equal(
+    windowsDiagnostic(
+      warning + "[host] --mount: C:\\ENOENT\\PRIVATE is not a directory",
+    ),
+    "/work 共有の確認失敗",
+  );
+});
+
+test("child and pipe exceptions disclose only exact allowlisted error codes", () => {
+  const error = new Error("spawn C:\\PRIVATE\\Code.exe failed");
+  assert.equal(windowsIoDetail(error), "");
+  assert.equal(windowsIoDetail("PRIVATE"), "");
+  for (const code of ["EPIPE", "ENOENT", "EACCES"]) {
+    assert.equal(
+      windowsIoDetail(Object.assign(error, { code, path: "PRIVATE" })),
+      " (" + code + ")",
+    );
+  }
+  for (const code of ["PRIVATE", "EPIPE\nPRIVATE", ["ENOENT"]]) {
+    assert.equal(windowsIoDetail({ code }), "");
+  }
 });
