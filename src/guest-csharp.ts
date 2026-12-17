@@ -1,0 +1,474 @@
+import * as v from "vscode";
+import type { DebianTerminal } from "./browser.js";
+import { guestFile, virtualFile, workspace } from "./tool-path.js";
+
+function channel(
+  guest: DebianTerminal,
+  tool: "dap" | "lsp",
+  path: string,
+  receive: (packet: unknown) => void,
+  end: () => void,
+) {
+  const processId = crypto.randomUUID();
+  let closed = false;
+  const request = (action: string, packet?: unknown) =>
+    guest.request({ op: "tool", tool, processId, path, action, packet });
+  const sub = guest.toolEvents.event((event) => {
+    if (event.processId && event.processId !== processId) return;
+    if (event.reason) {
+      dispose();
+      if (event.reason !== "Stopped")
+        void v.window.showWarningMessage(tool + " · " + event.reason);
+      return;
+    }
+    receive(event.packet);
+  });
+  function dispose() {
+    if (closed) return;
+    closed = true;
+    sub.dispose();
+    end();
+    if (!guest.closing) void request("close").catch(() => {});
+  }
+  return {
+    dispose,
+    open: () => request("open"),
+    async send(packet: unknown) {
+      if (closed) throw Error("Tool session closed");
+      try {
+        await request("write", packet);
+      } catch (e) {
+        dispose();
+        throw e;
+      }
+    },
+  };
+}
+
+type Point = { line: number; character: number };
+type Span = { start: Point; end: Point };
+type Location = { uri: string; range: Span };
+type Issue = { range: Span; message: string; severity?: number };
+type Rpc = {
+  method?: string;
+  id?: number;
+  result: unknown;
+  error?: { message: string };
+  params: {
+    uri: string;
+    diagnostics: Issue[];
+    version?: number;
+    items?: unknown[];
+  };
+};
+type Suggestion = {
+  label: string;
+  insertText?: string;
+  detail?: string;
+  kind?: number;
+};
+const range = ({ start: a, end: b }: Span) =>
+  new v.Range(a.line, a.character, b.line, b.character);
+function location(loc: Location) {
+  const path = loc.uri && virtualFile(loc.uri);
+  return path
+    ? [new v.Location(v.Uri.from({ scheme: "wlc", path }), range(loc.range))]
+    : [];
+}
+export async function languageSession(guest: DebianTerminal, path: string) {
+  const folder = path.slice(0, path.lastIndexOf("/") + 1);
+  const rootUri =
+    folder === "/" ? "file://" + workspace : guestFile(folder.slice(0, -1));
+  const selector = { scheme: "wlc", pattern: "**/*.cs" };
+  const docs = new Map<string, v.TextDocument>();
+  const diagnostics = v.languages.createDiagnosticCollection("Guest C#");
+  const all: v.Disposable[] = [diagnostics];
+  const pending = new Map<number, (result: unknown, error?: string) => void>();
+  let sequence = 0;
+  function publish(uri: string, issues: Issue[], version?: number) {
+    const doc = docs.get(uri);
+    if (!doc || version !== doc.version) return;
+    diagnostics.set(
+      doc.uri,
+      issues.map(
+        (i) =>
+          new v.Diagnostic(range(i.range), i.message, (i.severity ?? 1) - 1),
+      ),
+    );
+  }
+  const pipe = channel(
+    guest,
+    "lsp",
+    path,
+    (packet) => {
+      const m = packet as Rpc;
+      if (!m.method && m.id !== undefined)
+        pending.get(m.id)?.(m.result, m.error?.message);
+      else if (m.method === "textDocument/publishDiagnostics")
+        publish(m.params.uri, m.params.diagnostics, m.params.version);
+      else if (m.method && m.id !== undefined)
+        send({
+          id: m.id,
+          result:
+            m.method === "workspace/configuration"
+              ? m.params.items?.map(() => ({}))
+              : null,
+        });
+    },
+    () => {
+      for (const finish of pending.values())
+        finish(undefined, "Language server stopped");
+      for (const d of all) d.dispose();
+      docs.clear();
+    },
+  );
+  function send(packet: object) {
+    void pipe.send({ jsonrpc: "2.0", ...packet }).catch(() => {});
+  }
+  function call<T>(
+    method: string,
+    params: object,
+    token?: v.CancellationToken,
+  ) {
+    const id = ++sequence;
+    return new Promise<T | undefined>((resolve, reject) => {
+      const cancel = () => {
+        send({ method: "$/cancelRequest", params: { id } });
+        pending.get(id)?.(undefined);
+      };
+      const timer = setTimeout(cancel, 180000);
+      const listener = token?.onCancellationRequested(cancel);
+      pending.set(id, (value, error) => {
+        pending.delete(id);
+        clearTimeout(timer);
+        listener?.dispose();
+        if (error) reject(Error(error));
+        else resolve(value as T);
+      });
+      send({ id, method, params });
+    });
+  }
+  try {
+    await pipe.open();
+    const init = await call<{ capabilities: { diagnosticProvider?: object } }>(
+      "initialize",
+      {
+        processId: null,
+        rootUri,
+        workspaceFolders: [{ name: folder, uri: rootUri }],
+        capabilities: {
+          textDocument: {
+            diagnostic: {},
+            publishDiagnostics: { versionSupport: true },
+          },
+        },
+      },
+    );
+    if (!init) throw Error("C# initialization timed out");
+    send({ method: "initialized", params: {} });
+    const timers = new Map<string, ReturnType<typeof setTimeout>>();
+    all.push({
+      dispose() {
+        for (const timer of timers.values()) clearTimeout(timer);
+      },
+    });
+    function update(doc: v.TextDocument, kind: string) {
+      const u = doc.uri;
+      if (
+        u.scheme !== "wlc" ||
+        u.authority ||
+        u.query ||
+        u.fragment ||
+        !u.path.startsWith(folder) ||
+        !u.path.endsWith(".cs")
+      )
+        return;
+      const uri = guestFile(u.path),
+        version = doc.version;
+      if (kind === "didOpen") docs.set(uri, doc);
+      else if (!docs.has(uri)) return;
+      const textDocument =
+        kind === "didOpen"
+          ? { uri, version, languageId: "csharp", text: doc.getText() }
+          : kind === "didChange"
+            ? { uri, version }
+            : { uri };
+      send({
+        method: "textDocument/" + kind,
+        params: {
+          textDocument,
+          ...(kind === "didChange"
+            ? { contentChanges: [{ text: doc.getText() }] }
+            : {}),
+        },
+      });
+      clearTimeout(timers.get(uri));
+      if (kind === "didClose") {
+        docs.delete(uri);
+        diagnostics.delete(u);
+        timers.delete(uri);
+        return;
+      }
+      if (init?.capabilities.diagnosticProvider)
+        timers.set(
+          uri,
+          setTimeout(() => {
+            void call<{ items: Issue[] }>("textDocument/diagnostic", {
+              textDocument: { uri },
+            })
+              .then((r) => {
+                if (r?.items && docs.get(uri) === doc)
+                  publish(uri, r.items, version);
+              })
+              .catch(() => {});
+          }, 400),
+        );
+    }
+    function query<T>(
+      doc: v.TextDocument,
+      p: v.Position,
+      token: v.CancellationToken,
+      method: string,
+      extra: object = {},
+    ) {
+      const uri = guestFile(doc.uri.path),
+        version = doc.version;
+      if (docs.get(uri) !== doc) return;
+      return call<T>(
+        "textDocument/" + method,
+        {
+          textDocument: { uri },
+          position: { line: p.line, character: p.character },
+          ...extra,
+        },
+        token,
+      ).then((r) => (doc.version === version ? r : undefined));
+    }
+    all.push(
+      v.workspace.onDidOpenTextDocument((d) => update(d, "didOpen")),
+      v.workspace.onDidChangeTextDocument((e) => {
+        if (e.contentChanges.length) update(e.document, "didChange");
+      }),
+      v.workspace.onDidSaveTextDocument((d) => update(d, "didSave")),
+      v.workspace.onDidCloseTextDocument((d) => update(d, "didClose")),
+      v.languages.registerCompletionItemProvider(
+        selector,
+        {
+          async provideCompletionItems(doc, p, t) {
+            const r = await query<Suggestion[] | { items: Suggestion[] }>(
+              doc,
+              p,
+              t,
+              "completion",
+            );
+            return (Array.isArray(r) ? r : r?.items)?.map((s) => {
+              const item = new v.CompletionItem(s.label, (s.kind ?? 1) - 1);
+              item.detail = s.detail;
+              item.insertText = s.insertText ?? s.label;
+              return item;
+            });
+          },
+        },
+        ".",
+      ),
+      v.languages.registerDefinitionProvider(selector, {
+        async provideDefinition(doc, p, t) {
+          const r = await query<Location | Location[]>(doc, p, t, "definition");
+          return r ? (Array.isArray(r) ? r : [r]).flatMap(location) : undefined;
+        },
+      }),
+      v.languages.registerReferenceProvider(selector, {
+        async provideReferences(doc, p, context, t) {
+          return (
+            await query<Location[]>(doc, p, t, "references", { context })
+          )?.flatMap(location);
+        },
+      }),
+      v.languages.registerHoverProvider(selector, {
+        async provideHover(doc, p, t) {
+          type Mark = string | { value: string };
+          const r = await query<{ contents: Mark | Mark[] }>(
+            doc,
+            p,
+            t,
+            "hover",
+          );
+          if (!r) return;
+          return new v.Hover(
+            [r.contents]
+              .flat()
+              .map((x) =>
+                new v.MarkdownString().appendText(
+                  typeof x === "string" ? x : x.value,
+                ),
+              ),
+          );
+        },
+      }),
+    );
+    for (const doc of v.workspace.textDocuments) update(doc, "didOpen");
+    return pipe;
+  } catch (e) {
+    pipe.dispose();
+    throw e;
+  }
+}
+
+type Launch = {
+  guest: DebianTerminal;
+  path: string;
+  dll: string;
+  env: Record<string, string>;
+};
+type Message = {
+  seq: number;
+  type: string;
+  command?: string;
+  arguments?: Record<string, unknown>;
+  event?: string;
+};
+function adapter(launch: Launch, release: () => void): v.DebugAdapter {
+  const events = new v.EventEmitter<v.DebugProtocolMessage>();
+  let launched = false;
+  const pipe = channel(
+    launch.guest,
+    "dap",
+    launch.path,
+    (m) => {
+      const packet = m as Message;
+      if (packet.type === "request") return;
+      const mapped = JSON.parse(
+        JSON.stringify(packet, (k, value) => {
+          if (k !== "path" || typeof value !== "string") return value;
+          const path = virtualFile(value);
+          return path
+            ? v.Uri.from({ scheme: "wlc", path }).toString()
+            : undefined;
+        }),
+      );
+      events.fire(mapped);
+    },
+    () => {
+      release();
+      events.fire({ type: "event", event: "terminated", seq: 0 });
+      events.dispose();
+    },
+  );
+  const opened = pipe.open();
+  const allowed = new Set([
+    "initialize",
+    "launch",
+    "setBreakpoints",
+    "configurationDone",
+    "setExceptionBreakpoints",
+    "threads",
+    "stackTrace",
+    "scopes",
+    "variables",
+    "next",
+    "stepIn",
+    "stepOut",
+    "continue",
+    "pause",
+    "disconnect",
+    "cancel",
+    "terminate",
+    "exceptionInfo",
+  ]);
+  return {
+    onDidSendMessage: events.event,
+    dispose: pipe.dispose,
+    async handleMessage(input) {
+      const message = input as Message,
+        command = message.command,
+        args = { ...message.arguments };
+      try {
+        if (message.type !== "request" || !command || !allowed.has(command))
+          throw Error("Unsupported guest debugger request");
+        if (command === "initialize") {
+          args.pathFormat = "path";
+          args.supportsRunInTerminalRequest = false;
+        }
+        if (command === "launch") {
+          if (launched) throw Error("Already launched");
+          launched = true;
+          message.arguments = {
+            program: launch.dll,
+            cwd: workspace + launch.path.slice(0, launch.path.lastIndexOf("/")),
+            env: launch.env,
+            stopAtEntry: false,
+          };
+        } else {
+          if (command === "setBreakpoints") {
+            const source = args.source as { path: string };
+            const uri = v.Uri.parse(source.path, true);
+            if (
+              uri.scheme !== "wlc" ||
+              uri.authority ||
+              uri.query ||
+              uri.fragment ||
+              !uri.path.endsWith(".cs")
+            )
+              throw Error("Choose a Debian C# source");
+            guestFile(uri.path);
+            args.source = { path: workspace + uri.path };
+          }
+          if (command === "disconnect") args.terminateDebuggee = true;
+          message.arguments = args;
+        }
+        await opened;
+        await pipe.send(message);
+      } catch (error) {
+        events.fire({
+          type: "response",
+          request_seq: message.seq,
+          seq: 0,
+          success: false,
+          command,
+          message: String(error),
+        });
+        if (command === "initialize" || command === "launch") pipe.dispose();
+      }
+    },
+  };
+}
+
+export function registerDebugger(
+  context: v.ExtensionContext,
+  prepare: () => Promise<Launch | undefined>,
+) {
+  const type = "wlc-coreclr",
+    config = { name: "Debian .NET", type, request: "launch" };
+  let busy = false;
+  const release = () => {
+    busy = false;
+  };
+  context.subscriptions.push(
+    v.debug.registerDebugConfigurationProvider(
+      type,
+      { provideDebugConfigurations: () => [config] },
+      v.DebugConfigurationProviderTriggerKind.Dynamic,
+    ),
+    v.debug.registerDebugAdapterDescriptorFactory(type, {
+      async createDebugAdapterDescriptor(session) {
+        if (session.configuration.request !== "launch" || busy)
+          throw Error("Only one Debian launch is supported");
+        busy = true;
+        try {
+          const settings = await prepare();
+          if (!settings) throw new v.CancellationError();
+          return new v.DebugAdapterInlineImplementation(
+            adapter(settings, release),
+          );
+        } catch (e) {
+          release();
+          throw e;
+        }
+      },
+    }),
+  );
+  return {
+    active: () => busy,
+    start: () => v.debug.startDebugging(undefined, config),
+  };
+}

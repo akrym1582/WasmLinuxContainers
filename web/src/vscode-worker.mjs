@@ -7,6 +7,16 @@ import {
   shutdownLinux,
 } from "./linux.mjs";
 import { verifiedImage } from "./vscode-image.mjs";
+import {
+  dotnetEnv,
+  installAsset,
+  download,
+  dotnet,
+  createTools,
+} from "./dotnet.mjs";
+const tools = createTools((event) =>
+  postMessage({ kind: "tool", session, ...event }),
+);
 import { prepareGit } from "./git-runtime.mjs";
 
 const controller = new AbortController();
@@ -61,7 +71,7 @@ async function run() {
     });
     await prepareGit(vm, signal);
     signal.throwIfAborted();
-    shell = await openShell(vm, dimensions.columns, dimensions.rows);
+    shell = await openShell(vm, dimensions.columns, dimensions.rows, dotnetEnv);
     signal.throwIfAborted();
     guest = vm;
     postMessage({ running: true });
@@ -86,6 +96,7 @@ async function run() {
     postMessage({ stopping: true });
     shell = undefined;
     await queue.stop();
+    await tools.close();
     await server?.close().catch(() => {});
     for (const ws of sockets.values()) ws.close();
     if (engine.daemon) {
@@ -166,6 +177,20 @@ async function dispatch(data, bytes, signal) {
   const { op, folder, port, preview, socket } = data;
   const key = preview + ":" + socket;
   switch (op) {
+    case "tool":
+      return tools.request(guest, data);
+    case "dotnet": {
+      if (data.action === "stop") {
+        await tools.api.stop();
+        return {};
+      }
+      if (data.action === "download") {
+        const asset = await download(data, signal);
+        return installAsset(guest, data, asset, signal);
+      }
+      const hosts = folder ? engine.hosts?.get(await projectName(folder)) : {};
+      return dotnet(guest, data, signal, hosts ?? {}, tools.api);
+    }
     case "discard":
       if (upload?.id === data.upload) upload = undefined;
       return {};
@@ -261,7 +286,19 @@ let upload;
 async function loadArchive(data, bytes, signal) {
   if (data.offset === 0) {
     if (upload) throw Error("Another transfer is active");
-    upload = { id: data.upload, size: 0, parts: [] };
+    if (
+      data.total !== undefined &&
+      (!Number.isSafeInteger(data.total) ||
+        data.total < 1 ||
+        data.total > 268435456)
+    )
+      throw Error("Invalid transfer size");
+    upload = {
+      id: data.upload,
+      size: 0,
+      parts: [],
+      buffer: data.total ? new Uint8Array(data.total) : undefined,
+    };
   }
   if (
     !upload ||
@@ -270,16 +307,21 @@ async function loadArchive(data, bytes, signal) {
     upload.size + bytes.length > 268435456
   )
     throw Error("Invalid archive transfer");
-  upload.parts.push(bytes);
+  if (upload.buffer) upload.buffer.set(bytes, data.offset);
+  else upload.parts.push(bytes);
   upload.size += bytes.length;
   if (!data.last) return {};
-  const archive = new Uint8Array(upload.size);
+  if (upload.buffer && upload.size !== upload.buffer.length)
+    throw Error("Incomplete archive");
+  const archive = upload.buffer ?? new Uint8Array(upload.size);
   let offset = 0;
   for (const part of upload.parts) {
     archive.set(part, offset);
     offset += part.length;
   }
   upload = undefined;
+  if (!["plugin", "image"].includes(data.kindOfFile))
+    return installAsset(guest, data, archive, signal);
   const content = await install(
     guest,
     engine,

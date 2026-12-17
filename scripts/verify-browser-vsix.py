@@ -60,6 +60,7 @@ input_paths = {
 }
 root = Path(__file__).resolve().parent.parent
 required_commands = {
+    "wasmLinuxContainers.dotnet",
     "wasmLinuxContainers.start",
     "wasmLinuxContainers.startDocker",
     "wasmLinuxContainers.startDevContainer",
@@ -229,7 +230,7 @@ with ZipFile(package) as archive:
     manifest = json.loads(archive.read("extension/package.json"))
     if manifest.get("main") != "./out/extension.js" or manifest.get("browser") != "./out/browser.js":
         raise SystemExit("Expected desktop and web entry points in the same VSIX")
-    for name in ("linux.mjs", "git-runtime.mjs", "vscode-worker.mjs", "vscode-image.mjs", "workspace.mjs", "compose.mjs", "guest-queue.mjs", "devcontainer-runtime.mjs", "devcontainer.mjs", "development.mjs", "preview-client.mjs", "vite-socket.mjs"):
+    for name in ("linux.mjs", "git-runtime.mjs", "vscode-worker.mjs", "vscode-image.mjs", "workspace.mjs", "compose.mjs", "guest-queue.mjs", "dotnet.mjs", "tool-pipe.mjs", "devcontainer-runtime.mjs", "devcontainer.mjs", "development.mjs", "preview-client.mjs", "vite-socket.mjs"):
         if archive.read("extension/out/browser-web/" + name) != (root / "web/src" / name).read_bytes():
             raise SystemExit("Web terminal module mismatch: " + name)
     commands = {command["command"] for command in manifest["contributes"]["commands"]}

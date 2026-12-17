@@ -1,0 +1,264 @@
+import * as v from "vscode";
+import type { DebianTerminal } from "./browser.js";
+import { problem } from "./tool-path.js";
+import { languageSession, registerDebugger } from "./guest-csharp.js";
+
+type Project = { path: string; framework?: string; locked: boolean };
+export function registerDotnet(
+  context: v.ExtensionContext,
+  start: () => DebianTerminal,
+  upload: (guest: DebianTerminal, kind: string) => Promise<void>,
+) {
+  if (!v.languages || !v.debug) return;
+  const output = v.window.createOutputChannel("Guest .NET");
+  const diagnostics = v.languages.createDiagnosticCollection("Guest build");
+  let language: v.Disposable | undefined;
+  let selected = context.workspaceState.get<string>("guestProject");
+  const choose = async (
+    guest: DebianTerminal,
+    change = false,
+  ): Promise<Project | undefined> => {
+    const { paths } = await guest.request({ op: "dotnet", action: "scan" });
+    const candidates = paths.filter((p) => /\.(csproj|slnx?)$/.test(p));
+    if (!candidates.length)
+      throw Error("No C# project or solution under ~/workspace");
+    const path =
+      !change && selected && candidates.includes(selected)
+        ? selected
+        : await v.window.showQuickPick(candidates, {
+            title: "Select Debian project or solution",
+          });
+    if (!path) return;
+    const { frameworks } = await guest.request({
+      op: "dotnet",
+      action: "inspect",
+      path,
+    });
+    const key = "framework:" + path;
+    let framework = context.workspaceState.get<string>(key);
+    if (change || !framework || !frameworks.includes(framework)) {
+      framework =
+        frameworks.length > 1
+          ? await v.window.showQuickPick(frameworks, {
+              title: "Target framework",
+            })
+          : frameworks[0];
+      if (frameworks.length && !framework) return;
+      await context.workspaceState.update(key, framework);
+    }
+    selected = path;
+    await context.workspaceState.update("guestProject", path);
+    const folder = path.slice(0, path.lastIndexOf("/") + 1);
+    const locked = paths.some(
+      (p) => p.startsWith(folder) && p.endsWith("/packages.lock.json"),
+    );
+    output.appendLine(
+      [
+        path,
+        framework,
+        ...paths.filter(
+          (p) =>
+            p.endsWith("/global.json") && folder.startsWith(p.slice(0, -11)),
+        ),
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+    return { path, framework, locked };
+  };
+  async function execute(
+    guest: DebianTerminal,
+    action: string,
+    args: object = {},
+  ) {
+    return v.window.withProgress(
+      {
+        location: v.ProgressLocation.Notification,
+        title: "Debian .NET · " + action,
+        cancellable: true,
+      },
+      async (_, token) => {
+        const controller = new AbortController(),
+          subscription = token.onCancellationRequested(() =>
+            controller.abort(),
+          );
+        try {
+          const compile = ["restore", "build", "test"].includes(action);
+          if (compile) diagnostics.clear();
+          const r = await guest.request(
+            { op: "dotnet", action, ...args },
+            undefined,
+            controller.signal,
+          );
+          if (r.content) {
+            output.appendLine(r.content);
+            output.show(true);
+            if (compile) {
+              const seen = new Set<string>();
+              for (const line of r.content.split(/\r?\n/)) {
+                const p = problem(line.trimStart());
+                if (!p || seen.has(line)) continue;
+                seen.add(line);
+                const uri = v.Uri.from({ scheme: "wlc", path: p.path });
+                const d = new v.Diagnostic(
+                  new v.Range(p.line, p.column, p.line, p.column + 1),
+                  p.message,
+                  p.error
+                    ? v.DiagnosticSeverity.Error
+                    : v.DiagnosticSeverity.Warning,
+                );
+                diagnostics.set(uri, [...(diagnostics.get(uri) ?? []), d]);
+              }
+            }
+          }
+          if (r.code)
+            throw Error(
+              "Guest .NET " + action + " failed. See Guest .NET output.",
+            );
+          return r;
+        } finally {
+          subscription.dispose();
+        }
+      },
+    );
+  }
+  const confirm = async (path: string) =>
+    (await v.window.showWarningMessage(
+      "Allow trusted project code to run in Debian? " + path,
+      { modal: true },
+      "Continue",
+    )) === "Continue";
+  async function prepare(debug: boolean) {
+    const guest = start(),
+      project = await choose(guest);
+    if (!project || !(await confirm(project.path))) return;
+    if (!project.path.endsWith(".csproj"))
+      throw Error("Select an executable .csproj first");
+    const port = await v.window.showInputBox({
+      prompt: "Guest loopback port",
+      value: "5127",
+      validateInput: (x) =>
+        /^\d+$/.test(x) && +x >= 1024 && +x <= 65535
+          ? null
+          : "Choose 1024–65535",
+    });
+    if (!port) return;
+    const service = await v.window.showInputBox({
+      prompt: "Compose PostgreSQL service (blank for none)",
+    });
+    if (service === undefined) return;
+    const folder = service
+      ? await v.window.showInputBox({
+          prompt: "Compose project under ~/workspace",
+          value: project.path.split("/")[1],
+        })
+      : undefined;
+    if (service && !folder) return;
+    const dirty = () =>
+      v.workspace.textDocuments.some(
+        (d) => d.uri.scheme === "wlc" && d.isDirty,
+      );
+    if (dirty()) throw Error("Save Debian files before launch");
+    await execute(guest, "stop");
+    await execute(guest, "build", project);
+    if (dirty()) throw Error("Save edits and rebuild");
+    const result = await execute(guest, debug ? "target" : "run", {
+      ...project,
+      folder,
+      service,
+      port: Number(port),
+    });
+    return {
+      guest,
+      path: project.path,
+      dll: result.dll,
+      env: result.environment,
+    };
+  }
+  const debugging = registerDebugger(context, () => prepare(true));
+  context.subscriptions.push(
+    output,
+    diagnostics,
+    {
+      dispose() {
+        language?.dispose();
+      },
+    },
+    v.commands.registerCommand("wasmLinuxContainers.dotnet", async () => {
+      const action = await v.window.showQuickPick(
+        [
+          "info",
+          "Select project",
+          "Import SDK",
+          "Import ICU",
+          "Import LS",
+          "Import DBG",
+          "Import NuGet",
+          "Download SDK",
+          "Download NuGet",
+          "restore",
+          "build",
+          "test",
+          "run",
+          "stop",
+          "Start C#",
+          "Stop C#",
+          "Debug",
+        ],
+        { title: "Debian .NET · " + (selected ?? "select a trusted project") },
+      );
+      if (!action) return;
+      if (action === "Stop C#") {
+        language?.dispose();
+        language = undefined;
+        return;
+      }
+      const guest = start();
+      if (action.startsWith("Import "))
+        return upload(guest, action.slice(7).toLowerCase());
+      if (action.startsWith("Download ")) {
+        const kindOfFile = action.slice(9).toLowerCase();
+        let packageId, version;
+        if (kindOfFile === "nuget") {
+          packageId = await v.window.showInputBox({
+            prompt: "Public nuget.org package ID",
+          });
+          if (!packageId) return;
+          version = await v.window.showInputBox({
+            prompt: "Normalized package version",
+          });
+          if (!version) return;
+        } else if (
+          (
+            await execute(guest, "info").catch(() => undefined)
+          )?.content.includes("10.0.")
+        )
+          throw Error("SDK detected. Check Guest .NET output.");
+        return execute(guest, "download", { kindOfFile, packageId, version });
+      }
+      if (["stop", "info"].includes(action)) return execute(guest, action);
+      if (action === "Debug") return debugging.start();
+      if (action === "run") {
+        if (debugging.active()) throw Error("End debugging first");
+        return prepare(false);
+      }
+      const project = await choose(guest, action === "Select project");
+      if (
+        !project ||
+        action === "Select project" ||
+        !(await confirm(project.path))
+      )
+        return;
+      if (action === "Start C#") {
+        language?.dispose();
+        language = await languageSession(guest, project.path);
+        return;
+      }
+      await execute(guest, action, project);
+      if (action === "restore" && language) {
+        language.dispose();
+        language = await languageSession(guest, project.path);
+      }
+    }),
+  );
+}

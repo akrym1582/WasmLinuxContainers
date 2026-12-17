@@ -2,7 +2,12 @@ import * as v from "vscode";
 
 let active: DebianTerminal | undefined;
 
-class DebianTerminal implements v.Pseudoterminal {
+export class DebianTerminal implements v.Pseudoterminal {
+  readonly toolEvents = new v.EventEmitter<{
+    processId: string;
+    packet?: unknown;
+    reason?: string;
+  }>();
   readonly previewEvents = new v.EventEmitter<{ preview: string }>();
   private session = crypto.randomUUID();
   private sequence = 0;
@@ -51,7 +56,9 @@ class DebianTerminal implements v.Pseudoterminal {
             reason: "Request timed out. Check the file before retrying.",
           });
         },
-        ["restore", "compose"].includes(String(payload.op)) ? 900000 : 180000,
+        ["restore", "compose", "dotnet"].includes(String(payload.op))
+          ? 900000
+          : 180000,
       );
       this.listeners.set(id, (msg) => {
         if (msg.chunk) {
@@ -165,6 +172,10 @@ class DebianTerminal implements v.Pseudoterminal {
         this.finish("Cannot read a Debian worker message.");
       worker.onmessage = ({ data }) => {
         if (active !== this) return;
+        if (data.kind === "tool" && data.session === this.session) {
+          this.toolEvents.fire(data);
+          return;
+        }
         if (data.kind === "preview" && data.session === this.session) {
           this.previewEvents.fire(data);
           return;
@@ -245,6 +256,8 @@ class DebianTerminal implements v.Pseudoterminal {
     this.closed.fire();
     this.closed.dispose();
     this.output.dispose();
+    this.toolEvents.fire({ processId: "", reason: "Guest stopped" });
+    this.toolEvents.dispose();
     this.previewEvents.dispose();
     this.resolveDone();
   }
@@ -252,6 +265,11 @@ class DebianTerminal implements v.Pseudoterminal {
 
 type Entry = v.FileStat & { mode: number; ino: number };
 type Result = {
+  environment: Record<string, string>;
+  paths: string[];
+  frameworks: string[];
+  code: number;
+  dll: string;
   mime: string;
   status: number;
   entries: import("./github.js").BlobRef[];
@@ -424,6 +442,7 @@ export function activate(context: v.ExtensionContext) {
   });
   registerGit(context, fs, start);
   registerDevelopment(context, start, url);
+  registerDotnet(context, start, archivePanel);
   context.subscriptions.push(
     v.commands.registerCommand("wasmLinuxContainers.compose", () =>
       composeMenu(start),
@@ -813,13 +832,19 @@ function registerDevelopment(
   }
 }
 
-async function archivePanel(guest: DebianTerminal, kind: "plugin" | "image") {
+import { registerDotnet } from "./guest-dotnet.js";
+async function archivePanel(guest: DebianTerminal, kind: string) {
   const expected =
-    kind === "image"
+    kind === "nuget"
       ? await v.window.showInputBox({
-          prompt: "Trusted SHA-256 of the Linux ARM64 docker save tar",
+          prompt: "Trusted SHA-512 of this NuGet package (hex or base64)",
         })
-      : undefined;
+      : kind === "image"
+        ? await v.window.showInputBox({
+            prompt: "Trusted SHA-256 of the Linux ARM64 docker save tar",
+          })
+        : undefined;
+  if (kind === "nuget" && !expected) return;
   if (kind === "image" && !expected?.match(/^[a-f0-9]{64}$/)) return;
   const panel = v.window.createWebviewPanel(
     "wlc.load",
@@ -836,10 +861,16 @@ async function archivePanel(guest: DebianTerminal, kind: "plugin" | "image") {
   const prompt =
     kind === "plugin"
       ? "Select docker-compose-linux-aarch64 v2.39.4. The SHA-256 is pinned."
-      : "Select a trusted docker save tar (up to 256 MiB). Existing tags may be replaced.";
+      : kind !== "image"
+        ? "Select " +
+          kind +
+          " for the guest. Only verified archives are accepted."
+        : "Select a trusted docker save tar (up to 256 MiB). Existing tags may be replaced.";
+  const controller = new AbortController();
   let busy = false,
     done = false;
   panel.onDidDispose(() => {
+    if (!done) controller.abort();
     if (!done && active === guest && !guest.closing)
       void guest.request({ op: "discard", upload }).catch(() => {});
   });
@@ -857,9 +888,12 @@ async function archivePanel(guest: DebianTerminal, kind: "plugin" | "image") {
           kindOfFile: kind,
           expected,
           offset: msg.offset,
+          total: msg.total,
+          filename: msg.filename,
           last: msg.last,
         },
         msg.bytes,
+        controller.signal,
       );
       if (msg.last) {
         done = true;
@@ -878,7 +912,7 @@ async function archivePanel(guest: DebianTerminal, kind: "plugin" | "image") {
  let file,offset=0;
  async function send(){
  const bytes=new Uint8Array(await file.slice(offset,offset+1048576).arrayBuffer());
- api.postMessage({offset,bytes,last:offset+bytes.length===file.size});
+ api.postMessage({offset,bytes,total:file.size,filename:file.name,last:offset+bytes.length===file.size});
  offset+=bytes.length;
  document.querySelector("#status").textContent=offset===file.size?"Verifying and loading in Debian…":Math.floor(100*offset/file.size)+"%";
  }
