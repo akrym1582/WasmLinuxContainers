@@ -17,6 +17,7 @@ import {
   openShell,
   readSource,
   saveSource,
+  shutdownLinux,
 } from "./linux.mjs";
 import { prepareGit } from "./git-runtime.mjs";
 import { makePassivePreview, readGuestPreview } from "./preview.mjs";
@@ -137,7 +138,6 @@ const state = {
 };
 const failureMessage = (error) =>
   error instanceof Error ? error.message : String(error);
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function setStatus(text, error = false) {
   status.textContent = text;
@@ -513,18 +513,9 @@ async function stopSession() {
   cleanPreview(s);
   try {
     if (s.dev) await stopDevContainer(s.vm, s.dev);
-    if (!(await s.vm.sync({ timeout: 4_000 })))
-      s.failure = "The guest disk flush did not complete before shutdown.";
-    s.vm.write("sudo poweroff\n");
-    const halted = await Promise.race([
-      s.vm.exited,
-      sleep(8_000).then(() => null),
-    ]);
-    if (!halted && state.session === s) {
-      s.failure ??=
-        "Debian did not power off in time; it was stopped. Check your saved files on next start.";
-      await s.vm.stop();
-    }
+    await shutdownLinux(s.vm, (message) => {
+      s.failure ??= message;
+    });
   } catch (error) {
     s.failure = failureMessage(error);
     await s.vm.stop().catch(() => {});

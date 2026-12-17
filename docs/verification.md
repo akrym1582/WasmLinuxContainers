@@ -71,3 +71,38 @@ Extension CI の Run workflow で通常試験は mode を none、起動試験は
 Docker の自動試験は、初回インストールとイメージ取得に同意した場合に Extension CI で mode に docker を指定するか、ホストで `npm run probe:dev -- docker` を実行する。専用ディスクで空き、DNS、apt、Server バージョン、BusyBox の pull と実行、nginx の pull と起動を順に確認し、ホストの 127.0.0.1:18081 から nginx の応答本文を照合する。終了時に試験ディスクを削除する。
 
 [Windows の Docker 試験](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49716081612) は成功。初回の apt による事前導入では daemon 確認で停止した。標準ラッパーによるセットアップと Server 応答の再確認を使い、BusyBox の docker-ok と nginx の Welcome to nginx! を確認した。Docker のビルド、Compose、Buildx、再起動後のイメージ保持は未判定。
+
+## vscode.dev terminal (experimental)
+
+Use the combined VSIX from `npm run package:browser`. The smaller desktop
+development builds omit the browser assets. Verify the archive with
+`python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix`
+and extract it into an empty directory. Use that same archive for both
+desktop checks.
+
+1. Follow [Microsoft's web extension sideloading instructions](https://code.visualstudio.com/api/extension-guides/web-extensions#test-your-web-extension-in-vscode.dev).
+   Serve only the extracted `extension/` directory on loopback with trusted
+   HTTPS, JavaScript and Wasm MIME types, CORS for both the page and extension
+   host, and `Cross-Origin-Resource-Policy: cross-origin`. Expose
+   `Content-Range` to CORS. A request for `bytes=0-1` on
+   `out/browser-web/debian.erofs` must return 206 and `bytes 0-1/77791232`.
+2. In a disposable Chromium profile open https://vscode.dev, run
+   **Developer: Install Extension From Location…**, and enter the HTTPS root
+   containing package.json. Keep the source available for on-demand reads.
+   Allow access to this trusted local source if prompted.
+3. Run **Start Linux**, wait for the shell, then run
+   `uname -m; git --version; echo saved > marker`. Expect `aarch64`.
+   Resize the terminal, check `stty size`, run **Stop**, wait for the
+   terminal to close, start again and check `cat marker`. Use **Show Log**
+   for diagnostics. Stop before leaving the page or removing the test source.
+
+The guest runs locally without a network backend. The editor and asset
+downloads still require connectivity to their respective hosts. There is
+no editor folder mount, desktop relay, Docker integration or port forwarding
+in this entry point. External Git, Docker Hub, LAN and raw sockets are
+outside this check. JSPI, Web Workers, OPFS and Web Locks are required.
+Profiles blocking embedded site storage can deny access to the extension
+host. Startup then fails explicitly. Use a dedicated test profile according
+to local policy. The disk belongs to the browser profile and extension host
+origin and is shared across workspaces there. Changing origins or clearing
+site data can make files unavailable. Keep separate backups.

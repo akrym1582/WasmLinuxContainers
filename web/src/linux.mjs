@@ -1,7 +1,10 @@
 export const WORKSPACE = "/home/user/workspace";
 const MAX_SOURCE_BYTES = 512 * 1024;
 
-const BASE = new URL(import.meta.env.BASE_URL, location.href);
+// The web extension stages this module beside the pinned image without Vite.
+const BASE = import.meta.env
+  ? new URL(import.meta.env.BASE_URL, location.href)
+  : import.meta.url;
 export const asset = (path) => new URL(path, BASE);
 
 export function browserPrerequisite() {
@@ -135,4 +138,20 @@ export async function saveSource(vm, source, file = "index.html") {
 
 export function openShell(vm, cols, rows) {
   return vm.spawn("sh", ["-i"], { cwd: WORKSPACE, cols, rows });
+}
+
+export async function shutdownLinux(vm, warn) {
+  if (!(await vm.sync({ timeout: 4_000 })))
+    warn("The guest disk flush did not complete before shutdown.");
+  vm.write("sudo poweroff\n");
+  const halted = await Promise.race([
+    vm.exited,
+    new Promise((resolve) => setTimeout(resolve, 8_000)),
+  ]);
+  if (!halted) {
+    warn(
+      "Debian did not power off in time; it was stopped. Check your saved files on next start.",
+    );
+    await vm.stop();
+  }
 }

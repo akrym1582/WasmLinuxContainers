@@ -95,6 +95,8 @@ try {
   await mkdir(app);
   await mkdir(relay);
   await cp(dist, app, { recursive: true });
+  for (const name of ["linux.mjs", "git-runtime.mjs", "vscode-worker.mjs"])
+    await cp(resolve(root, "web/src", name), resolve(app, name));
   for (const file of ["server.mjs", "policy.mjs", "inbound.mjs"])
     await cp(resolve(root, "web/relay", file), resolve(relay, file));
   // The desktop project launcher imports the exact same JSONC parser the

@@ -20,6 +20,7 @@ required = {
     "extension/out/browser-provenance.json",
     "extension/out/browser-web/devcontainer/notices/packages.tsv",
     "extension/out/extension.js",
+    "extension/out/browser.js",
     "extension/out/browser-workspace.mjs",
     "extension/out/docker-terminal.mjs",
     "extension/guest/setup-docker.sh",
@@ -209,6 +210,11 @@ with ZipFile(package) as archive:
     if seen_git_debs != set(expected_git_debs):
         raise SystemExit("Combined VSIX lacks locked Git .deb members")
     manifest = json.loads(archive.read("extension/package.json"))
+    if manifest.get("main") != "./out/extension.js" or manifest.get("browser") != "./out/browser.js":
+        raise SystemExit("Expected desktop and web entry points in the same VSIX")
+    for name in ("linux.mjs", "git-runtime.mjs", "vscode-worker.mjs"):
+        if archive.read("extension/out/browser-web/" + name) != (root / "web/src" / name).read_bytes():
+            raise SystemExit("Web terminal module mismatch: " + name)
     commands = {command["command"] for command in manifest["contributes"]["commands"]}
     if missing_commands := required_commands - commands:
         raise SystemExit("Missing combined VSIX commands: " + ", ".join(sorted(missing_commands)))

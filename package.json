@@ -62,6 +62,7 @@
     "terminal",
     "unkernel"
   ],
+  "browser": "./out/browser.js",
   "main": "./out/extension.js",
   "extensionKind": [
     "ui"
@@ -71,7 +72,8 @@
       "supported": false
     },
     "virtualWorkspaces": {
-      "supported": false
+      "supported": "limited",
+      "description": "The web terminal uses browser storage. Desktop commands require a local folder."
     }
   },
   "contributes": {
@@ -79,7 +81,8 @@
       {
         "title": "Open Browser Workspace",
         "category": "Wasm Linux Containers",
-        "command": "wasmLinuxContainers.openBrowserWorkspace"
+        "command": "wasmLinuxContainers.openBrowserWorkspace",
+        "enablement": "!isWeb"
       },
       {
         "title": "Start Linux",
@@ -87,17 +90,20 @@
       },
       {
         "title": "Start Linux (Choose Options)",
-        "command": "wasmLinuxContainers.startWithOptions"
+        "command": "wasmLinuxContainers.startWithOptions",
+        "enablement": "!isWeb"
       },
       {
         "title": "Start Linux with Docker",
         "category": "Wasm Linux Containers",
-        "command": "wasmLinuxContainers.startDocker"
+        "command": "wasmLinuxContainers.startDocker",
+        "enablement": "!isWeb"
       },
       {
         "title": "Start Linux with Dev Container",
         "category": "Wasm Linux Containers",
-        "command": "wasmLinuxContainers.startDevContainer"
+        "command": "wasmLinuxContainers.startDevContainer",
+        "enablement": "!isWeb"
       },
       {
         "title": "Stop",
