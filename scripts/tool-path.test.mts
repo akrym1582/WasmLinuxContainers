@@ -163,6 +163,7 @@ test("only selected DLL launches and only virtual C# breakpoints reach the adapt
     hooks.factory.createDebugAdapterDescriptor({ configuration: { request } });
   await assert.rejects(create("attach"));
   const { adapter } = await create("launch");
+  assert.equal(guest.debugging, true);
   await assert.rejects(create("launch"));
   const send = (command, args) =>
     adapter.handleMessage({
@@ -186,4 +187,5 @@ test("only selected DLL launches and only virtual C# breakpoints reach the adapt
   await send("attach", {});
   assert.equal(shown.filter((x) => x.success === false).length, 2);
   adapter.dispose();
+  assert.equal(guest.debugging, false);
 });

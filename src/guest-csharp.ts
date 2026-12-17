@@ -376,11 +376,13 @@ function adapter(launch: Launch, release: () => void): v.DebugAdapter {
       events.fire(mapped);
     },
     () => {
+      launch.guest.debugging = false;
       release();
       events.fire({ type: "event", event: "terminated", seq: 0 });
       events.dispose();
     },
   );
+  launch.guest.debugging = true;
   const opened = pipe.open();
   const allowed = new Set([
     "initialize",

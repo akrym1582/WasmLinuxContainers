@@ -3,6 +3,7 @@ import * as v from "vscode";
 let active: DebianTerminal | undefined;
 
 export class DebianTerminal implements v.Pseudoterminal {
+  debugging = false;
   readonly toolEvents = new v.EventEmitter<{
     processId: string;
     packet?: unknown;
@@ -58,7 +59,8 @@ export class DebianTerminal implements v.Pseudoterminal {
         },
         payload.op === "dotnet"
           ? 3600000
-          : ["restore", "compose"].includes(String(payload.op))
+          : (this.debugging && payload.op === "http") ||
+              ["restore", "compose"].includes(String(payload.op))
             ? 900000
             : 180000,
       );
