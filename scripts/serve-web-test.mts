@@ -36,10 +36,11 @@ createServer(
     }
     response.setHeader("Access-Control-Allow-Origin", origin);
     response.setHeader("Access-Control-Allow-Headers", "*");
-    response.setHeader(
-      "Access-Control-Expose-Headers",
-      "Content-Range, Accept-Ranges, Content-Length",
-    );
+    if (!process.argv.includes("--gallery-headers"))
+      response.setHeader(
+        "Access-Control-Expose-Headers",
+        "Content-Range, Accept-Ranges, Content-Length",
+      );
     response.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
     response.setHeader("Cache-Control", "no-store");
     if (request.method === "OPTIONS") return response.writeHead(204).end();

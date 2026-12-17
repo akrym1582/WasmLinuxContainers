@@ -136,3 +136,63 @@ the lock conflict when both tabs share the extension host origin. Stop the
 first guest, retry in the second tab and read the marker. Reopen the profile
 and check the marker again. Capture the terminal output and any storage
 errors separately from the offline harness results.
+
+### Gallery range behavior
+
+Repeat the hosted check with `--gallery-headers` appended to the test server
+command. This keeps the trusted HTTPS source cross-origin and omits
+`Access-Control-Expose-Headers`, as observed for the published 0.0.3
+`vscode-unpkg.net` image in Chromium. Inspect the network requests and
+**Show Log**. A 206 response to the two-byte probe with no readable
+`Content-Range` triggers one full GET per boot from the same extension
+directory. Expect a 200 response, exactly 77,791,232 decoded bytes and SHA-256
+`15c80aff5089bf6cbcd82964bcecafa1bea5086aa526170bcbd4974b947cdf78`.
+An incorrect visible range or failed digest stops startup. When headers
+are exposed the SDK still reads ranges directly.
+
+The fallback holds a 74.2 MiB image in the extension's dedicated worker
+until termination. Hash verification needs temporary memory as well.
+The worker gives unkernel a read-only BaseDisk over verified bytes because
+the hosted worker refused Blob URL fetches. OPFS stores guest changes.
+The desktop-launched workspace still requires readable byte ranges.
+
+For an independent public-asset probe, run this in a disposable vscode.dev
+tab's developer console. Check the raw header in Network and compare the
+JavaScript result. This checks asset delivery only. A sideload test does
+not establish installation from Marketplace.
+
+```js
+const imageURL =
+  "https://ymknr1582.vscode-unpkg.net/ymknr1582/wasm-linux-containers/0.0.3/extension/out/browser-web/debian.erofs";
+const probe = await fetch(imageURL, {
+  headers: { Range: "bytes=0-1" },
+  credentials: "omit",
+  redirect: "error",
+});
+console.log(probe.status, probe.headers.get("content-range"));
+await probe.body?.cancel();
+```
+
+### Combined package review
+
+For this web entry change, compare the candidate ZIP inventory and contents
+against the reviewed v0.0.2 combined VSIX. The staging script is the only
+changed input in the redistribution digest map. The added terminal and
+worker modules are repository code under the existing license. The npm
+payload, runtime files and notices, Git and Docker archives, Debian image,
+and their source inventories are unchanged. The Vite bundle includes the
+updated workspace code. No new dependencies or third-party source inputs
+were added.
+
+In a fresh checkout with prepared assets, check the ordinary package with
+the default verifier first. To check the release form without publishing,
+run the production gate and packaging steps below. The generated notice
+must be the only file under `extension/release/`. The production receipt
+gate additionally checks its exact contents against the generated file.
+
+```sh
+python3 scripts/browser-release-gate.py prepare --source "$PWD" --revision "$(git rev-parse HEAD)"
+npm run package:browser -- --with-source-notice
+python3 scripts/normalize-vsix.py wasm-linux-containers-browser.vsix
+python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix --with-source-notice
+```

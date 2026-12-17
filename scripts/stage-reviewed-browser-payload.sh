@@ -21,9 +21,9 @@ npm run prepare:devcontainer --prefix web
 npm run build --prefix web
 npm run format:check
 npm run lint
-npm run package:browser
+npm run package:browser -- --with-source-notice
 python3 scripts/normalize-vsix.py wasm-linux-containers-browser.vsix
-python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix
+python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix --with-source-notice
 mv wasm-linux-containers-browser.vsix "$payload/wasm-linux-containers-browser-$version.vsix"
 
 python3 scripts/audit-debian-sources.py fetch \

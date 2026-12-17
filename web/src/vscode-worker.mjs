@@ -6,6 +6,7 @@ import {
   openShell,
   shutdownLinux,
 } from "./linux.mjs";
+import { verifiedImage } from "./vscode-image.mjs";
 import { prepareGit } from "./git-runtime.mjs";
 
 const controller = new AbortController();
@@ -40,7 +41,10 @@ async function run() {
     signal.throwIfAborted();
     vm = await bootLinux(
       ({ stage }) => postMessage({ stage }),
-      AbortSignal.any([signal, AbortSignal.timeout(90000)]),
+      AbortSignal.any([signal, AbortSignal.timeout(120000)]),
+      undefined,
+      undefined,
+      verifiedImage,
     );
     signal.throwIfAborted();
     const arch = await initializeWorkspace(vm);

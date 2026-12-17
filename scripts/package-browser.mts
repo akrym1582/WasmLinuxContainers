@@ -4,6 +4,7 @@ import { createReadStream } from "node:fs";
 import {
   cp,
   mkdir,
+  lstat,
   mkdtemp,
   readFile,
   readdir,
@@ -123,13 +124,30 @@ try {
     "node_modules",
   ])
     await cp(resolve(root, name), resolve(stage, name), { recursive: true });
+  // Only the release workflow requests the gate-generated source notice.
+  // Never copy the release directory or its review controls.
+  if (process.argv.includes("--with-source-notice")) {
+    const notice = "release/CORRESPONDING-SOURCE.md";
+    const file = resolve(root, notice);
+    if (
+      !(await lstat(resolve(root, "release"))).isDirectory() ||
+      !(await lstat(file)).isFile()
+    )
+      throw Error("Expected a regular generated source notice.");
+    await cp(file, resolve(stage, notice));
+  }
   const app = resolve(stage, "out/browser-web");
   const relay = resolve(stage, "out/browser-relay");
   const provenance = resolve(stage, "out/browser-provenance.json");
   await mkdir(app);
   await mkdir(relay);
   await cp(dist, app, { recursive: true });
-  for (const name of ["linux.mjs", "git-runtime.mjs", "vscode-worker.mjs"])
+  for (const name of [
+    "linux.mjs",
+    "git-runtime.mjs",
+    "vscode-worker.mjs",
+    "vscode-image.mjs",
+  ])
     await cp(resolve(root, "web/src", name), resolve(app, name));
   for (const file of ["server.mjs", "policy.mjs", "inbound.mjs"])
     await cp(resolve(root, "web/relay", file), resolve(relay, file));

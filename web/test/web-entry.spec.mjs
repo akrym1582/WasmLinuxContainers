@@ -167,3 +167,97 @@ test("a silent worker cannot strand startup or Stop", async ({ page }) => {
     expect.stringContaining("Shutdown timed out"),
   ]);
 });
+
+test("hidden range headers use one pinned download per boot and retain OPFS", async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  await host(page);
+  const requests = [];
+  await page.route("**/debian.erofs*", async (route) => {
+    const range = route.request().headers().range;
+    requests.push(range);
+    if (!range) return route.continue();
+    const response = await route.fetch();
+    const headers = response.headers();
+    delete headers["content-range"];
+    await route.fulfill({ status: 206, headers, body: await response.body() });
+  });
+  for (const command of ["echo pinned > marker; cat marker", "cat marker"]) {
+    await page.evaluate(() => window.start());
+    await page.waitForFunction(
+      () => window.output.includes("$ ") || window.errors.length,
+      null,
+      { timeout: 75000 },
+    );
+    expect(await page.evaluate(() => window.errors)).toEqual([]);
+    await page.evaluate(
+      (command) => window.pty.handleInput(command + "\r"),
+      command,
+    );
+    await page.waitForFunction(() => /\npinned\r?\n/.test(window.output));
+    await page.evaluate(() => window.stopGuest());
+  }
+  expect(requests).toEqual(["bytes=0-1", undefined, "bytes=0-1", undefined]);
+  expect(await page.evaluate(() => window.errors)).toEqual([]);
+});
+
+test("the web image fallback rejects a bad range, truncation, overflow and corruption", async ({
+  page,
+}) => {
+  await host(page);
+  // Keep invalid test inputs inside the browser. None should reach createKernel.
+  const result = await page.evaluate(async () => {
+    const { verifiedImage } = await import("/vscode-image.mjs");
+    const { bootLinux } = await import("/linux.mjs");
+    const size = 77_791_232;
+    const errors = [];
+    const signal = new AbortController().signal;
+    const original = window.fetch;
+    try {
+      window.fetch = async () =>
+        new Response("xx", {
+          status: 206,
+          headers: { "Content-Range": "bytes 0-1/42" },
+        });
+      try {
+        await bootLinux(
+          () => {},
+          signal,
+          undefined,
+          undefined,
+          () => {
+            throw Error("unexpected fallback");
+          },
+        );
+      } catch (e) {
+        errors.push(e.message);
+      }
+      for (const length of [2, size + 1, size]) {
+        window.fetch = async (url, opts) => {
+          if (
+            url.href !== location.origin + "/debian.erofs" ||
+            opts.redirect !== "error" ||
+            opts.credentials !== "omit"
+          )
+            throw Error("unsafe fetch");
+          return new Response(new Uint8Array(length));
+        };
+        try {
+          await verifiedImage(signal);
+        } catch (e) {
+          errors.push(e.message);
+        }
+      }
+    } finally {
+      window.fetch = original;
+    }
+    return errors;
+  });
+  expect(result).toEqual([
+    expect.stringContaining("range requests are disabled"),
+    expect.stringContaining("Incomplete"),
+    expect.stringContaining("exceeds"),
+    expect.stringContaining("SHA-256"),
+  ]);
+});

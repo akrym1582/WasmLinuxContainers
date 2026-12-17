@@ -9,7 +9,7 @@
     "package.json": "c09190bd607493fbc853f18e127ffdea189943c9270e7ab8e8efc4c86a21f288",
     "release/CORRESPONDING-SOURCE.template.md": "c61bf6b557f95ee1422ef2253f2d0c834206e3fb379f16c4cb3adfd1c518df15",
     "release/browser-source-inputs.json": "7532e237acbf51333311abb1dcc81ef236b11ac0c23413e027e167cb70b958a4",
-    "scripts/package-browser.mts": "0808bc15655b02546a43d2e99df17fe84205c8d73816e8152a42d912e594f468",
+    "scripts/package-browser.mts": "b744a2a92a22837d153debb8ee1d25a8e3b8b63a6a6c332173200de190489c67",
     "web/git-debs.lock": "1d1c92965e07eb7418b1920973e09f61df3945798e7e47597958e2d5cdfb4d52",
     "web/licenses": "94da8677ba92653532acb78855d734be9017a86873e90ee519175228d8e72783",
     "web/package-lock.json": "9710afd9026a08397d047d9a317363c82c34ab86dfd2c4bc206293ca38bcf960",
