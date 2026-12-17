@@ -50,7 +50,8 @@ exports.run = async () => {
       process.versions.electron,
       ext.extensionPath,
     );
-    assert.equal(spawnSync("node", ["--version"]).error?.code, "ENOENT");
+    if (process.env.WLC_MODE === "fresh")
+      assert.equal(spawnSync("node", ["--version"]).error?.code, "ENOENT");
     const env = { ELECTRON_RUN_AS_NODE: "1", NODE_OPTIONS: null };
     const probe = spawnSync(
       process.execPath,
@@ -91,7 +92,29 @@ exports.run = async () => {
       test.dispose();
       await delay(1000);
     }
-    assert(!existsSync(cache));
+    assert.equal(ext.packageJSON.version, "0.0.6");
+    if (process.env.WLC_MODE === "blocked") {
+      const cli = join(ext.extensionPath, "node_modules/unkernel/dist/cli.mjs");
+      const r = spawnSync(process.execPath, [cli, "--distro", "debian"], {
+        cwd: ext.extensionPath,
+        env: { ...process.env, ...env, NODE_OPTIONS: "" },
+        encoding: "utf8",
+        timeout: 15000,
+      });
+      log("control", r.status, r.stderr);
+      await command("wasmLinuxContainers.start");
+      const term = v.window.terminals.find((t) =>
+        t.name.startsWith("Debian ARM64"),
+      );
+      assert(term);
+      for (let i = 0; i < 100 && !term.exitStatus; i++) await delay(100);
+      log("blocked", term.exitStatus);
+      assert.equal(term.exitStatus?.code, 1);
+      await delay(1000);
+      log("PASS");
+      return;
+    }
+    assert.equal(existsSync(cache), process.env.WLC_MODE !== "fresh");
     for (const phase of ["cold", "warm"]) {
       log(phase, "start");
       await command("wasmLinuxContainers.start");
@@ -112,6 +135,8 @@ exports.run = async () => {
       term.sendText("cat /work/input && echo WLC-$(uname -m)");
       assert(await output(term, "WLC-aarch64", 15));
       assert((await v.env.clipboard.readText()).includes("shared-content"));
+      term.sendText("test ! -e ~/upgrade-marker && echo temp-$(uname -m)");
+      assert(await output(term, "temp-aarch64", 8));
       term.sendText("sudo poweroff");
       for (let i = 0; i < 120 && !term.exitStatus; i++) await delay(200);
       log("poweroff", term.exitStatus);
