@@ -10,7 +10,7 @@ on:
         default: verify
         options:
           - verify
-          - publish-marketplace-v0.0.5
+          - publish-marketplace-v0.0.6
 
 permissions:
   contents: read
@@ -63,7 +63,7 @@ jobs:
   validate-release:
     if: &marketplace >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.operation == 'publish-marketplace-v0.0.5' &&
+      inputs.operation == 'publish-marketplace-v0.0.6' &&
       github.repository == 'akrym1582/WasmLinuxContainers' &&
       github.repository_id == '1498510193' &&
       github.repository_owner_id == '37012399' &&
@@ -76,21 +76,21 @@ jobs:
         with:
           persist-credentials: false
       - &validate
-        name: Check public GitHub release against the pinned v0.0.5 receipt
+        name: Check public GitHub release against the pinned v0.0.6 receipt
         shell: bash
         run: |
           set -euo pipefail
           repo=https://github.com/akrym1582/WasmLinuxContainers
-          tag=$(git ls-remote --exit-code "$repo.git" refs/tags/v0.0.5 | cut -f1)
+          tag=$(git ls-remote --exit-code "$repo.git" refs/tags/v0.0.6 | cut -f1)
           test "$tag" = "$GITHUB_SHA"
           gate=scripts/browser-release-gate.py
-          test "$(python3 "$gate" prepare --source . --revision "$GITHUB_SHA")" = 0.0.5
+          test "$(python3 "$gate" prepare --source . --revision "$GITHUB_SHA")" = 0.0.6
 
           mkdir payload
-          for file in browser-0.0.5.vsix debian-sources-0.0.5.tar.gz other-sources-0.0.5.tar.gz; do
+          for file in browser-0.0.6.vsix debian-sources-0.0.6.tar.gz other-sources-0.0.6.tar.gz; do
             name="wasm-linux-containers-$file"
             curl --proto '=https' -fsSL --retry 3 --max-filesize 554000000 \
-              -o "payload/$name" "$repo/releases/download/v0.0.5/$name"
+              -o "payload/$name" "$repo/releases/download/v0.0.6/$name"
           done
           python3 "$gate" receipt --source . --revision "$GITHUB_SHA" --out payload
 
@@ -99,7 +99,7 @@ jobs:
     if: *marketplace
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    concurrency: marketplace-v0.0.5
+    concurrency: marketplace-v0.0.6
     permissions:
       contents: read
       id-token: write
@@ -116,4 +116,4 @@ jobs:
       # Recheck the actual bytes here so no workflow artifact or rebuild is trusted.
       - *validate
       - name: Publish the stable GitHub release via Trusted Publishing
-        run: node_modules/.bin/vsce publish --oidc --packagePath payload/wasm-linux-containers-browser-0.0.5.vsix
+        run: node_modules/.bin/vsce publish --oidc --packagePath payload/wasm-linux-containers-browser-0.0.6.vsix

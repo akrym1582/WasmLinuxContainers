@@ -12,9 +12,9 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 
 ## インストール
 
-デスクトップ版 VS Code 1.96 以上または [vscode.dev](https://vscode.dev/) の Marketplace から **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.5 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.5/wasm-linux-containers-browser-0.0.5.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。
+デスクトップ版 VS Code 1.96 以上または [vscode.dev](https://vscode.dev/) の Marketplace から **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.6 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.6/wasm-linux-containers-browser-0.0.6.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。
 
-**v0.0.5 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.5/wasm-linux-containers-debian-sources-0.0.5.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.5/wasm-linux-containers-other-sources-0.0.5.tar.gz) はログイン不要でダウンロードできます。[v0.0.5 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.5) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.5) に従って拡張機能と同梱物をビルドしてください。
+**v0.0.6 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.6/wasm-linux-containers-debian-sources-0.0.6.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.6/wasm-linux-containers-other-sources-0.0.6.tar.gz) はログイン不要でダウンロードできます。[v0.0.6 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.6) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.6) に従って拡張機能と同梱物をビルドしてください。
 
 ### vscode.dev での開発（試験提供）
 
@@ -24,9 +24,11 @@ WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡
 - 信頼するプロジェクトで **Restore Guest npm Dependencies** を実行すると、固定した ARM64 ツールとロックファイルの依存を取得します。**Run Guest Vite** と **Preview Guest Port** に同じポートを指定します。対応する React プロジェクトではホット更新を利用できます。
 - **Manage Guest Compose Project** は内部ネットワークのみの構成に対応します。指定の ARM64 プラグインと、ハッシュを別途確認した信頼できる Linux ARM64 イメージアーカイブが必要です。Docker データは一時的です。**Debian 停止前に backup で SQL を保存し、内容を確認してください。** 再起動後はプラグインとイメージを再投入し、サービス起動後に空の PostgreSQL データベースへ信頼済み SQL を restore します。
 
-ゲストはホストのファイルシステムや一般の LAN・SSH・TCP 通信を利用できません。既定で外部リレーはなく、Dev Containers の全機能には対応していません。[操作手順と制限](docs/usage.md#vscodedev-でプロジェクトを扱う)と[サイドロードでの検証](docs/verification.md#web-development-checks)を参照してください。公開 Marketplace から v0.0.5 への更新は未検証です。
+ゲストはホストのファイルシステムや一般の LAN・SSH・TCP 通信を利用できません。既定で外部リレーはなく、Dev Containers の全機能には対応していません。[操作手順と制限](docs/usage.md#vscodedev-でプロジェクトを扱う)と[サイドロードでの検証](docs/verification.md#web-development-checks)を参照してください。Marketplace からの v0.0.5 の新規インストールと v0.0.4 からの更新で、再起動後もファイルが残ることを確認しました。v0.0.6 の Marketplace インストールは未検証です。
 
 ### デスクトップ版の準備
+
+v0.0.6 では Windows で VS Code 内蔵 Node.js を使うと端末が空白になる問題を修正しました。デスクトップの起動コマンド4種とも既定で内蔵 Node.js を使います。Windows Server 2025 x64（VS Code 1.151.0、Node.js 24.22.3）で通常の **Start Linux** による Debian の対話操作、共有ファイルの読み取り、再起動を確認しました。Windows 11 での修正確認と Windows での Docker・Dev Container 起動は未検証です。Linux では両方のコンテナ起動試験が CI で成功しました。[検証記録](docs/verification.md#desktop-v006)を参照してください。
 
 信頼できるローカルフォルダーを開き、コマンドパレットから次のどちらかを選びます。
 
@@ -79,7 +81,7 @@ _デスクトップ拡張の利用イメージ（手順を示す再現図です�
 ### VS Code で Linux を起動する
 
 1. **VSIX をインストール。** デスクトップ版 VS Code 1.96 以上の拡張機能ビューで「…」→「VSIX からのインストール」を選びます。VSIX の入手先は[インストール手順](#インストール)を参照してください。
-2. **信頼できるローカルフォルダーを1つ開く。** `Ctrl+Shift+P` でコマンドパレットを開き、**Start Linux** を選びます。初回に Debian をダウンロードします。Docker・Dev Container・起動オプション付きも含む全ての **Start Linux** コマンド の既定の起動には、JSPI が動作する VS Code 内蔵 Node.js 24.20 以上が必要です。確認に失敗した場合は VS Code を更新してください。ホスト用 Node.js の自動取得や旧キャッシュの利用は行いません。ゲスト用の Docker パッケージや開発ツールは別途取得します。[Node.js の指定方法](docs/usage.md#nodejs-の指定)も参照してください。
+2. **信頼できるローカルフォルダーを1つ開く。** `Ctrl+Shift+P` でコマンドパレットを開き、**Start Linux** を選びます。初回に Debian をダウンロードします。Docker・Dev Container・起動オプション付きも含む全ての **Start Linux** コマンドの既定の起動には、JSPI が動作する VS Code 内蔵 Node.js 24.20 以上が必要です。確認に失敗した場合は VS Code を更新してください。ホスト用 Node.js の自動取得や旧キャッシュの利用は行いません。ゲストの Docker パッケージや Vite 用の Linux ARM64 版 Node.js は必要に応じて別途取得します。[Node.js の指定方法](docs/usage.md#nodejs-の指定)も参照してください。
 3. **Debian が起動したら、ターミナルで確認。** `uname -m` は `aarch64` を返し、`ls /work` でホストと共有しているファイルが見えます。終了はゲスト側で `sudo poweroff`。ターミナルが閉じるまで待ってください。
 
 既定は **`/work` が読み取り専用の一時ゲスト**です。ホスト側では普段どおり編集できます。ゲスト内だけの変更は終了すると残りません。

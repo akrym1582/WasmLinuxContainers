@@ -12,9 +12,9 @@ Run Debian 13 ARM64 without WSL, Hyper-V, or Docker Desktop. One VSIX includes t
 
 ## Install
 
-Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) from the Marketplace in desktop VS Code 1.96 or later or in [vscode.dev](https://vscode.dev/). For manual installation, [download the v0.0.5 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.5/wasm-linux-containers-browser-0.0.5.vsix) and select **Extensions** → **…** → **Install from VSIX…**.
+Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) from the Marketplace in desktop VS Code 1.96 or later or in [vscode.dev](https://vscode.dev/). For manual installation, [download the v0.0.6 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.6/wasm-linux-containers-browser-0.0.6.vsix) and select **Extensions** → **…** → **Install from VSIX…**.
 
-**Corresponding source for v0.0.5** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.5/wasm-linux-containers-debian-sources-0.0.5.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.5/wasm-linux-containers-other-sources-0.0.5.tar.gz) without signing in. Check out [the v0.0.5 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.5) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.5) for the extension and bundled components.
+**Corresponding source for v0.0.6** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.6/wasm-linux-containers-debian-sources-0.0.6.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.6/wasm-linux-containers-other-sources-0.0.6.tar.gz) without signing in. Check out [the v0.0.6 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.6) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.6) for the extension and bundled components.
 
 ### Working in vscode.dev (experimental)
 
@@ -24,9 +24,11 @@ Use Chromium with WebAssembly JSPI, Web Locks and embedded storage allowed for t
 - For trusted projects, **Restore Guest npm Dependencies** downloads pinned ARM64 tools and lockfile packages on demand. Use **Run Guest Vite** and **Preview Guest Port** on the same port. React hot updates work for supported projects.
 - **Manage Guest Compose Project** requires the pinned ARM64 plugin and trusted Linux ARM64 image archives with independently checked hashes. Only isolated internal projects are supported. **Before stopping Debian, run backup and verify the SQL dump.** Docker data is temporary. After restart, reload the plugin and images, bring services up and restore trusted SQL into an empty PostgreSQL database.
 
-The guest has no host filesystem access, default external relay or general LAN, SSH or TCP access. This is a limited workflow without full Dev Containers support. See [limits](web/README.md#web-extension-development-builds) and [sideload verification](docs/verification.md#web-development-checks). A public Marketplace upgrade to v0.0.5 has not been tested.
+The guest has no host filesystem access, default external relay or general LAN, SSH or TCP access. This is a limited workflow without full Dev Containers support. See [limits](web/README.md#web-extension-development-builds) and [sideload verification](docs/verification.md#web-development-checks). A fresh Marketplace install of v0.0.5 and an upgrade from v0.0.4 both retained workspace files after restart. Marketplace installation of v0.0.6 is unverified.
 
 ### Desktop setup
+
+v0.0.6 fixes a blank Windows terminal when starting Debian with VS Code’s built-in Node.js. All four desktop launch commands now use that runtime by default. **Start Linux** reached an interactive Debian prompt, read a shared file and restarted on Windows Server 2025 x64 with VS Code 1.151.0 and Node.js 24.22.3. The fix remains unverified on Windows 11 and for Docker and Dev Container launches on Windows. The Linux CI probes passed for both container modes. See [verification details](docs/verification.md#desktop-v006).
 
 Open a trusted local folder. Use the Command Palette to choose one of the commands below.
 
