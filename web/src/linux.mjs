@@ -1,5 +1,3 @@
-import { sampleServer, starter } from "./sample.mjs";
-
 export const WORKSPACE = "/home/user/workspace";
 const MAX_SOURCE_BYTES = 512 * 1024;
 
@@ -94,39 +92,25 @@ export async function exec(vm, cmd, args = [], options = {}) {
 
 export async function initializeWorkspace(vm) {
   await exec(vm, "mkdir", ["-p", WORKSPACE]);
-  const create =
-    'set -eu; if [ ! -e "$1" ]; then (umask 077; set -C; cat > "$1"); fi';
-  await exec(vm, "sh", ["-c", create, "wlc", "index.html"], {
-    cwd: WORKSPACE,
-    input: starter,
-  });
-  await exec(vm, "sh", ["-c", create, "wlc", "/home/user/wlc-preview.pl"], {
-    input: sampleServer,
-  });
   return (await exec(vm, "uname", ["-m"])).trim();
 }
 
-export const editableFiles = [
-  "index.html",
-  "react/src/App.jsx",
-  "react/src/main.jsx",
-  "react/src/style.css",
-  "devcontainer/src/App.jsx",
-  "devcontainer/src/main.jsx",
-  "devcontainer/src/style.css",
-];
-
 function checkFile(file) {
-  if (!editableFiles.includes(file))
-    throw new Error("Unsupported editor file.");
+  if (file !== "index.html") throw new Error("Unsupported editor file.");
 }
 
 export async function readSource(vm, file = "index.html") {
   checkFile(file);
   const result = await exec(
     vm,
-    "head",
-    ["-c", String(MAX_SOURCE_BYTES + 1), "--", file],
+    "sh",
+    [
+      "-ec",
+      '[ ! -L "$1" ]; if [ -e "$1" ]; then [ -f "$1" ]; head -c "$2" -- "$1"; fi',
+      "wlc",
+      file,
+      String(MAX_SOURCE_BYTES + 1),
+    ],
     { cwd: WORKSPACE },
   );
   if (new TextEncoder().encode(result).length > MAX_SOURCE_BYTES)
@@ -151,11 +135,4 @@ export async function saveSource(vm, source, file = "index.html") {
 
 export function openShell(vm, cols, rows) {
   return vm.spawn("sh", ["-i"], { cwd: WORKSPACE, cols, rows });
-}
-
-export function startSampleServer(vm) {
-  return vm.spawn("perl", ["/home/user/wlc-preview.pl"], {
-    cwd: WORKSPACE,
-    pty: true,
-  });
 }

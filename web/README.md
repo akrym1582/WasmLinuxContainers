@@ -11,15 +11,14 @@ npm ci --ignore-scripts
 npm ci --ignore-scripts --prefix web
 npm run prepare:assets --prefix web
 npm run prepare:git --prefix web
-npm run prepare:react --prefix web
 npm run prepare:devcontainer --prefix web
 npm run build --prefix web
 npm run package:browser
 ```
 
-Install `wasm-linux-containers-browser.vsix` in desktop VS Code and run **Wasm Linux Containers: Open Browser Workspace**. It starts a loopback server on `http://127.0.0.1:41724/` and opens the external browser. The VSIX includes the built browser workspace, Debian image, React/Vite starter and Docker Engine assets; it does not need a separately running Vite server. The native desktop commands are still included. Use a compatible Chromium browser. Stop Debian before closing the VS Code window that launched it. Close any other VS Code window already hosting the workspace if port 41724 is occupied; changing origin would make existing browser data appear missing.
+Install `wasm-linux-containers-browser.vsix` in desktop VS Code and run **Wasm Linux Containers: Open Browser Workspace**. It starts a loopback server on `http://127.0.0.1:41724/` and opens the external browser. The VSIX includes the built browser workspace, Debian image, Git runtime, and Docker Engine assets; it does not need a separately running Vite server. The native desktop commands are still included. Use a compatible Chromium browser. Stop Debian before closing the VS Code window that launched it. Close any other VS Code window already hosting the workspace if port 41724 is occupied; changing origin would make existing browser data appear missing.
 
-The restricted local-only relay is enabled by default, just as with the local Vite server. Uncheck it before boot to keep Debian offline. Configuration with `WLC_RELAY_ALLOW` and `WLC_RELAY_LAN` is read from the environment of VS Code when starting its workspace server. Click **Start Debian + React Dev Container** to boot straight into the Docker workflow; the pinned image and lockfile dependencies still download during setup. Use a trusted project and do not expose the loopback relay publicly. This build bundles additional third-party artifacts; it is for local testing, not publication or redistribution. The combined VSIX is the only planned distribution package; desktop-only and offline builds are development or local-testing tools.
+The restricted local-only relay is enabled by default, just as with the local Vite server. Uncheck it before boot to keep Debian offline. Configuration with `WLC_RELAY_ALLOW` and `WLC_RELAY_LAN` is read from the environment of VS Code when starting its workspace server. For Docker, select **Enable Dev Containers for this boot** and start your own project as described below. No sample project, guest Node.js runtime, or preinstalled npm dependencies are included. Use a trusted project and do not expose the loopback relay publicly. This build bundles additional third-party artifacts; it is for local testing, not publication or redistribution. The combined VSIX is the only planned distribution package; desktop-only and offline builds are development or local-testing tools.
 
 ## Run locally
 
@@ -29,33 +28,12 @@ The repository contains only source. A developer preparing a build needs Node 24
 cd web
 npm ci
 npm run prepare:assets
-npm run prepare:react  # optional: include the React/Vite starter
 npm run dev
 ```
 
 Open the localhost URL printed by Vite. **Start Debian** opens a Linux shell and a persistent workspace. The first start downloads only ranges of the Debian filesystem as needed. Distro and kernel build inputs are pinned; asset preparation verifies the Debian image's size and SHA-256. If you already downloaded the pinned official image, set `WLC_DEBIAN_IMAGE` to its absolute path. The same checks apply. Generated assets stay out of Git. Only the combined browser VSIX build stages them for packaging.
 
-1. Edit and **Save file** to write `~/workspace/index.html` onto the guest disk.
-2. Click **Start sample server**, which runs a Perl HTTP server inside Debian. It binds only to guest loopback. Click **Refresh preview** after making another change.
-3. Try `uname -m` or `ls` in the actual terminal. If you change `index.html` in the shell, choose **Reload file** in the editor.
-4. Use **Stop Debian** to flush and close the persistent disk. Start again in the same browser profile to resume. Only one tab may own the disk at a time.
-
-The editor handles UTF-8 source files up to 512 KiB each. Other workspace files can be created or edited in the shell. Edits are not automatically merged between the shell and the editor. Unsaved editor text is not yet in Debian.
-
-## Develop a React/Vite starter
-
-1. Prepare the optional starter asset as shown above and choose **Start Debian**.
-2. Choose **Set up React/Vite**. The browser downloads a separate ~61 MiB archive from the site only on first setup. It contains pinned Node.js 24.24.0 for Linux ARM64 and the lockfile's React 19.3.1/Vite 8.4.4 dependencies. Setup writes `~/workspace/react` to the guest disk and runs the first Vite build there. It never overwrites an existing project folder.
-3. Pick `react/src/App.jsx`, `main.jsx`, or `style.css` in the editor. Use **Save file**, then **Build React preview**. The page reloads the preview after a successful build; React state resets. The old preview stays visible if a build fails, and the Vite error appears under it.
-4. Add more modules using the Linux terminal and import them from the starter. To run the normal Vite production build there, use:
-
-   ```sh
-   cd ~/workspace/react
-   export PATH="$PWD/.node/bin:$PATH"
-   npm run build
-   ```
-
-The terminal build writes a regular `dist/` directory inside Debian. The in-page preview instead uses a bounded JavaScript/CSS bundle built with `vite.preview.mjs`. It doesn't run a Vite development server, proxy arbitrary HTTP, or support HMR, server-side apps, or external resources. Only run code you trust: a preview executes the project's scripts in a sandboxed frame, not in the workspace page, and isn't a security boundary for importing unknown projects. Neither Node nor npm needs to be installed on the end user's device.
+Use the terminal to create or clone a project. The optional blank `index.html` editor creates a file only when you save it. For a read-only HTML preview, start your own HTTP server on guest loopback port 5173 and choose **Refresh preview**. For live pages, use [port forwarding](#open-a-running-guest-app-locally) in the VSIX-launched workspace. **Stop Debian** flushes the disk so it can be reopened in the same browser profile.
 
 ## Optional outbound relay for local development
 
@@ -79,32 +57,13 @@ Tests: `npm run test:relay` runs deterministic policy tests. With prepared asset
 WLC_TEST_EGRESS=1 npm run test:e2e -- test/egress.spec.mjs
 ```
 
-## Try the shared React Dev Container (local only)
-
-This opt-in workflow reads the same [`devcontainer.json`](react-starter/.devcontainer/devcontainer.json) as the desktop [VS Code procedure](../docs/usage.md#ブラウザ版と同じ-reactvite-プロジェクトを試す). It is limited to the bundled, digest-pinned ARM64 Node/React/Vite sample: no project import, arbitrary images, lifecycle hooks, Features, Dockerfile or Compose. No Docker Desktop or host Docker Engine is needed for this browser workflow.
-
-On a Linux build machine with Bash, `curl`, `dpkg-deb`, and Node.js, prepare the local, optional Docker assets:
-
-```sh
-npm run prepare:assets
-npm run prepare:devcontainer
-npm run dev
-```
-
-1. At `http://127.0.0.1:5173` (or the VSIX workspace URL), press **Start Debian + React Dev Container**. The default allowlist covers npm and Docker Hub. To start Debian first and set up Docker later, select **Enable Dev Containers for this boot** and then use **Start Debian** → **Start React Dev Container**.
-2. Wait for setup to finish. Docker runs inside Debian, pulls the pinned image, installs lockfile dependencies, and starts Vite on the Debian guest's loopback port 5173. The workspace checks that it serves transformed JSX; it does not open a host port.
-3. Edit `devcontainer/src/App.jsx` or CSS, **Save file**, then **Build container preview**. This renders a Vite build made inside the container in the browser's sandboxed preview, not a live HMR tunnel. The source files remain in the browser profile after **Stop Debian**; the Docker layers and dependencies are temporary and are fetched again in a new Debian session. Use the editor (or the Debian filesystem) to change source; the container mounts that source read-only.
-4. **Dev Container shell** opens a non-root shell in the running container. Use distinct, trusted browser origins for real projects; the local relay is not a public service.
-
-These artifacts are for local verification only, not for redistribution. To run the integration test after building and installing Playwright Chromium, use `WLC_TEST_DEVCONTAINER=1 npm run test:e2e -- test/devcontainer-browser.spec.mjs`.
-
 ## Older Docker proof of concept
 
-The [browser Docker probe](probes/browser-docker/README.md) runs a fixed React/Vite fixture inside Docker in the browser's Debian VM. It is for local verification only; it does not install or enable Docker in the normal browser workspace. Use the separate opt-in workflow above to test the shared Dev Container. An optional public-registry pull probe is separate from the offline proof and is not a general container networking guarantee. This legacy probe does not demonstrate support for arbitrary Dev Containers.
+The [browser Docker probe](probes/browser-docker/README.md) runs a fixed React/Vite fixture inside Docker in the browser's Debian VM. It is for local verification only; it does not install or enable Docker in the normal browser workspace. An optional public-registry pull probe is separate from the offline proof and is not a general container networking guarantee. This legacy probe does not demonstrate support for arbitrary Dev Containers.
 
 ## Static hosting and limits
 
-Run `npm run build` after preparing assets to assemble `dist/`. Serve it on HTTPS (or localhost for local tests), including support for byte ranges on `debian.erofs` and correct MIME types for JavaScript modules and `.wasm`. The local dev and preview servers set COOP/COEP; a static host can set the same headers. Serve application code, the disk image and the optional React archive from the same origin. Serve `react-starter.tgz` as gzip (or generic binary); it is already compressed. You must resolve redistribution requirements for the generated payload before hosting it for others; see [distribution notes](../docs/distribution.md). This project does not auto-deploy the browser workspace.
+Run `npm run build` after preparing assets to assemble `dist/`. Serve it on HTTPS (or localhost for local tests), including support for byte ranges on `debian.erofs` and correct MIME types for JavaScript modules and `.wasm`. The local dev and preview servers set COOP/COEP; a static host can set the same headers. Serve application code and the disk image from the same origin. You must resolve redistribution requirements for the generated payload before hosting it for others; see [distribution notes](../docs/distribution.md). This project does not auto-deploy the browser workspace.
 
 The browser must support WebAssembly JSPI, Web Workers, Web Locks and Origin Private File System (OPFS). Storage is tied to the site origin and browser profile. It is not a backup, and site-data deletion, private browsing, or browser storage eviction can remove it. Use a dedicated origin and keep important files elsewhere.
 
@@ -115,13 +74,12 @@ Without the optional local relay, package managers cannot reach external registr
 ```sh
 npm ci
 npm run prepare:assets
-npm run prepare:react
 npm run build
 npx playwright install chromium
 npm run test:e2e
 ```
 
-For an existing JSPI-compatible Chromium binary, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. The test serves real build output from localhost and boots real Debian, then checks file edits, a shell write, safe preview, multi-tab exclusion and persistence after a page reload. A second test installs and builds in the real guest, interacts with React, edits and rebuilds a component, checks a Vite error, and verifies the source persists. The tests block external browser requests.
+For an existing JSPI-compatible Chromium binary, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. The test serves real build output from localhost and boots real Debian, then checks file edits, a shell write, safe preview, multi-tab exclusion and persistence after a page reload. The separate project test installs development tools from the project image and npm, then verifies the Vite frontend, separate API port, state-preserving HMR and file persistence.
 
 ## Start a Dev Container for your own project
 
@@ -147,8 +105,7 @@ container's own temporary files are not saved. Use **Workspace file** to open an
 list; Git-tracked files are preferred when Git is available. The editor
 does not follow links or show hidden files, dependency/build directories, or
 arbitrary binary files. If the terminal or container changes a file since
-you opened it, copy your unsaved edits and reload before saving. The sample
-rebuild preview does not run this checkout. Start the app in its terminal,
+you opened it, copy your unsaved edits and reload before saving. Start the app in its terminal,
 select **Forward guest port** → **Open forwarded app**, then save changes in
 the editor. A Vite app can update through its live WebSocket. On a
 browser-hosted filesystem, Vite may need polling

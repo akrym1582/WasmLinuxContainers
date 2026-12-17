@@ -54,14 +54,9 @@ jobs:
       - run: node --test unit/*.test.mjs
       - run: npm run prepare:assets
       - run: npm run prepare:git
-      - run: npm run prepare:react
       - run: npm run prepare:devcontainer
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Start, edit and reopen the shared React workspace inside the browser Dev Container
-        env:
-          WLC_TEST_DEVCONTAINER: "1"
-        run: npm run test:e2e -- test/devcontainer-browser.spec.mjs test/project-container.spec.mjs
       - name: Verify default LAN access and operator opt-out in Chromium
         run: |
           sudo ip addr add 192.168.253.19/32 dev lo
@@ -96,13 +91,13 @@ jobs:
           WLC_RELAY_ALLOW: ""
         run: |
           export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
-          npm run test:e2e -- test/browser.spec.mjs test/react.spec.mjs test/inbound.spec.mjs
+          npm run test:e2e -- test/browser.spec.mjs test/inbound.spec.mjs
       - name: Verify the Docker Hub Dev Container through the packaged relay
         env:
           WLC_TEST_DEVCONTAINER: "1"
         run: |
           export WLC_TEST_PACKAGED_EXTENSION="$RUNNER_TEMP/wlc-browser-vsix/extension"
-          npm run test:e2e -- test/devcontainer-browser.spec.mjs test/project-container.spec.mjs
+          npm run test:e2e -- test/project-container.spec.mjs
       - name: Clone, commit, and push through the packaged browser runtime
         run: |
           sudo ip addr add 192.168.253.19/32 dev lo
@@ -120,7 +115,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "24.22.3"
-      - name: Start the shared sample in the runner's Docker Engine
+      - name: Start the CI fixture in the runner's Docker Engine
         shell: bash
         run: |
           set -euo pipefail

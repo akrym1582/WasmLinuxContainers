@@ -23,17 +23,17 @@ The desktop Linux workflow is documented for Windows 11 x64 and Linux x64. The b
 ## Choose where to open your project
 
 - **Work on your own project → Start Linux in desktop VS Code.** Your open folder appears in Debian at `/work`. Keep editing it in VS Code while running Linux commands in the integrated terminal. Debian sees it as read-only by default; use **Start Linux (Choose Options)** if Debian tools need to write back. Writes to a writable `/work` change the files on your computer.
-- **Open a separate workspace in your browser → Wasm Linux Containers: Open Browser Workspace.** A browser tab opens at `http://127.0.0.1:41724/` with its own editor, Debian terminal, and preview. Click **Start Debian** or **Start Debian + React Dev Container**. Linux runs locally in that tab. Opening the workspace does not copy your VS Code folder into it.
+- **Open a separate workspace in your browser → Wasm Linux Containers: Open Browser Workspace.** A browser tab opens at `http://127.0.0.1:41724/` with its own editor, Debian terminal, and preview. Click **Start Debian**. Linux runs locally in that tab. Opening the workspace does not copy your VS Code folder into it.
 
 ### What the browser workspace can do
 
-Use the bundled Git in the Debian terminal to clone your own project. The sample buttons are only for trying the extension and do not copy files from your computer.
+Use the bundled Git in the Debian terminal to clone your own project. No sample project or preinstalled guest Node/npm dependencies are included.
 
 - **Files:** Click **Save file** and finish with **Stop Debian**. Reopen the same URL in the same browser profile to resume. Files are not synced to VS Code or `/work`. A different port or browser profile opens separate storage. Clearing site data can delete your work, so keep a copy of important files elsewhere.
 - **Editing:** The built-in editor handles UTF-8 files up to 512 KiB each. Work on other files from the Debian terminal. For your usual VS Code extensions, language tools, and debugger, use desktop VS Code.
-- **Web apps:** For your own web app, [forward its guest port](web/README.md#open-a-running-guest-app-locally) to open it on this computer. The forward carries HTTP and WebSocket, including Vite updates on save. It does not expose a public URL. The sample preview still uses a manual build.
+- **Web apps:** For your own web app, [forward its guest port](web/README.md#open-a-running-guest-app-locally) to open it on this computer. The forward carries HTTP and WebSocket, including Vite updates on save. It does not expose a public URL.
 - **Connections from Debian:** When launched locally, the relay lets Debian tools reach services on private LAN IPv4 addresses (such as `192.168.1.20:8080`) and allowed public domains. It cannot reach a host service bound only to `127.0.0.1`. This is outbound access from Debian, not port forwarding into Debian. [Relay details](web/README.md#optional-outbound-relay-for-local-development)
-- **Docker:** The browser can run the included React example or [start a trusted project from its own image-based Dev Container configuration](web/README.md#start-a-dev-container-for-your-own-project). Put the project inside Debian first. The browser does not mount folders from your computer and does not support Dockerfile, Compose, or automatic lifecycle commands. Docker layers are prepared again after restart.
+- **Docker:** The browser can [start a trusted project from its own image-based Dev Container configuration](web/README.md#start-a-dev-container-for-your-own-project). Put the project inside Debian first. The browser does not mount folders from your computer and does not support Dockerfile, Compose, or automatic lifecycle commands. Docker layers are prepared again after restart.
 - **Where it opens:** The workspace runs in a separate browser tab launched by desktop VS Code. It does not open in a VS Code editor tab, and this VSIX cannot be installed in `vscode.dev`. Developers can [run the workspace directly from source](web/README.md#run-locally) without VS Code.
 
 ## Browser: develop your own project
@@ -42,13 +42,9 @@ Use the bundled Git in the Debian terminal to clone your own project. The sample
 2. Run `git clone <HTTPS-repository-URL>` in the Debian terminal. For an [image-based ARM64 Dev Container](web/README.md#start-a-dev-container-for-your-own-project), enter the cloned folder name and choose **Start Project Dev Container**.
 3. After starting a project Dev Container, choose a file in **Workspace file**, edit it, and select **Save file**. For other projects, edit from the Debian terminal. Start your app from the terminal and select **Forward guest port** → **Open forwarded app** to test it locally. Use Git to commit and push your changes.
 
-## Browser: try React/Vite in Docker
+## Browser networking
 
-1. In the browser workspace, click **Start Debian + React Dev Container**. It boots Debian, starts Docker inside it, and prepares the bundled ARM64 React/Vite sample. Setup needs internet access for the pinned image and npm dependencies.
-2. Edit `devcontainer/src/App.jsx`, click **Save file**, then **Build container preview**. The right pane shows the build in a sandboxed preview. Use **Stop Debian** before closing the VS Code window that launched it. Saved source survives a restart in the same browser profile and URL; Docker state does not.
-3. For a lighter workflow without Docker, choose **Start Debian** → **Set up React/Vite**, then save changes and use **Build React preview**.
-
-Local builds enable a restricted outbound relay by default, allowing npm, Docker Hub, and the primary HTTPS hosts for GitHub and Azure Repos. Uncheck it before boot to go offline. Static hosting has no relay. Run only trusted workspace code. See the [relay policy](web/README.md#optional-outbound-relay-for-local-development) and [shared sample guide](web/README.md#try-the-shared-react-dev-container-local-only).
+Local builds enable a restricted outbound relay by default, allowing npm, Docker Hub, and the primary HTTPS hosts for GitHub and Azure Repos. Uncheck it before boot to go offline. Static hosting has no relay. Run only trusted workspace code. See the [relay policy](web/README.md#optional-outbound-relay-for-local-development).
 
 ## Desktop VS Code: share files, run Docker, or forward a port
 
@@ -70,11 +66,11 @@ To open a containerized HTTP service on the host, configure forwarding before bo
 
 Start Linux with Docker, then run `docker run --rm -p 8080:80 nginx:alpine` in Debian. Open `http://127.0.0.1:18081/` on the host. This forwards a local port, not a public endpoint. The [Docker and HTTP forwarding CI probe](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49716081612) tested the nginx path.
 
-To open the same React/Vite sample in Microsoft Dev Containers:
+To open your project in Microsoft Dev Containers:
 
-1. Follow the [Remote - SSH procedure](docs/usage.md#ブラウザ版と同じ-reactvite-プロジェクトを試す) to connect to Debian with guest Docker. Open the sample folder `~/react-vite` in the SSH window.
-2. Run **Dev Containers: Reopen in Container**. In the container terminal, run `npm ci`, then `npm run dev -- --host 0.0.0.0`.
-3. Open port 5173 from the VS Code **Ports** view to test the actual HTTP UI and edit the source. The standard Dev Containers CLI sample is tested in CI; the combined Remote - SSH and Dev Containers GUI workflow is not yet verified.
+1. Follow the [Remote - SSH procedure](docs/usage.md#remote---ssh-経由で自分のプロジェクトを開く), then open your trusted project folder in that window.
+2. Run **Dev Containers: Reopen in Container**. In the container terminal, install the dependencies and start your app using its project instructions.
+3. Open the app’s port from the VS Code **Ports** view to test the actual HTTP UI and edit the source. The standard Dev Containers CLI sample is tested in CI; the combined Remote - SSH and Dev Containers GUI workflow is not yet verified.
 
 With the ordinary native terminal commands, the VS Code language server and debugger remain on the host.
 

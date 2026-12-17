@@ -29,7 +29,6 @@ jobs:
         run: |
           npm run prepare:assets --prefix web
           npm run prepare:git --prefix web
-          npm run prepare:react --prefix web
           npm run prepare:devcontainer --prefix web
           npm run build --prefix web
       - name: Check sources and build the combined VSIX

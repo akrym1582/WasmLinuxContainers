@@ -17,9 +17,6 @@
       </div>
       <div class="toolbar">
         <button id="start" class="primary" disabled>Start Debian</button>
-        <button id="launch-devcontainer" hidden disabled>
-          Start Debian + React Dev Container
-        </button>
         <button id="stop" disabled>Stop Debian</button>
         <a
           class="help"
@@ -57,25 +54,7 @@
             <h2 id="editor-heading">Editor</h2>
             <label class="note" for="file-picker">Workspace file</label>
             <select id="file-picker" disabled>
-              <option value="index.html">index.html</option>
-              <option value="react/src/App.jsx" disabled>
-                react/src/App.jsx
-              </option>
-              <option value="react/src/main.jsx" disabled>
-                react/src/main.jsx
-              </option>
-              <option value="react/src/style.css" disabled>
-                react/src/style.css
-              </option>
-              <option value="devcontainer/src/App.jsx" disabled>
-                devcontainer/src/App.jsx
-              </option>
-              <option value="devcontainer/src/main.jsx" disabled>
-                devcontainer/src/main.jsx
-              </option>
-              <option value="devcontainer/src/style.css" disabled>
-                devcontainer/src/style.css
-              </option>
+              <option value="index.html">index.html (optional)</option>
             </select>
           </div>
           <div class="toolbar">
@@ -108,43 +87,26 @@
           </div>
         </div>
         <div id="terminal" aria-label="Debian terminal"></div>
-        <p class="note">
-          Try <code>ls</code>, <code>uname -m</code>, or run
-          <code>perl ../wlc-preview.pl</code>.
-        </p>
+        <p class="note">Run your own project in <code>~/workspace</code>.</p>
       </section>
       <section class="pane preview" aria-labelledby="preview-heading">
         <div class="pane-head">
           <div>
             <h2 id="preview-heading">Preview</h2>
-            <code>Guest HTML or built React</code>
+            <code>Guest HTTP on port 5173</code>
           </div>
           <div class="toolbar">
-            <button id="serve" disabled>Start sample server</button
-            ><button id="refresh" disabled>Refresh preview</button>
-            <button id="setup-react" disabled>Set up React/Vite</button>
-            <button id="build-react" disabled>Build React preview</button>
+            <button id="refresh" disabled>Refresh preview</button>
+            <button id="cancel-devcontainer" disabled>
+              Cancel container setup
+            </button>
           </div>
-        </div>
-        <div class="toolbar">
-          <button id="start-devcontainer" disabled>
-            Start React Dev Container
-          </button>
-          <button id="cancel-devcontainer" disabled>
-            Cancel container setup
-          </button>
-          <button id="build-devcontainer" disabled>
-            Build container preview
-          </button>
         </div>
         <iframe
           id="preview"
           sandbox
           title="Passive preview of the guest page"
         ></iframe>
-        <p class="note">
-          React runs your project code in a sandbox. Only build code you trust.
-        </p>
         <p class="note" id="preview-status" role="status">
           Preview renders basic HTML only. Scripts and linked resources aren't
           run.

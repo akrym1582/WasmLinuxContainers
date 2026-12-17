@@ -1,30 +1,14 @@
-export const starter = `<!doctype html>
-<html lang="en">
-  <meta charset="utf-8">
-  <title>Browser Linux workspace</title>
-  <main>
-    <h1>Hello from Debian</h1>
-    <p>You're editing <code>~/workspace/index.html</code> inside your browser.</p>
-    <ol>
-      <li>Change this page and save the file.</li>
-      <li>Start the sample server in Debian.</li>
-      <li>Refresh the HTML preview to see your changes.</li>
-    </ol>
-  </main>
-</html>
-`;
-
-// Deliberately one fixed loopback route, one small text file, no remote
-// listening, no request-driven filesystem paths, and bounded read time.
-export const sampleServer = String.raw`use strict;
+use strict;
 use warnings;
 use IO::Socket::INET;
-my $path = "/home/user/workspace/index.html";
+my ($port, $path) = @ARGV;
+$port //= 5173;
+$path //= "/home/user/workspace/index.html";
 my $server = IO::Socket::INET->new(
-    LocalAddr => "127.0.0.1", LocalPort => 5173, Listen => 5, ReuseAddr => 1,
-) or die "Could not listen on guest port 5173: $!\n";
+    LocalAddr => "127.0.0.1", LocalPort => $port, Listen => 5, ReuseAddr => 1,
+) or die "Could not listen on guest port $port: $!\n";
 $SIG{PIPE} = "IGNORE";
-print "Serving the workspace's index.html on guest port 5173\n";
+print "Serving the workspace's index.html on guest port $port\n";
 while (my $client = $server->accept) {
     eval {
         local $SIG{ALRM} = sub { die "request timeout\n"; };
@@ -53,4 +37,3 @@ while (my $client = $server->accept) {
     alarm 0;
     close($client) if defined(fileno($client));
 }
-`;

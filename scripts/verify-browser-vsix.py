@@ -38,7 +38,6 @@ required = {
     "extension/out/browser-web/debian.erofs",
     "extension/out/browser-web/runtime/web.mjs",
     "extension/out/browser-web/runtime/unkernel.wasm",
-    "extension/out/browser-web/react-starter.tgz",
     "extension/out/browser-web/devcontainer/engine.tgz",
     "extension/out/browser-web/devcontainer/runtime.json",
     "extension/out/browser-web/git-runtime/packages.tgz",
@@ -48,7 +47,6 @@ required = {
 input_paths = {
     "package-lock.json",
     "web/package-lock.json",
-    "web/react-starter/package-lock.json",
     "web/probes/browser-docker/debs.lock",
     "web/git-debs.lock",
 }
@@ -114,6 +112,21 @@ with ZipFile(package) as archive:
         raise SystemExit("The VSIX must not embed the source audit draft")
     if any(path.startswith("extension/offline-assets/") for path in entries):
         raise SystemExit("Offline-only assets must not be in the combined VSIX")
+    starter_entries = {"react-starter.tgz", "base-encode.txt", "seahash.txt", "serde-detach-mpl.txt", "rust-linked-notices.md"}
+    starter_markers = (
+        b"react-starter.tgz", b"wlc-react-devcontainer", b"Set up React/Vite",
+        b"Start React Dev Container", b"Start sample server", b".wlc-devcontainer-v1",
+        b"wlc-preview.pl", b"/workspaces/react-vite",
+    )
+    for path in entries:
+        if path.startswith("extension/web/react-starter/") or (
+            path.startswith("extension/out/browser-web/")
+            and (Path(path).name in starter_entries or "react-starter" in Path(path).parts)
+        ):
+            raise SystemExit("The combined VSIX must not include starter assets: " + path)
+        if path.startswith(("extension/out/browser-web/assets/", "extension/out/browser-relay/")) or path == "extension/out/browser-web/index.html":
+            if path.endswith((".js", ".mjs", ".html")) and any(marker in archive.read(path) for marker in starter_markers):
+                raise SystemExit("The combined VSIX must not include starter code: " + path)
     if archive.testzip() is not None:
         raise SystemExit("Combined VSIX contains a corrupted entry")
     provenance = json.loads(archive.read("extension/out/browser-provenance.json"))
@@ -195,25 +208,6 @@ with ZipFile(package) as archive:
             seen_git_debs.add(name)
     if seen_git_debs != set(expected_git_debs):
         raise SystemExit("Combined VSIX lacks locked Git .deb members")
-    starter_notices = {
-        "project/node_modules/rolldown/LICENSE": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734",
-        "project/node_modules/@rolldown/binding-linux-arm64-gnu/LICENSE": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734",
-        "project/node_modules/lightningcss-linux-arm64-gnu/LICENSE": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
-    }
-    found_notices = set()
-    with archive.open("extension/out/browser-web/react-starter.tgz") as contents:
-        with tarfile.open(fileobj=contents, mode="r|gz") as starter:
-            for member in starter:
-                if member.name not in starter_notices:
-                    continue
-                if not member.isfile() or member.name in found_notices:
-                    raise SystemExit("Invalid or duplicate React starter notice: " + member.name)
-                with starter.extractfile(member) as notice:
-                    if hashlib.file_digest(notice, "sha256").hexdigest() != starter_notices[member.name]:
-                        raise SystemExit("React starter notice hash mismatch: " + member.name)
-                found_notices.add(member.name)
-    if found_notices != set(starter_notices):
-        raise SystemExit("Missing original React starter native notices")
     manifest = json.loads(archive.read("extension/package.json"))
     commands = {command["command"] for command in manifest["contributes"]["commands"]}
     if missing_commands := required_commands - commands:

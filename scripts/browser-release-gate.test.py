@@ -62,22 +62,23 @@ class TestBrowserReleaseGate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not permitted"):
             gate.source_inputs(self.path)
 
-    def test_audit_inventory_can_be_reviewed_without_broadening_redox_scope(self):
+    def test_audit_inventory_only_accepts_shipped_source_groups(self):
         audit = gate.read_json(location.parent.parent / "docs/audit/other-source-audit.json")
         fields = ("component", "filename", "size", "sha256", "url")
         rows = [{field: row[field] for field in fields} for row in audit["files"]]
-        candidate = {"format": "wlc-other-source-inputs-v1", "files": rows}
+        shipped = [row for row in rows if row["component"] in gate.COMPONENTS]
+        candidate = {"format": "wlc-other-source-inputs-v1", "files": shipped}
         self.save(candidate)
-        self.assertEqual(gate.source_inputs(self.path), rows)
-        redox = next(row for row in rows if row["filename"] == "seahash-license-source.tar.gz")
-        url = redox["url"]
-        redox["url"] = url.replace("3088c5c912b70b586d27bf553fbe964e025a2c89", "main")
-        self.save(candidate)
-        with self.assertRaisesRegex(ValueError, "not permitted"):
-            gate.source_inputs(self.path)
-        redox["url"] = url
-        redox["component"] = "guest-graphics"
-        self.save(candidate)
+        self.assertEqual(gate.source_inputs(self.path), shipped)
+        for group in ("react-starter-npm", "guest-node-npm"):
+            omitted = next(row for row in rows if row["component"] == group)
+            self.save({**candidate, "files": [*shipped, omitted]})
+            with self.assertRaisesRegex(ValueError, "Unknown source component"):
+                gate.source_inputs(self.path)
+        self.save({**candidate, "files": [*shipped, {
+            **shipped[0], "filename": "unrelated.tar.gz",
+            "url": "https://gitlab.redox-os.org/example/archive.tar.gz",
+        }]})
         with self.assertRaisesRegex(ValueError, "not permitted"):
             gate.source_inputs(self.path)
 

@@ -48,7 +48,6 @@ for (const file of [
   "index.html",
   "debian.erofs",
   "runtime/web.mjs",
-  "react-starter.tgz",
   "devcontainer/engine.tgz",
   "devcontainer/runtime.json",
   "devcontainer/notices/packages.tsv",
@@ -58,9 +57,18 @@ for (const file of [
 ]) {
   if (!(await stat(resolve(dist, file)).catch(() => null))?.isFile())
     throw new Error(
-      "Incomplete web/dist. Prepare Debian, Git, React and Dev Container assets on Linux, then run the web build.",
+      "Incomplete web/dist. Prepare Debian, Git and Dev Container assets on Linux, then run the web build.",
     );
 }
+// Vite clears dist on build, but don't ship a starter from a stale dist or
+// an earlier public asset generation.
+const staleStarter = (await inventory("web/dist")).find((path) =>
+  /(?:^|[/])react-starter(?:[./]|$)/u.test(path),
+);
+if (staleStarter)
+  throw new Error(
+    `Stale starter asset in web/dist: ${staleStarter}. Rebuild from clean assets.`,
+  );
 for (const dir of [app, relay, provenance]) {
   if (await stat(dir).catch(() => null))
     throw new Error(`Refusing to replace existing staging directory: ${dir}`);
@@ -81,7 +89,6 @@ try {
   const inputs = await hashes([
     "package-lock.json",
     "web/package-lock.json",
-    "web/react-starter/package-lock.json",
     "web/probes/browser-docker/debs.lock",
     "web/git-debs.lock",
   ]);

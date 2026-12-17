@@ -91,34 +91,9 @@
     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
   },
   {
-    "filename": "base-encode.txt",
-    "sourceArchive": "https://codeload.github.com/janispritzkau/rust-base-encode/tar.gz/f39502f00592de42d3ebd504dd648ebdf24f3fa8",
-    "sourceSha256": "9ed9c59d594bb2151beca0ed956ea9518dc20721d4b73cf34b697b6b531a9d23",
-    "originalPath": "LICENSE",
-    "sha256": "77244d72878245d467fafaf19b7d654687012f40b953ec237686288a3ad89ee6"
-  },
-  {
-    "filename": "seahash.txt",
-    "sourceArchive": "https://gitlab.redox-os.org/api/v4/projects/redox-os%2Fseahash/repository/archive.tar.gz?sha=3088c5c912b70b586d27bf553fbe964e025a2c89",
-    "sourceSha256": "557a0be3b1b920c643f020b41a21e9eb169ce404578113fc995c3d3d3f919f41",
-    "originalPath": "LICENSE",
-    "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
-  },
-  {
     "filename": "apache-2.0-text.txt",
     "kind": "canonical license text",
     "sourceUrl": "https://www.apache.org/licenses/LICENSE-2.0.txt",
     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
-  },
-  {
-    "filename": "serde-detach-mpl.txt",
-    "kind": "canonical license text",
-    "sourceUrl": "https://www.mozilla.org/media/MPL/2.0/index.815ca599c9df.txt",
-    "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
-  },
-  {
-    "filename": "rust-linked-notices.md",
-    "kind": "project-authored notice pointers; not an upstream notice",
-    "sha256": "9b649793433b5f05ac5752a184b6802bea69e3bc709853fdd522c6162127c907"
   }
 ]
