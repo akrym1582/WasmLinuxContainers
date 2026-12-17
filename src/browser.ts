@@ -3,6 +3,7 @@ import * as v from "vscode";
 let active: DebianTerminal | undefined;
 
 class DebianTerminal implements v.Pseudoterminal {
+  readonly previewEvents = new v.EventEmitter<{ preview: string }>();
   private session = crypto.randomUUID();
   private sequence = 0;
   private listeners = new Map<number, (msg: Reply) => void>();
@@ -12,6 +13,7 @@ class DebianTerminal implements v.Pseudoterminal {
   request(
     payload: Record<string, unknown>,
     bytes = new Uint8Array(0) as Uint8Array,
+    signal?: AbortSignal,
   ): Promise<Result> {
     if (this.stopping || bytes.length > 4194304)
       throw v.FileSystemError.Unavailable(
@@ -37,18 +39,27 @@ class DebianTerminal implements v.Pseudoterminal {
           length: bytes.length,
         });
       };
-      const timer = setTimeout(() => {
+      const cancel = () => {
         this.send({ kind: "cancel", session, id });
-        this.listeners.get(id)?.({
-          reason: "Request timed out. Check the file before retrying.",
-        });
-      }, 180000);
+        this.listeners.get(id)?.({ reason: "Cancelled" });
+      };
+      signal?.addEventListener("abort", cancel, { once: true });
+      const timer = setTimeout(
+        () => {
+          this.send({ kind: "cancel", session, id });
+          this.listeners.get(id)?.({
+            reason: "Request timed out. Check the file before retrying.",
+          });
+        },
+        ["restore", "compose"].includes(String(payload.op)) ? 900000 : 180000,
+      );
       this.listeners.set(id, (msg) => {
         if (msg.chunk) {
           chunks.push(msg.chunk);
           return;
         }
         clearTimeout(timer);
+        signal?.removeEventListener("abort", cancel);
         this.listeners.delete(id);
         this.queue.delete(send);
         if (!msg.result) {
@@ -154,6 +165,10 @@ class DebianTerminal implements v.Pseudoterminal {
         this.finish("Cannot read a Debian worker message.");
       worker.onmessage = ({ data }) => {
         if (active !== this) return;
+        if (data.kind === "preview" && data.session === this.session) {
+          this.previewEvents.fire(data);
+          return;
+        }
         if (data.kind) {
           if (data.session === this.session)
             this.listeners.get(data.id)?.(data);
@@ -230,12 +245,15 @@ class DebianTerminal implements v.Pseudoterminal {
     this.closed.fire();
     this.closed.dispose();
     this.output.dispose();
+    this.previewEvents.dispose();
     this.resolveDone();
   }
 }
 
 type Entry = v.FileStat & { mode: number; ino: number };
 type Result = {
+  mime: string;
+  status: number;
   entries: import("./github.js").BlobRef[];
   commit: string;
   content: string;
@@ -385,6 +403,7 @@ export function activate(context: v.ExtensionContext) {
   };
   const fs = new LinuxFiles(start);
   registerGit(context, fs, start);
+  registerDevelopment(context, start, url);
   context.subscriptions.push(
     fs,
     v.workspace.registerFileSystemProvider("wlc", fs, {
@@ -564,4 +583,194 @@ function registerGit(
       },
     ),
   );
+}
+async function preview(guest: DebianTerminal, url: string, port: number) {
+  const client = await fetch(new URL("preview-client.mjs", url), {
+    credentials: "omit",
+    redirect: "error",
+  });
+  if (!client.ok) throw Error("Missing preview code");
+  const code = await client.text();
+  const panel = v.window.createWebviewPanel(
+    "wlc.preview",
+    "Debian :" + port,
+    v.ViewColumn.Beside,
+    {
+      enableScripts: true,
+      localResourceRoots: [],
+      retainContextWhenHidden: true,
+    },
+  );
+  const id = crypto.randomUUID();
+  const channel = panel.webview;
+  const sockets = new Set<number>(),
+    requests = new Map<number, AbortController>();
+  const send = (msg: unknown) => void channel.postMessage(msg);
+  const listener = guest.previewEvents.event((msg) => {
+    if (msg.preview === id) send(msg);
+  });
+  panel.onDidDispose(() => {
+    listener.dispose();
+    for (const c of requests.values()) c.abort();
+    if (active === guest && !guest.closing)
+      for (const socket of sockets)
+        void guest
+          .request({ op: "close", preview: id, socket })
+          .catch(() => {});
+  });
+  channel.onDidReceiveMessage(async (msg) => {
+    if (
+      !msg ||
+      !Number.isSafeInteger(msg.id) ||
+      active !== guest ||
+      guest.closing
+    )
+      return;
+    const { kind, path, method, mime, text } = msg;
+    const socket = msg.id;
+    try {
+      if (kind === "abort") {
+        requests.get(socket)?.abort();
+        return;
+      }
+      if (kind === "http") {
+        if (
+          requests.size >= 32 ||
+          requests.has(socket) ||
+          !(msg.bytes instanceof Uint8Array) ||
+          typeof path !== "string" ||
+          path.length > 8192 ||
+          (mime && typeof mime !== "string")
+        )
+          throw Error();
+        const cancel = new AbortController();
+        requests.set(socket, cancel);
+        try {
+          const {
+            bytes,
+            status,
+            mime: type,
+          } = await guest.request(
+            { op: "http", port, path, method, mime },
+            msg.bytes,
+            cancel.signal,
+          );
+          send({ id: socket, bytes, status, mime: type });
+        } finally {
+          requests.delete(socket);
+        }
+      } else if (["open", "send", "close"].includes(kind)) {
+        if (kind === "open") {
+          if (sockets.size >= 8 || sockets.has(socket)) throw Error();
+          sockets.add(socket);
+        } else if (!sockets.has(socket)) return;
+        if (kind === "close") sockets.delete(socket);
+        if (
+          kind === "send" &&
+          (typeof text !== "string" || text.length > 65535)
+        )
+          throw Error();
+        await guest.request({
+          op: kind,
+          preview: id,
+          socket,
+          port,
+          path,
+          text,
+        });
+      }
+    } catch {
+      send({ id: socket, error: true, event: "close" });
+    }
+  });
+  const policy =
+    "default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline' blob:; img-src data: blob:; font-src data: blob:; frame-src 'self'; base-uri 'none'; form-action 'none'";
+  const child =
+    '<meta http-equiv="Content-Security-Policy" content="' +
+    policy +
+    '"><body><script type="module">window.guestPort=' +
+    port +
+    ";" +
+    code +
+    "</script>";
+  channel.html =
+    '<meta http-equiv="Content-Security-Policy" content="' +
+    policy +
+    '"><body style="margin:0"><iframe sandbox="allow-scripts" style="width:100%;height:100vh;border:0"></iframe><script>const api=acquireVsCodeApi(),frame=document.querySelector("iframe");addEventListener("message",e=>{if(e.source===frame.contentWindow)api.postMessage(e.data);else if(e.source===window||e.source===parent||!e.source)frame.contentWindow.postMessage(e.data,"*")});frame.srcdoc=' +
+    JSON.stringify(child).replaceAll("<", "\\u003c") +
+    "</script>";
+}
+
+function registerDevelopment(
+  context: v.ExtensionContext,
+  start: () => DebianTerminal,
+  url: string,
+) {
+  for (const [name, op] of Object.entries({
+    npmRestore: "restore",
+    vite: "dev",
+    preview: "preview",
+  })) {
+    context.subscriptions.push(
+      v.commands.registerCommand("wasmLinuxContainers." + name, async () => {
+        const folder = op === "preview" ? undefined : await project();
+        if (!folder && op !== "preview") return;
+        const port =
+          op === "restore"
+            ? undefined
+            : Number(
+                await v.window.showInputBox({
+                  prompt: "Guest loopback port (1024–65535)",
+                }),
+              );
+        if (
+          op !== "restore" &&
+          (!port || !Number.isInteger(port) || port < 1024 || port > 65535)
+        )
+          return;
+        const message =
+          op === "restore"
+            ? "Fetch verified Node 24.22.3 ARM64, npm and lockfile packages from registry.npmjs.org, replace node_modules and run install scripts in " +
+              folder +
+              "?"
+            : op === "dev"
+              ? "Run the trusted dev script in " + folder + "?"
+              : "Allow preview scripts to read and write guest port " +
+                port +
+                "?";
+        if (
+          (await v.window.showWarningMessage(
+            message,
+            { modal: true },
+            "Continue",
+          )) !== "Continue"
+        )
+          return;
+        const guest = start();
+        if (op === "preview") return preview(guest, url, port!);
+        await v.window.withProgress(
+          {
+            location: v.ProgressLocation.Notification,
+            title: message,
+            cancellable: true,
+          },
+          async (_, token) => {
+            const controller = new AbortController();
+            const listener = token.onCancellationRequested(() =>
+              controller.abort(),
+            );
+            try {
+              await guest.request(
+                { op, folder, port },
+                undefined,
+                controller.signal,
+              );
+            } finally {
+              listener.dispose();
+            }
+          },
+        );
+      }),
+    );
+  }
 }

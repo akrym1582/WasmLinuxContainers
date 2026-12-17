@@ -110,6 +110,9 @@ try {
   }
   for (const [name, title] of Object.entries({
     openFiles: "Open Debian Folder",
+    npmRestore: "Restore Guest npm Dependencies",
+    vite: "Run Guest Vite",
+    preview: "Preview Guest Port",
     importGithub: "Import Public GitHub Snapshot",
     publishGithub: "Publish Committed Snapshot Changes",
   })) {
@@ -160,6 +163,9 @@ try {
     "git-runtime.mjs",
     "vscode-worker.mjs",
     "workspace.mjs",
+    "development.mjs",
+    "preview-client.mjs",
+    "vite-socket.mjs",
     "vscode-image.mjs",
   ])
     await cp(resolve(root, "web/src", name), resolve(app, name));

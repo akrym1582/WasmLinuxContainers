@@ -47,7 +47,7 @@ async function run() {
       ({ stage }) => postMessage({ stage }),
       AbortSignal.any([signal, AbortSignal.timeout(120000)]),
       undefined,
-      undefined,
+      2048,
       verifiedImage,
     );
     signal.throwIfAborted();
@@ -85,7 +85,10 @@ async function run() {
   } finally {
     postMessage({ stopping: true });
     shell = undefined;
+    for (const task of tasks.values()) if (task.long) task.abort();
     await pending;
+    await server?.close().catch(() => {});
+    for (const ws of sockets.values()) ws.close();
     guest = undefined;
     try {
       if (vm) await shutdownLinux(vm, fail);
@@ -126,6 +129,7 @@ function request(data) {
   const parts = transfers.get(id) ?? [];
   transfers.delete(id);
   const task = new AbortController();
+  task.long = ["restore", "http", "compose"].includes(data.op);
   tasks.set(id, task);
   const reply = (value) => postMessage({ session, id, ...value });
   pending = pending.then(async () => {
@@ -138,9 +142,7 @@ function request(data) {
         offset += part.length;
       }
       if (offset !== bytes.length) throw Error("Incomplete upload");
-      const result = ["initGit", "gitTree", "gitBlob"].includes(data.op)
-        ? await git(guest, data, task.signal)
-        : await files(guest, data, bytes, task.signal);
+      const result = await dispatch(data, bytes, task.signal);
       if (result.data !== undefined) {
         const raw = Uint8Array.fromBase64(result.data);
         delete result.data;
@@ -155,4 +157,85 @@ function request(data) {
       tasks.delete(id);
     }
   });
+}
+import { restore, http } from "./development.mjs";
+import { viteSocket } from "./vite-socket.mjs";
+const projects = new Map(),
+  sockets = new Map();
+let server;
+async function dispatch(data, bytes, signal) {
+  const { op, folder, port, preview, socket } = data;
+  const key = preview + ":" + socket;
+  switch (op) {
+    case "restore":
+      projects.set(
+        folder,
+        await restore(guest, folder, signal, (stage) => postMessage({ stage })),
+      );
+      return {};
+    case "dev": {
+      const options = projects.get(folder);
+      if (!options) throw Error("Restore dependencies in this session first");
+      await server?.close();
+      server = await guest.spawn(
+        "npm",
+        [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          String(port),
+          "--strictPort",
+        ],
+        options,
+      );
+      const decoder = new TextDecoder();
+      void server.output
+        .pipeTo(
+          new WritableStream({
+            write: (b) =>
+              postMessage({ output: decoder.decode(b, { stream: true }) }),
+          }),
+        )
+        .catch(() => {});
+      return {};
+    }
+    case "http":
+      return http(guest, data, bytes, signal);
+    case "open": {
+      const ws = await viteSocket(
+        guest,
+        port,
+        data.path,
+        (event, text) => {
+          if (event === "close") sockets.delete(key);
+          postMessage({
+            session,
+            kind: "preview",
+            preview,
+            id: socket,
+            event,
+            text,
+          });
+        },
+        controller.signal,
+      );
+      sockets.set(key, ws);
+      return {};
+    }
+    case "send":
+      await sockets.get(key)?.send(data.text);
+      return {};
+    case "close":
+      sockets.get(key)?.close();
+      return {};
+    case "initGit":
+    case "gitTree":
+    case "gitBlob":
+      return git(guest, data, signal);
+    default:
+      return files(guest, data, bytes, signal);
+  }
 }
