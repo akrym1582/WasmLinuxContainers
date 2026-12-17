@@ -1,7 +1,15 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { cp, mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
+import {
+  cp,
+  mkdir,
+  readFile,
+  readdir,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -62,13 +70,22 @@ for (const file of [
 }
 // Vite clears dist on build, but don't ship a starter from a stale dist or
 // an earlier public asset generation.
-const staleStarter = (await inventory("web/dist")).find((path) =>
-  /(?:^|[/])react-starter(?:[./]|$)/u.test(path),
-);
-if (staleStarter)
-  throw new Error(
-    `Stale starter asset in web/dist: ${staleStarter}. Rebuild from clean assets.`,
-  );
+const starterFile =
+  /(?:^|[/])(?:react-starter(?:[./]|$)|starter-notices\.json$|base-encode\.txt$|seahash\.txt$|serde-detach-mpl\.txt$|rust-linked-notices\.md$)/u;
+const starterCode =
+  /react-starter\.tgz|wlc-react-devcontainer|wlc-preview\.pl|\.wlc-devcontainer-v1|Start sample server|Set up React\/Vite|Start React Dev Container|\/workspaces\/react-vite/u;
+for (const file of await inventory("web/dist")) {
+  if (
+    starterFile.test(file) ||
+    ((file === "web/dist/index.html" ||
+      /^web\/dist\/assets\/.*\.m?js$/u.test(file)) &&
+      starterCode.test(await readFile(resolve(root, file), "utf8")))
+  ) {
+    throw new Error(
+      `Stale starter asset in web/dist: ${file}. Rebuild from clean assets.`,
+    );
+  }
+}
 for (const dir of [app, relay, provenance]) {
   if (await stat(dir).catch(() => null))
     throw new Error(`Refusing to replace existing staging directory: ${dir}`);

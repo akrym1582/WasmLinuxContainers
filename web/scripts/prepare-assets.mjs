@@ -1,6 +1,14 @@
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { copyFile, cp, mkdir, rename, rm, stat } from "node:fs/promises";
+import {
+  copyFile,
+  cp,
+  mkdir,
+  readFile,
+  rename,
+  rm,
+  stat,
+} from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { basename, dirname, join } from "node:path";
 import { Readable } from "node:stream";
@@ -61,6 +69,9 @@ await cp(join(packageDir, "dist"), runtime, {
 for (const file of ["LICENSE", "LICENSE-MIT", "THIRD-PARTY.md"]) {
   await copyFile(join(packageDir, file), join(runtime, file));
 }
+// Remove the generated demo archive from an older workspace build. The legacy
+// engineering probe, if requested, prepares its own archive after this step.
+await rm(join(publicDir, "react-starter.tgz"), { force: true });
 const npmNotices = join(publicDir, "licenses");
 await mkdir(npmNotices, { recursive: true });
 for (const [name, upstream, file] of [
@@ -75,13 +86,19 @@ for (const [name, upstream, file] of [
 }
 const runtimeNotices = join(npmNotices, "runtime");
 await rm(runtimeNotices, { recursive: true, force: true });
-await cp(
-  fileURLToPath(new URL("../licenses/", import.meta.url)),
-  runtimeNotices,
-  {
-    recursive: true,
-  },
+const runtimeNoticesSource = fileURLToPath(
+  new URL("../licenses/", import.meta.url),
 );
+const manifest = "runtime-notices.json";
+const notices = JSON.parse(
+  await readFile(join(runtimeNoticesSource, manifest), "utf8"),
+);
+await mkdir(runtimeNotices, { recursive: true });
+for (const name of [manifest, ...notices.map(({ filename }) => filename)]) {
+  if (typeof name !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/u.test(name))
+    throw new Error("Invalid runtime notice filename");
+  await copyFile(join(runtimeNoticesSource, name), join(runtimeNotices, name));
+}
 console.log(
   `Prepared unkernel ${version} and verified Debian image in web/public/.`,
 );
