@@ -54,7 +54,7 @@ To start your own image-based ARM64 `.devcontainer/devcontainer.json` in the des
 
 _Illustration of the desktop workflow, not a screenshot._
 
-- **Start Linux** runs a temporary Debian guest with read-only `/work`. On first use it downloads and caches a managed Node.js runtime and Debian without changing your system PATH. Run `uname -m` (expect `aarch64`) and `ls /work` to check the guest. Stop it with `sudo poweroff`.
+- **Start Linux** runs a temporary Debian guest with read-only `/work`. Debian downloads on first use. By default, **Start Linux** and **Start Linux (Choose Options)** require VS Code’s built-in Node.js 24.20 or later with working WebAssembly JSPI. If the check fails, update VS Code. These commands do not download or reuse a managed Node.js runtime. Set `wasmLinuxContainers.nodePath` to use a specific Node.js executable instead. Run `uname -m` (expect `aarch64`) and `ls /work` to check the guest. Stop it with `sudo poweroff`.
 - **Start Linux (Choose Options)** lets you make `/work` writable or keep guest data after a reboot. These are separate choices; writes to a writable `/work` go straight to the host folder.
 - **Start Linux with Docker** installs Docker Engine inside Debian on first use and reuses a per-folder persistent disk. The native path is documented for Windows 11 x64 and Linux x64. See [desktop usage](docs/usage.md#docker-を使う).
 

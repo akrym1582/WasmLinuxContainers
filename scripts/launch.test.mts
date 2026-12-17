@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { tmpdir } from "node:os";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import { test } from "node:test";
 import {
+  bundledRuntime,
   checkPort,
   launchArgs,
   ports,
@@ -91,8 +93,12 @@ test("loopback port check rejects a busy port and succeeds after release", async
   await checkPort(forward);
 });
 
-test("runtime accepts the current absolute Node executable with JSPI", async () => {
-  assert.deepEqual(await runtime(process.execPath, process.cwd()), {
+test("a standalone Node process cannot supply the VS Code runtime", async () => {
+  await assert.rejects(bundledRuntime(process.cwd()), /Electron unavailable/);
+});
+
+test("standalone runtime checks JSPI without requiring an installed unkernel package", async () => {
+  assert.deepEqual(await runtime(process.execPath, tmpdir()), {
     path: process.execPath,
     version: process.versions.node,
   });
