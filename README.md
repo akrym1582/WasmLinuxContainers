@@ -2,19 +2,27 @@
 
 [日本語で読む](README.ja.md)
 
-Run Debian 13 ARM64 without WSL, Hyper-V, or Docker Desktop. **One VSIX installs into desktop VS Code** and includes both the integrated Linux terminal and a separate browser workspace.
+Run Debian 13 ARM64 without WSL, Hyper-V, or Docker Desktop. One VSIX includes the desktop terminal, a separate browser workspace, and an experimental web terminal.
 
-| Where you start                    | Support                   | Where you work                                                                                         |
-| ---------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Desktop VS Code                    | Included in the VSIX      | Edit a local folder in VS Code; run Debian in the integrated terminal.                                 |
-| Chromium opened by desktop VS Code | Included in the same VSIX | Work in a separate local browser tab with its own editor, terminal, and storage.                       |
-| `vscode.dev`                       | Not yet supported         | The current VSIX has no web extension entry point. The external browser workspace is not `vscode.dev`. |
+| Where you start                    | Support                   | Where you work                                                                   |
+| ---------------------------------- | ------------------------- | -------------------------------------------------------------------------------- |
+| Desktop VS Code                    | Included in the VSIX      | Edit a local folder in VS Code; run Debian in the integrated terminal.           |
+| Chromium opened by desktop VS Code | Included in the same VSIX | Work in a separate local browser tab with its own editor, terminal, and storage. |
+| `vscode.dev`                       | Experimental              | Run an offline Debian shell in the integrated terminal with browser storage.     |
 
 ## Install
 
-Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) in desktop VS Code 1.96 or later. For manual installation, [download the v0.0.3 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.3/wasm-linux-containers-browser-0.0.3.vsix) and select **Extensions** → **…** → **Install from VSIX…**. Native installation in `vscode.dev` is unsupported in v0.0.3.
+Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) in desktop VS Code 1.96 or later. For manual installation, [download the v0.0.4 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-browser-0.0.4.vsix) and select **Extensions** → **…** → **Install from VSIX…**.
 
-**Corresponding source for v0.0.3** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.3/wasm-linux-containers-debian-sources-0.0.3.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.3/wasm-linux-containers-other-sources-0.0.3.tar.gz) without signing in. Check out [the v0.0.3 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.3) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.3) for the extension and bundled components.
+**Corresponding source for v0.0.4** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-debian-sources-0.0.4.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-other-sources-0.0.4.tar.gz) without signing in. Check out [the v0.0.4 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.4) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.4) for the extension and bundled components.
+
+### Experimental terminal in `vscode.dev`
+
+Marketplace installation in [vscode.dev](https://vscode.dev/) is planned for v0.0.4 and still needs [verification from a clean profile](docs/verification.md#check-a-published-marketplace-build). Use a Chromium browser with WebAssembly JSPI, Web Locks and embedded storage enabled for the extension host. Blocking third-party storage can prevent startup.
+
+**Start Linux** opens an offline Debian shell with Git. The guest has no external network, folder sharing, Compose or Dev Containers. Save files in `/home/user/workspace` and run **Stop** before closing the tab. Files use the browser’s origin-private file system (OPFS). Reopen the same origin and profile to resume. Clearing site data can delete the files.
+
+### Desktop setup
 
 Open a trusted local folder. Use the Command Palette to choose one of the commands below.
 
@@ -34,7 +42,7 @@ Use the bundled Git in the Debian terminal to clone your own project. No sample 
 - **Web apps:** For your own web app, [forward its guest port](web/README.md#open-a-running-guest-app-locally) to open it on this computer. The forward carries HTTP and WebSocket, including Vite updates on save. It does not expose a public URL.
 - **Connections from Debian:** When launched locally, the relay lets Debian tools reach services on private LAN IPv4 addresses (such as `192.168.1.20:8080`) and allowed public domains. It cannot reach a host service bound only to `127.0.0.1`. This is outbound access from Debian, not port forwarding into Debian. [Relay details](web/README.md#optional-outbound-relay-for-local-development)
 - **Docker:** The browser can [start a trusted project from its own image-based Dev Container configuration](web/README.md#start-a-dev-container-for-your-own-project). Put the project inside Debian first. The browser does not mount folders from your computer and does not support Dockerfile, Compose, or automatic lifecycle commands. Docker layers are prepared again after restart.
-- **Where it opens:** The workspace runs in a separate browser tab launched by desktop VS Code. It does not open in a VS Code editor tab, and this VSIX cannot be installed in `vscode.dev`. Developers can [run the workspace directly from source](web/README.md#run-locally) without VS Code.
+- **Where it opens:** The workspace runs in a separate browser tab launched by desktop VS Code. The separate workspace and its relay are desktop features. Developers can [run the workspace directly from source](web/README.md#run-locally) without VS Code.
 
 ## Browser: develop your own project
 
@@ -77,7 +85,7 @@ With the ordinary native terminal commands, the VS Code language server and debu
 ## Repository layout
 
 - [`src/`](src): desktop VS Code extension, commands, native guest and terminal lifecycle, and the local browser launcher.
-- [`web/`](web): standalone browser workspace UI, Debian Web Worker, browser storage, and local relay code. This code is bundled into the desktop VSIX; the directory is not a `vscode.dev` extension.
+- [`web/`](web): browser workspace, shared Debian runtime and local relay. [`src/browser.ts`](src/browser.ts) provides the web terminal entry point.
 
 ## More information
 
