@@ -122,6 +122,26 @@ exports.run = async () => {
         join(root, "profile/User/globalStorage", ext.id, "node-runtimes"),
       ),
     );
+    if (process.env.WLC_COMPARE !== "1") {
+      // A regular file in our disposable profile cannot be a cache directory.
+      const blocked = join(root, "private-cache-fixture");
+      writeFileSync(blocked, "fixture");
+      process.env.UNKERNEL_CACHE_DIR = blocked;
+      try {
+        await command("wasmLinuxContainers.start");
+        const term = v.window.terminals.find((t) =>
+          t.name.startsWith("Debian ARM64"),
+        );
+        assert(term);
+        for (let i = 0; i < 100 && !term.exitStatus; i++) await delay(100);
+        log("cache failure", term.exitStatus);
+        assert.equal(term.exitStatus?.code, 1);
+        await command("wasmLinuxContainers.showLog");
+        await delay(1000);
+      } finally {
+        process.env.UNKERNEL_CACHE_DIR = cache;
+      }
+    }
     log("PASS");
   } catch (e) {
     log("FAIL", e.stack);

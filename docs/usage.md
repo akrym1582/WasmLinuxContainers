@@ -14,7 +14,7 @@ Docker パッケージ、コンテナイメージ、Vite などで使うゲス�
 
 Linux x64 で内蔵版の起動を検証するには、`npm run package` の後に `bash scripts/vscode-linux-host.sh ./*.vsix /path/to/VSCode-linux-x64/code` を実行してください（VSIX は1本、Xvfb と xauth が必要）。一時プロファイルにインストールし、外部 Node.js を PATH から除いて、統合端末で Debian の初回取得、読み取り専用共有、終了、再起動を確認します。Windows ではこの試験を実行していません。
 
-Windows で内蔵 Node.js を使う場合は、拡張機能が子プロセスの標準入出力を VS Code の仮想端末に接続します。起動時のメッセージに続いて Debian の出力が表示されない場合は、出力パネルの「Wasm Linux Containers」で Node.js のバージョン、プロセス ID、終了コードを確認してください。起動後の端末サイズの変更はゲストに反映されません。
+Windows で内蔵 Node.js を使う場合は、拡張機能が子プロセスの標準入出力を VS Code の仮想端末に接続します。起動時のメッセージに続いて Debian の出力が表示されない場合は、出力パネルの「Wasm Linux Containers」で Node.js のバージョン、プロセス ID、終了コードを確認してください。通常の Start Linux で異常終了した場合は、**Wasm Linux Containers: Show Log** で終了コード直前の診断を確認してください。標準エラーから判別できる場合は、イメージ取得、キャッシュ書き込み、共有などの失敗箇所を表示します。標準エラーの原文や端末の会話はログに転記しません。起動後の端末サイズの変更はゲストに反映されません。
 
 ## ポート転送
 

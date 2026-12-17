@@ -1,4 +1,5 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { windowsDiagnostic, windowsIoDetail } from "./windows-diagnostic";
 import * as v from "vscode";
 
 // Windows Code.exe can run Node successfully with pipes but have no usable
@@ -41,18 +42,29 @@ export class WindowsTerminal implements v.Pseudoterminal {
       );
       child.once("error", (error) => this.fail(error));
       child.stdin.on("error", (error) => {
-        if (!this.closed) this.log.appendLine("stdin: " + error.message);
+        if (!this.closed)
+          this.log.appendLine(
+            "Windows: 標準入力への書き込み失敗" + windowsIoDetail(error),
+          );
       });
+      let stderr = "";
       for (const stream of [child.stdout, child.stderr]) {
         stream.setEncoding("utf8");
-        stream.on("data", (data: string) => this.write.fire(data));
+        stream.on("data", (data: string) => {
+          if (stream === child.stderr && !this.docker)
+            stderr = (stderr + data).slice(-8192);
+          this.write.fire(data);
+        });
         stream.on("error", (error) => this.fail(error));
       }
       child.once("close", (code, signal) => {
         if (this.closed) return;
         this.cleanExit = code === 0 && !signal;
-        if (!this.cleanExit)
+        if (!this.cleanExit) {
+          if (!this.docker)
+            this.log.appendLine("Windows: " + windowsDiagnostic(stderr));
           this.log.appendLine("Windows: Debian 異常終了 " + (signal ?? code));
+        }
         this.child = undefined;
         this.end.fire(code ?? 1);
         this.close();
@@ -65,7 +77,8 @@ export class WindowsTerminal implements v.Pseudoterminal {
   private fail(error: unknown) {
     if (this.closed) return;
     this.log.appendLine(
-      "Windows: Debian の起動または入出力に失敗しました " + String(error),
+      "Windows: Debian の起動または入出力に失敗しました" +
+        windowsIoDetail(error),
     );
     this.end.fire(1);
     this.close();

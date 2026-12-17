@@ -41,5 +41,9 @@ foreach ($vsix in $packages) {
     Write-Host $_.Name
     Get-Content $_.FullName -Tail 8
   }
+  if ($vsix -eq $Candidate) {
+    $channel = Get-ChildItem "$dir/profile/logs" -Recurse -Filter '*Wasm Linux Containers.log' | Get-Content -Raw
+    if (!($channel -match 'Debian キャッシュの書き込み先') -or $channel -match 'private-cache-fixture') { throw 'Missing or unsafe Windows startup diagnostic' }
+  }
   if ($vsix -eq $Candidate -and ($app.ExitCode -or !(Select-String -Path "$dir/result.log" -SimpleMatch '["PASS"]' -Quiet))) { throw 'Windows Start Linux failed' }
 }
