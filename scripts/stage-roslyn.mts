@@ -108,4 +108,7 @@ export async function stageRoslyn(root: string, stage: string, app: string) {
       ),
       resolve(dest, name + "-notices.rtf"),
     );
+  await cp(resolve(root, "web/roslyn/notices"), resolve(dest, "notices"), {
+    recursive: true,
+  });
 }

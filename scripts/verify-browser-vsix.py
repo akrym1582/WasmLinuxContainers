@@ -88,6 +88,15 @@ with ZipFile(package) as archive:
     missing = sorted(path for path in required if not entries.get(path))
     if missing:
         raise SystemExit("Missing or empty combined VSIX entries: " + ", ".join(missing))
+    # The builder also creates provenance, so compare independently to the
+    # checked-in reconstruction, including all notices and satellite assemblies.
+    roslyn = "extension/out/browser-web/roslyn/"
+    inventory = json.loads((root / "docs/audit/roslyn-assets.json").read_bytes())["files"]
+    if {name.removeprefix(roslyn) for name in entries if name.startswith(roslyn)} != set(inventory):
+        raise SystemExit("Browser Roslyn file set changed. Reconstruct and review the payload.")
+    for name, row in inventory.items():
+        if entries[roslyn + name] != row["bytes"] or hashlib.sha256(archive.read(roslyn + name)).hexdigest() != row["sha256"]:
+            raise SystemExit("Browser Roslyn payload changed: " + name)
     notice = "release/CORRESPONDING-SOURCE.md"
     expected_release = {"extension/" + notice} if args.with_source_notice else set()
     if {p for p in entries if p.startswith("extension/release/")} != expected_release:

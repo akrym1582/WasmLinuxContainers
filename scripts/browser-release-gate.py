@@ -22,6 +22,8 @@ EVIDENCE = {
     "web/scripts/prepare-devcontainer.sh", "web/scripts/prepare-git.sh",
     "web/probes/browser-docker/prepare-assets.sh", "scripts/package-browser.mts",
     ".vscodeignore", "web/vite.config.mjs", "web/licenses",
+    "docs/audit/roslyn-assets.json", "docs/audit/roslyn.md", "scripts/audit-roslyn.py",
+    "scripts/verify-browser-vsix.py",
     "scripts/stage-roslyn.mts", "web/roslyn/BrowserMembers.csproj",
     "web/roslyn/Program.cs", "web/roslyn/global.json", "web/roslyn/packages.lock.json",
 }

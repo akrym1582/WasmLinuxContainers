@@ -1,0 +1,1890 @@
+{
+  "converterSha256": "7e5e599625c156b7a09551fdca49ca895f979c7c0b9cc1942022b90f66901824",
+  "files": {
+    "BrowserMembers.wasm": {
+      "bytes": 17685,
+      "input": "BrowserMembers.dll",
+      "inputSha256": "85a7f86fa9a607d56687e9aa33ada8e950072efd56b67737189fd0f4aecfdf8b",
+      "package": "application",
+      "sha256": "57e22f38169d23715230da74dd4e5552ae892b1e1104b97aa1fc6e7eef7da534",
+      "transform": "Webcil"
+    },
+    "LICENSE.TXT": {
+      "bytes": 1116,
+      "input": "LICENSE.TXT",
+      "inputSha256": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310",
+      "transform": "copy"
+    },
+    "Microsoft.CSharp.wasm": {
+      "bytes": 301333,
+      "input": "runtimes/browser-wasm/lib/net10.0/Microsoft.CSharp.dll",
+      "inputSha256": "7f9e82b9e383ddf4cd2d8bc1554b788e5f34660c8433322c7570450e6f56ee2a",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "e58a61a3c3809f8b9e58cb3766a04cf2811ed5136a186e93efb566cf910d1bdd",
+      "transform": "Webcil"
+    },
+    "Microsoft.CodeAnalysis.CSharp.wasm": {
+      "bytes": 6828825,
+      "input": "lib/net9.0/Microsoft.CodeAnalysis.CSharp.dll",
+      "inputSha256": "36f5ac8da30a6107f53a2ca6509b61e284c08eb59aa1b22956d4e200e4514aa5",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "17a863076b8e6cdfad78e7e9b739ea6940939880f2916523aaa19e7a2b3b463c",
+      "transform": "Webcil"
+    },
+    "Microsoft.CodeAnalysis.wasm": {
+      "bytes": 3048217,
+      "input": "lib/net9.0/Microsoft.CodeAnalysis.dll",
+      "inputSha256": "10f489db67b8ac7489e58d392166c928302ba5698506dd652311da5d89f0a0f8",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "56f8336593d9e41ee553106871e5aa82aadac0ab3f04496c8d1bbe601f619089",
+      "transform": "Webcil"
+    },
+    "Microsoft.VisualBasic.Core.wasm": {
+      "bytes": 418581,
+      "input": "runtimes/browser-wasm/lib/net10.0/Microsoft.VisualBasic.Core.dll",
+      "inputSha256": "093d25f2fb706da80b11d12598d75e01ae461afb68414b35035680aacfe8bf83",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "0eeeb628e8de29e48386cb0eed179739fc7f77ae9d98b6ebd837cc0f56b67087",
+      "transform": "Webcil"
+    },
+    "Microsoft.VisualBasic.wasm": {
+      "bytes": 6933,
+      "input": "runtimes/browser-wasm/lib/net10.0/Microsoft.VisualBasic.dll",
+      "inputSha256": "3b8045f9c1e7d8a5c8dde340238807baf539968959a1fdcf13b15481e158715a",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "fc5dad02b1a76ea70fe8b639a161a1d2d4259ee71a3d427c8ce7189d2490a884",
+      "transform": "Webcil"
+    },
+    "Microsoft.Win32.Primitives.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/Microsoft.Win32.Primitives.dll",
+      "inputSha256": "2fad776a02c31e38d9693ab354fc769dc6d52c4f9630a7b0718d0356fb696ef4",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "5dbbe18bfbcfbaedb73644ba82816690a23844317de03aaac5b7a9d8d761f14e",
+      "transform": "Webcil"
+    },
+    "Microsoft.Win32.Registry.wasm": {
+      "bytes": 22805,
+      "input": "runtimes/browser-wasm/lib/net10.0/Microsoft.Win32.Registry.dll",
+      "inputSha256": "383873ba341d1f99459e0caebdd9479b6569a9ea5c613814b15ff239971883e5",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "aaa572834452aa8b36c68cc3c652ccc61c8ea1603a911eebc944860717eca580",
+      "transform": "Webcil"
+    },
+    "SDK-NOTICES.TXT": {
+      "bytes": 81685,
+      "input": "THIRD-PARTY-NOTICES.TXT",
+      "inputSha256": "3f444ebe8821cd7f1ed6c574ac29fff8c5b13424da97f9b72894812b5c390d46",
+      "package": "microsoft.net.sdk.webassembly.pack.10.0.16",
+      "sha256": "3f444ebe8821cd7f1ed6c574ac29fff8c5b13424da97f9b72894812b5c390d46",
+      "transform": "copy"
+    },
+    "System.AppContext.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.AppContext.dll",
+      "inputSha256": "e6334b214c8c60b8382ccddd9477883df68ba4bc9c3ebbd7a7d335be4b495472",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "e772b0c32b33a38cc63d931871cd71621b6bbd4778a524fae45fefeb9d0ec27e",
+      "transform": "Webcil"
+    },
+    "System.Buffers.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Buffers.dll",
+      "inputSha256": "4c120cf2ef3842d7b05dab5bdea26f841344a8ba8c3565341ead753907d08c11",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "b8743421e45a9d230a8024e7c19a21ab3b356289712811585985ef747dd437ac",
+      "transform": "Webcil"
+    },
+    "System.Collections.Concurrent.wasm": {
+      "bytes": 78613,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Collections.Concurrent.dll",
+      "inputSha256": "cb6edd9b550f215168bc995b6900074fcb9a4584a21433b30b2678ac287f82dc",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "64894e9f3e65cc132b47db77ae1be4114e85bb77c1a9f462205ffa7b86d77897",
+      "transform": "Webcil"
+    },
+    "System.Collections.Immutable.wasm": {
+      "bytes": 240917,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Collections.Immutable.dll",
+      "inputSha256": "200984c2048945e57cb82f4f5772f7c6a0726299a9712f1a4fedc6051693d3b1",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "b6662c2989f20cf030ebfda5a1c21efbf49390f7678dd3b819ce27c29d15d5b5",
+      "transform": "Webcil"
+    },
+    "System.Collections.NonGeneric.wasm": {
+      "bytes": 37653,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Collections.NonGeneric.dll",
+      "inputSha256": "4f08b461e760dc7e6e81d2dc66ed656c1bc587e5dfd3559847e425007ae7e543",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "4950a443f97b12bb53c44b8eb0cd145a13c76d6822fd6c683a1f12cf928597c0",
+      "transform": "Webcil"
+    },
+    "System.Collections.Specialized.wasm": {
+      "bytes": 37653,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Collections.Specialized.dll",
+      "inputSha256": "958ddb93153b8790f6bf4766bbd3fa5fab1b4db8d5a5a3b110566a9f8f0b28c1",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "44a934e42bd5d721b193a20ba889493e37b92f56b37ed00edb4a1aff71349bae",
+      "transform": "Webcil"
+    },
+    "System.Collections.wasm": {
+      "bytes": 102677,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Collections.dll",
+      "inputSha256": "d0aa9ccbb710eb1080435e6dce2951d093a954bd5f4539ad0d7f11bf8ffbe1ce",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "b2f829ed63eaadfc565fcbe7061483e6ab0262fd948fd53922f8d391bb7534be",
+      "transform": "Webcil"
+    },
+    "System.ComponentModel.Annotations.wasm": {
+      "bytes": 92437,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.ComponentModel.Annotations.dll",
+      "inputSha256": "3019a98dab594c0054ae520848933bce5c73d8a3ba7bc2d9723c51399cd6bf74",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "83856ea4ca2ecae511ccc01546898e91e357646ac934f901997987f2cb5faa0a",
+      "transform": "Webcil"
+    },
+    "System.ComponentModel.DataAnnotations.wasm": {
+      "bytes": 6421,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.ComponentModel.DataAnnotations.dll",
+      "inputSha256": "5ae38782cd1dbaafca0ecaf33a4a91e882c5e9c110c46664efa73ba06f5e5717",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "c2b3ae6640475b52bc63e76e3cfdebb5b30fbc921c5a562ce84c5fcbaf8365f7",
+      "transform": "Webcil"
+    },
+    "System.ComponentModel.EventBasedAsync.wasm": {
+      "bytes": 16149,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.ComponentModel.EventBasedAsync.dll",
+      "inputSha256": "0073e55edcf4ebcd647b21244103e178a332960b083e58d873f0038947feb35b",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "51674d8f80e0aeee69e76900992b2cfce5856deb509452a30b2634a5ab95250f",
+      "transform": "Webcil"
+    },
+    "System.ComponentModel.Primitives.wasm": {
+      "bytes": 32021,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.ComponentModel.Primitives.dll",
+      "inputSha256": "12cb2150e9a1365b689e90569c9ab6b25909f85a181ec9f7a915f93cc7ab49ad",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "d4469b7b8efce5aa03816622c576123beafb275e35fc18ba6d6d9d5054592738",
+      "transform": "Webcil"
+    },
+    "System.ComponentModel.TypeConverter.wasm": {
+      "bytes": 306453,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.ComponentModel.TypeConverter.dll",
+      "inputSha256": "d7ccb944eb7ddc327f637f3e179edd9ebc44474c54745cbdab0ef724a65372f6",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "d9a731735509f0ecd97470963f294aadf1a6f5ac46f3bad232e2ccbc9bd23880",
+      "transform": "Webcil"
+    },
+    "System.ComponentModel.wasm": {
+      "bytes": 5909,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.ComponentModel.dll",
+      "inputSha256": "f48f7cc21234202f6c199e79f014293e219f5384acf9a0295d489b28333d3932",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "7794a6f6cadf50d161e24921ddb604adc26136739045d2a6d9890680392e74ec",
+      "transform": "Webcil"
+    },
+    "System.Configuration.wasm": {
+      "bytes": 8981,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Configuration.dll",
+      "inputSha256": "bead83e34f99172af79a00f740e0f617819689200ba579148a60b9799adc8ba9",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "63fcd8d66b72930e2c185f3d27595b49ba4f3af30607f3f8cae810f39672704f",
+      "transform": "Webcil"
+    },
+    "System.Console.wasm": {
+      "bytes": 43797,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Console.dll",
+      "inputSha256": "c035d8d300a5d9b530e83b0492da754289df6fedd939618bfdd413ebbac93d96",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "ff164b6293da9e2927d18f937438c397405ba2c786fc214097cdc4e2436cda7e",
+      "transform": "Webcil"
+    },
+    "System.Core.wasm": {
+      "bytes": 13077,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Core.dll",
+      "inputSha256": "6c44cf6e87ce23cf88b37fe39ea87a9e087ed1efbe09d081f364134377ace8d4",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "42a6da23c6ef41a28aa61ebc5cfd38a909afea7496fe89c650f4d054b25d26a4",
+      "transform": "Webcil"
+    },
+    "System.Data.Common.wasm": {
+      "bytes": 1007893,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Data.Common.dll",
+      "inputSha256": "af393e58381f89acce05cb089c741c7e7ad1ba650ac7a7701153fa9163fbcd74",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "1ea3f417839b5e77df736b39cb5af320f428816237a82e627b77fd366e1611d9",
+      "transform": "Webcil"
+    },
+    "System.Data.DataSetExtensions.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Data.DataSetExtensions.dll",
+      "inputSha256": "6160fef5e69a3b5e4c5f36939ee971983d1faf07bfa569a15785fbf86c696b2c",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "7a4c3da7d00fb8babaf815f14f63083bfb4c030cd29c2719898b95ca4749119b",
+      "transform": "Webcil"
+    },
+    "System.Data.wasm": {
+      "bytes": 15125,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Data.dll",
+      "inputSha256": "3b6bb0eb33ed894a7d2126a5f9cfd477f98af33356013d0b6c0b2ed22e6ecf61",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "2a11dceadc5e24957b4000eae8e3cecc24ba84b5ce866c2e8c2640cd3cab5ea7",
+      "transform": "Webcil"
+    },
+    "System.Diagnostics.Contracts.wasm": {
+      "bytes": 5909,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Diagnostics.Contracts.dll",
+      "inputSha256": "77a3bd1aa6fc2006861fef99053ddbd8005e6886c8efbef453f9f18f71d73704",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "b66f393120af8255d9aeabb3d3121684d11509467951275c321e8598e23b4479",
+      "transform": "Webcil"
+    },
+    "System.Diagnostics.Debug.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Diagnostics.Debug.dll",
+      "inputSha256": "5b77dce50d831b5f4f8e8ef8f27a69b53019db8ed8a5c4c4dbbf8e08c51cd8c4",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "fe677056cec141f8f66c1b6fe870a5d3046cd30a940580de33f65ebb9297d8b6",
+      "transform": "Webcil"
+    },
+    "System.Diagnostics.DiagnosticSource.wasm": {
+      "bytes": 192277,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Diagnostics.DiagnosticSource.dll",
+      "inputSha256": "051f3a14d0f05d916be837d2beef4cfa9eb862cf164c54cf946a8c2da9ef48b3",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "d2d45782e4f74e95972e7c5c9ee7056316e81e7765a579898bab16b502f71b11",
+      "transform": "Webcil"
+    },
+    "System.Diagnostics.FileVersionInfo.wasm": {
+      "bytes": 12565,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Diagnostics.FileVersionInfo.dll",
+      "inputSha256": "d7c5611a0707ecec6d3ed0ac95c332de36f860a147ba8517fbd882fba4ea4219",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "61114026dea1610d0f62192a85a87c3c088b17b4e99252c59c9785f596bbe70b",
+      "transform": "Webcil"
+    },
+    "System.Diagnostics.Process.wasm": {
+      "bytes": 46357,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Diagnostics.Process.dll",
+      "inputSha256": "fbbf4e445bd5c000d40fd59836a5962b6dba67fc5a0e179f931931057256b401",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "df9238acc4d228b1e96efefc2f67b9e74f53972dd6bc63541514708b1f7167d5",
+      "transform": "Webcil"
+    },
+    "System.Diagnostics.StackTrace.wasm": {
+      "bytes": 15637,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Diagnostics.StackTrace.dll",
+      "inputSha256": "706b147e78b48f072a4489aebee3f97d895365511849eda9b509509b71b3fcd1",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "b2155ac3d03689297e7a87040e22f4769c8f5ba830a610df9d9ff3cbc5ce4577",
+      "transform": "Webcil"
+    },
+    "System.Diagnostics.TextWriterTraceListener.wasm": {
+      "bytes": 21269,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Diagnostics.TextWriterTraceListener.dll",
+      "inputSha256": "e9c7c667b2e73b789490ad70f0e2352ccba5e44f460ff47416ae178f565dfadf",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "9070904f5449872766d635c4cf9f4fa2916d1d1c32c38cb401feaf134526e79e",
+      "transform": "Webcil"
+    },
+    "System.Diagnostics.Tools.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Diagnostics.Tools.dll",
+      "inputSha256": "5537283b15f159e8a400df1b9c48c174388d4996a3fb47491ca8bc74d6b61d9b",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "2957d43b4a0a53700508f5fd3b10236a212ca7756d50082a87b35fda453778fb",
+      "transform": "Webcil"
+    },
+    "System.Diagnostics.TraceSource.wasm": {
+      "bytes": 48405,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Diagnostics.TraceSource.dll",
+      "inputSha256": "2d97ad2b3dc0841ad92ab9f7fc4940dce02e8860acadbfae2ea16b6f71cc07fc",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "1f036e58807a7bd91732ae000f4833779ea3f30ed08c014d2e21898dc93a7cab",
+      "transform": "Webcil"
+    },
+    "System.Diagnostics.Tracing.wasm": {
+      "bytes": 5909,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Diagnostics.Tracing.dll",
+      "inputSha256": "d66abbb242c4af875ea5bdec9fc2059ce96cba96c93052622eba94717da56175",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "5f5bf94c9234d1af340603c6361fa3434cc47686dc8468a9156fef30f986b025",
+      "transform": "Webcil"
+    },
+    "System.Drawing.Primitives.wasm": {
+      "bytes": 54549,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Drawing.Primitives.dll",
+      "inputSha256": "26cca309f85234e897ded1baa5a437e1ed9e75be53f623a65bc328b7048bc0f2",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "37aea0cc527aa30df76313ee56210bd9229571ab7582f5194c4e19bbde0b6316",
+      "transform": "Webcil"
+    },
+    "System.Drawing.wasm": {
+      "bytes": 10005,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Drawing.dll",
+      "inputSha256": "3fdfb44291b0a059dd3742545aed62beb8311b86800970fc1c9899909c9eb609",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "a9148af3cace9c610c8a0de8fd4780a3b247e76ef6f92c2567ec2e7f8616ba9b",
+      "transform": "Webcil"
+    },
+    "System.Dynamic.Runtime.wasm": {
+      "bytes": 5909,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Dynamic.Runtime.dll",
+      "inputSha256": "2fea79f44c71ab35572990491dd59f7532efa3479d9790eac607462fe8e093ea",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "d008725abc52b3f33bb4a03d4b76d03ca7c0651416ea8e2ac8799bbb338af205",
+      "transform": "Webcil"
+    },
+    "System.Formats.Asn1.wasm": {
+      "bytes": 86805,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Formats.Asn1.dll",
+      "inputSha256": "7d676cedf4d102b2e82f91707a76d429003ef621f54669b211b54214d82ad379",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "7cafc910ab980e8cf916ff33e0d808accd807acaeedd6273f0909ed2f47c8c92",
+      "transform": "Webcil"
+    },
+    "System.Formats.Tar.wasm": {
+      "bytes": 28949,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Formats.Tar.dll",
+      "inputSha256": "9011a70e89a81f7132c700e7125d7d19750f79e34e1809db6062e03221af47f9",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "82d04fc6b227cdde17dfd7f2796799a9d39570dc503bcb09a8844c29fa7a7939",
+      "transform": "Webcil"
+    },
+    "System.Globalization.Calendars.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Globalization.Calendars.dll",
+      "inputSha256": "a21566bf7dead39348ef71ec969c9aff33e215a31159313974204f7de5293469",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "79f2628017b1ce856be1c528d0399b12cd1aec6229ff69067b365b4c09b468c4",
+      "transform": "Webcil"
+    },
+    "System.Globalization.Extensions.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Globalization.Extensions.dll",
+      "inputSha256": "4e0daeaddab0573619b5d49436e1b67f3dfc4eaf340d0970e1fe867aba605fbf",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "629ff341c263668f5234680da43e67bf2236d7f46b75ed3f372372b03759b6cc",
+      "transform": "Webcil"
+    },
+    "System.Globalization.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Globalization.dll",
+      "inputSha256": "06bd073dd2dcb8e915694bdd2dd111ef046f67c015cd4cee4e55730c6518c645",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "f0b612486cf6ae739f35fa467e55448514f6d3e1303fda4b35ece9218bbb0eb8",
+      "transform": "Webcil"
+    },
+    "System.IO.Compression.Brotli.wasm": {
+      "bytes": 18197,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.Compression.Brotli.dll",
+      "inputSha256": "9a98272ef5ad22eba744a318fbc2b29490dc316c58f2062c3e5348bfb0b65d12",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "870e78796da45339fa5b16bc1de8db29c5d0bc707d3a5351fb83d4cd46074464",
+      "transform": "Webcil"
+    },
+    "System.IO.Compression.FileSystem.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.Compression.FileSystem.dll",
+      "inputSha256": "25023360b8b555119e6dd5232c8417d590105acc560a9987b2d98d0eac5a4518",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "ea18db1b989416f82240884cf77a6d7087e61308a1ba0ea72966044e69df3621",
+      "transform": "Webcil"
+    },
+    "System.IO.Compression.ZipFile.wasm": {
+      "bytes": 43285,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.Compression.ZipFile.dll",
+      "inputSha256": "4368b6ec16588c744545062fb220de1882a8cde221e054564f21b3ed134fa032",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "3a8abc55d861d8514f2b6668ba33457454da62f8d79ed3d81dd7fc56c81b9bdc",
+      "transform": "Webcil"
+    },
+    "System.IO.Compression.wasm": {
+      "bytes": 157461,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.Compression.dll",
+      "inputSha256": "264dcaaa39fc3e1950552ac570f6565881e08e1fb8755cb25db8ddda26c0a26b",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "70c84207046faea8bb6870ffac4a182b03d928e8adba6f551e0c193de4a9d2e1",
+      "transform": "Webcil"
+    },
+    "System.IO.FileSystem.AccessControl.wasm": {
+      "bytes": 21781,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.FileSystem.AccessControl.dll",
+      "inputSha256": "8c671b1360d97dd106d7cf42f4fb0c10a26cc69b112ecc8add6bbfa447fede00",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "abdc769d8c763e7e0f6e71bf6d76ebb2b3897d0f51175b3d742fc2cefb021b26",
+      "transform": "Webcil"
+    },
+    "System.IO.FileSystem.DriveInfo.wasm": {
+      "bytes": 13589,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.FileSystem.DriveInfo.dll",
+      "inputSha256": "70d19bad09807db9e5c665c942798cd33dcf329160be18bc6da45e51a8469d7d",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "22963ffe4ef8be623424d1901064e5c729bf380012e62a0f3a64e1245bf6145a",
+      "transform": "Webcil"
+    },
+    "System.IO.FileSystem.Primitives.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.FileSystem.Primitives.dll",
+      "inputSha256": "280d7d21429bf47da69047bf12a369f822a69703b58beaf06ed62bdc3fff8f66",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "1493de8deaf4af6fccedf51209e5c98e442b371fc47b2933fa2ea8a91a11c5f1",
+      "transform": "Webcil"
+    },
+    "System.IO.FileSystem.Watcher.wasm": {
+      "bytes": 22805,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.FileSystem.Watcher.dll",
+      "inputSha256": "b77007a54d0c94cbf5d957a80c249161974b575041c93538fae6f573f972c621",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "a145bf5e33e95767aa7d9ff075433c7efc94ca73f81b9fed67386df5d01a8aca",
+      "transform": "Webcil"
+    },
+    "System.IO.FileSystem.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.FileSystem.dll",
+      "inputSha256": "2fe1628af1a75f714cde8a0d09f725482d9bd67eaf08ab8c38aa6ae50bf1f992",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "53c154079ff71cc7d0d35ee48338234489e0f6e88da166e643902247ec2bb7f9",
+      "transform": "Webcil"
+    },
+    "System.IO.IsolatedStorage.wasm": {
+      "bytes": 24853,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.IsolatedStorage.dll",
+      "inputSha256": "1a9d45e974ea96876c566d67db589fba1a05d868aa96be465ce54e7679bcdc9f",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "14f092d2cfcca0385b202de4f1f2ae54dbcf8cbf61eaad7e6848859ab99c075f",
+      "transform": "Webcil"
+    },
+    "System.IO.MemoryMappedFiles.wasm": {
+      "bytes": 39701,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.MemoryMappedFiles.dll",
+      "inputSha256": "3917a3f9b94f084d04a9745ce33d9fcfc4210efa6cdb3ed4605e8096fabda0ef",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "4f275cbb6551a24b65cc9a23d7424bf0b5e41ed1606632afd485f0247fb8d666",
+      "transform": "Webcil"
+    },
+    "System.IO.Pipelines.wasm": {
+      "bytes": 67861,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.Pipelines.dll",
+      "inputSha256": "85120a9db5d0b66faaa30e2e5caf0ae29d7fd8846ab1a6890dfb920cb50bd46a",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "7eb3bfa632001ec27a6d14c80ff326da520ba4a3682903dc0723827d38bfd7bc",
+      "transform": "Webcil"
+    },
+    "System.IO.Pipes.AccessControl.wasm": {
+      "bytes": 13077,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.Pipes.AccessControl.dll",
+      "inputSha256": "4890f9022e71c880f07dbf717f6e772a7e27825ac3df0b5a1dcd01aef78e583b",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "e45d35c30b36da33e237651f15f11f032c2ca0ed1532c84b65390d57bf81dcae",
+      "transform": "Webcil"
+    },
+    "System.IO.Pipes.wasm": {
+      "bytes": 32021,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.Pipes.dll",
+      "inputSha256": "31d95c5eef8c06631766f17bec63d0728f260252057816c4d51968128e68d0f1",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "853a6fd45672184f435bf8eff05f748d1786ddd67f38e0ab1463ec0042a4bdb2",
+      "transform": "Webcil"
+    },
+    "System.IO.UnmanagedMemoryStream.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.UnmanagedMemoryStream.dll",
+      "inputSha256": "4649c02164f3b3eeb9d07b679e27251f1849071726f319397ea6a19c40fcce75",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "646c3148a46cc6c3d4673f9a043667c0b8fe3b3c817100a7b4f015463fb24a9a",
+      "transform": "Webcil"
+    },
+    "System.IO.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.IO.dll",
+      "inputSha256": "2011cda19d61765b297d6d0f4fd3058e8191059ed97b22fe0706b282b56d413e",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "2062291115b94c26dbee094f8a71393276ddcf686fcfa4fec795188a36d4aeb7",
+      "transform": "Webcil"
+    },
+    "System.Linq.AsyncEnumerable.wasm": {
+      "bytes": 446229,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Linq.AsyncEnumerable.dll",
+      "inputSha256": "b9c94229ffca736a1c28c45fa25ee6261b9a804641c2c212afbac74fb84bd203",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "47e64c002e3fa34a2d0618eacbb8009a9b04b643c4b1384c0127da186c32b584",
+      "transform": "Webcil"
+    },
+    "System.Linq.Expressions.wasm": {
+      "bytes": 565013,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Linq.Expressions.dll",
+      "inputSha256": "3c4e9e5b28d8261b6fef9be0ff5ec7b262a7ea29234ab1a1d71bfe73c46fa352",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "700ec49bd5e7280e3830ca023103b866ea7c1ac7a810e19e17d1640c3a79aa51",
+      "transform": "Webcil"
+    },
+    "System.Linq.Parallel.wasm": {
+      "bytes": 212757,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Linq.Parallel.dll",
+      "inputSha256": "b1557120b375165c9a57f7772c7b7a56d8bd99237e2f5d7d4cbb59b99961b6f1",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "808012d3e08d0c51a4325a07eddc7e5db2cf4950b3660027506df2165762aad3",
+      "transform": "Webcil"
+    },
+    "System.Linq.Queryable.wasm": {
+      "bytes": 68373,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Linq.Queryable.dll",
+      "inputSha256": "0815008716f91cc7018fa09a9622cd0e657f7c2bd9856ea24ff69892782e64cb",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "8cd5aca3b16b7f50127cd8751c5f91644850dbca23aa0cfdf8e40ec78ddbd047",
+      "transform": "Webcil"
+    },
+    "System.Linq.wasm": {
+      "bytes": 190741,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Linq.dll",
+      "inputSha256": "f1117e9a9ef2c6e79cd9add6e3573e662747e67c565ed3e3d26635f43998ac62",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "c7dcec6b4e8d134eefd6d10471b36f72abb1ffe2ec58285bec34389fa6f48db7",
+      "transform": "Webcil"
+    },
+    "System.Memory.wasm": {
+      "bytes": 45333,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Memory.dll",
+      "inputSha256": "792f722f68f1ad4d90d36b5391be21b02195b2453eedf68a39a13b1b628e73b5",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "415a91ecc9baedff4ee326191c6841eac7df644b75cb029654b5d8cde026ac36",
+      "transform": "Webcil"
+    },
+    "System.Net.Http.Json.wasm": {
+      "bytes": 45845,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.Http.Json.dll",
+      "inputSha256": "8d182d8a20e6ab56810e78f8fdcb60d58dd7cb368711d6cf22e793a25f38a616",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "e4922423489e613021a9e725a30f201c8e4d7ccffbe7c9b4261f88fc8bd48bde",
+      "transform": "Webcil"
+    },
+    "System.Net.Http.wasm": {
+      "bytes": 286485,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.Http.dll",
+      "inputSha256": "bb5a13d0368248ebae095addf34fc4618919944a538ef54a212dab96b85cecc7",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "e943e8c81830ad31d3766f02c10846e7e12cff9c7e9a595c89bd7c955e51bde9",
+      "transform": "Webcil"
+    },
+    "System.Net.HttpListener.wasm": {
+      "bytes": 45845,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.HttpListener.dll",
+      "inputSha256": "3e89614ac27c06ff7fb5e94cf094f41c1043de5cec86b5a38160acf012b65108",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "ecf94e2d934e98cd0f1721a3c6fbb1bd429d69d0182ac4f8b5bc7fbb84c335c4",
+      "transform": "Webcil"
+    },
+    "System.Net.Mail.wasm": {
+      "bytes": 94997,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.Mail.dll",
+      "inputSha256": "cb0faa61c254b03f84b7a302ace2e329a5d222afe5dd51c4058b999c6d012cb5",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "afcd76b540b767ee7ba595e00333642711a8b688883bf5afbbb6cd84499921f5",
+      "transform": "Webcil"
+    },
+    "System.Net.NameResolution.wasm": {
+      "bytes": 14101,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.NameResolution.dll",
+      "inputSha256": "a07f612ff34eadf397fac3ec81bac49f83a989041a6ec3c7388b36c321369af8",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "565ee39bd8c1c2d7344c5af9f3839bd42a2ddfef2e3f000a7b455e18cb8a9d9a",
+      "transform": "Webcil"
+    },
+    "System.Net.NetworkInformation.wasm": {
+      "bytes": 32021,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.NetworkInformation.dll",
+      "inputSha256": "420dd2fc7ff813d0912f2a98bd9f0448b8e92f4f7ed12553d18e495da22a7320",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "172cad0edda900904592a5e6a7be20ef282230e0d06919dcade56106598e25a2",
+      "transform": "Webcil"
+    },
+    "System.Net.Ping.wasm": {
+      "bytes": 17685,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.Ping.dll",
+      "inputSha256": "5c3e518ced2fd1bb53bf69e7b4a7660b24a17cdfc45849abbb4e81fe04280368",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "75cfc97b4a497d9a77d5161139fafab7ff673448858a3b8590b516d12028b967",
+      "transform": "Webcil"
+    },
+    "System.Net.Primitives.wasm": {
+      "bytes": 97045,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.Primitives.dll",
+      "inputSha256": "145d3e013e6f8518016e5ca0acc89695f027b3ce45f8e9f5656c5bc6854eb56d",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "d74d7cde9fff5dd7544ad310c89441b5a8d5023b8ece684b6f634ceb83cbcf1d",
+      "transform": "Webcil"
+    },
+    "System.Net.Quic.wasm": {
+      "bytes": 28949,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.Quic.dll",
+      "inputSha256": "2ba24ebaa1e7b876db9f933f93c825b92d1b22efdf0deb7a113c676b5cf6b74f",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "bc29917f917dd04134eadfe2ef8066aeca964e9c91a97c8f0c6a746f25bc1450",
+      "transform": "Webcil"
+    },
+    "System.Net.Requests.wasm": {
+      "bytes": 55573,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.Requests.dll",
+      "inputSha256": "0514a65d35dc25e551cfdb663c805a2778dd29d6cbd37dd7a52723bc47e02f8e",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "e3a2e7b50898bfdf8e4678ab7df41bc58467df9cf870bf275d2c972a6469492f",
+      "transform": "Webcil"
+    },
+    "System.Net.Security.wasm": {
+      "bytes": 104213,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.Security.dll",
+      "inputSha256": "93938b1233daba7ac5fbaada4a65354901f15b487ce738a8e4513f26287c81cd",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "d31e49bca8abe987a876e3d9c666ca83dd7978f3c7518bac0dca8a4dd04705d4",
+      "transform": "Webcil"
+    },
+    "System.Net.ServerSentEvents.wasm": {
+      "bytes": 30485,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.ServerSentEvents.dll",
+      "inputSha256": "f4b745b2019649f8c8b6971d08eda5381e241f248ec1c8ba076585be50319497",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "66b2b5bc41eeb17ab3724c7e8d265e5e2a62ef2c6195392954f86f95cc3fd3bf",
+      "transform": "Webcil"
+    },
+    "System.Net.ServicePoint.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.ServicePoint.dll",
+      "inputSha256": "bd4774c4f2780ec7677d0a812cc4cb09d9d287127405a3351fef9e4c6b43952c",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "64c0ab232170e9db2677b4d6252b30de0256092935cb721cab6972b97017d461",
+      "transform": "Webcil"
+    },
+    "System.Net.Sockets.wasm": {
+      "bytes": 64277,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.Sockets.dll",
+      "inputSha256": "4b06ce89de06331482dc4107e19c6215e2f934f3ea8eb81f853c816cc5c7f6c8",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "67a2e84ad55c19ba9ab834b22ce8bccedeebf8aacc8d8ece1e04ae95a7312111",
+      "transform": "Webcil"
+    },
+    "System.Net.WebClient.wasm": {
+      "bytes": 45845,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.WebClient.dll",
+      "inputSha256": "660c1ae876e7a43afff3bd63bb7b77afe602cb1caef6af453994849c1561c728",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "c1a61fe62afe4cda1d0ba18cf078052915e3e01f50e4a0a10a3afca52894d37c",
+      "transform": "Webcil"
+    },
+    "System.Net.WebHeaderCollection.wasm": {
+      "bytes": 22805,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.WebHeaderCollection.dll",
+      "inputSha256": "a3ac83a087c53a2ea285aec329ba3fba5f1da3be9299f83c56a0a30ae08611ff",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "aabc1517ba5ab94dbf03a5f94b318ac83b6ffcec58cfc84fbe27d67abdc76b06",
+      "transform": "Webcil"
+    },
+    "System.Net.WebProxy.wasm": {
+      "bytes": 11541,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.WebProxy.dll",
+      "inputSha256": "28093aeffc0915df560c3859e1c5ef6ea30780b9c578d8ff26d31173cf0f9147",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "76e2759a418691eafb352ff76e9833f51331fda98fa4de39f568ba0851300089",
+      "transform": "Webcil"
+    },
+    "System.Net.WebSockets.Client.wasm": {
+      "bytes": 42261,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.WebSockets.Client.dll",
+      "inputSha256": "a74d7170d96900a0ef766de76760a4dd6320ab6e589a4c55f632bfa088a7e92a",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "66a38a4bdda2a3583fb9f03f58deacbb95778d22be078e07cd94134cb87f8c10",
+      "transform": "Webcil"
+    },
+    "System.Net.WebSockets.wasm": {
+      "bytes": 99093,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.WebSockets.dll",
+      "inputSha256": "cd5b90b553e79aedf9cbb21371900de01afde05fb0a969f027010ecd969a8ee9",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "432de63c001481fa3aa30cc99cddcf882d6b28f67b0d61cf57d7e5c96857eeee",
+      "transform": "Webcil"
+    },
+    "System.Net.wasm": {
+      "bytes": 6933,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Net.dll",
+      "inputSha256": "5c096ac5e053db466568266754ad5dfffaab19a54990622dd431f11eab551b5e",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "1efb683af011e415d468b5b507002dd845ca8e011689b15de267faeb9942e064",
+      "transform": "Webcil"
+    },
+    "System.Numerics.Vectors.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Numerics.Vectors.dll",
+      "inputSha256": "41af39edec66ae1fd3891b313f096feb4c5cce8f93e3bb2f0d3e35289a578090",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "a5d865c1aca4e5fc93fcbbdc331db3cc61f4f4f5de6326c3e19f82b0e3f0b966",
+      "transform": "Webcil"
+    },
+    "System.Numerics.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Numerics.dll",
+      "inputSha256": "8d58ea4f8e498b947efc52b4fa5c1fc74f9db6e72f1f4236819500b3d315fa9d",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "2888e6fd6ccba921ba92c81d9e2c8c8e679e57fca51c6b43ac4d3bca21ca05e9",
+      "transform": "Webcil"
+    },
+    "System.ObjectModel.wasm": {
+      "bytes": 30997,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.ObjectModel.dll",
+      "inputSha256": "40bcde73f2d6da51ad0fa3d39667b60569332a3a2181aa5409bb3ca3f71ff629",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "b6d01ecf238c85daa3460e3cc376a6ea6fab59c5a7a2a7abe8848c3c5cd2e42e",
+      "transform": "Webcil"
+    },
+    "System.Private.CoreLib.wasm": {
+      "bytes": 4870425,
+      "input": "runtimes/browser-wasm/native/System.Private.CoreLib.dll",
+      "inputSha256": "56ca0ae3e581508b5b7479c67248f1b03758d091fd7f8b5c881a989653f77a64",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "da0659fd442af672513616b5647f883f0590aecc2fa52b51c8a4c73eaccf1e16",
+      "transform": "Webcil"
+    },
+    "System.Private.DataContractSerialization.wasm": {
+      "bytes": 849173,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Private.DataContractSerialization.dll",
+      "inputSha256": "233db40e050da0dedaa2f99aec00f0b1d3c47507896b861245d604b6e8065a8d",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "a2adffa73b3bb3379e73e4a0bfcb42b03e6cdad5b30dbee8f3c3e34620191fce",
+      "transform": "Webcil"
+    },
+    "System.Private.Uri.wasm": {
+      "bytes": 95509,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Private.Uri.dll",
+      "inputSha256": "b73893f11537aa610d707f35f44d7d265bd19d02f13a7cd351e2c68dc9d00743",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "06ad4fc5c8b508986be3a2b73e2dbf2850080b3e28ccfeb3f27aa162f48ef806",
+      "transform": "Webcil"
+    },
+    "System.Private.Xml.Linq.wasm": {
+      "bytes": 143637,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Private.Xml.Linq.dll",
+      "inputSha256": "ca251ae0b7d07e203d0cf218fcf592b10fd47c4ac232fce602d7ec77a7fee581",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "b9d588aa2cb20c2c52caec3d53714d20488b772bb695c8b30d51bb2f4661c551",
+      "transform": "Webcil"
+    },
+    "System.Private.Xml.wasm": {
+      "bytes": 3096857,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Private.Xml.dll",
+      "inputSha256": "1f947cebc150c6888f203933c4d9c6a6c489733b53c2f650cf5a7ae33bedd983",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "51c2fc9bd2afdb67ab4bd5aa7e67a54f6895feaa01b1b159c3e641cd0a30f00c",
+      "transform": "Webcil"
+    },
+    "System.Reflection.DispatchProxy.wasm": {
+      "bytes": 27925,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Reflection.DispatchProxy.dll",
+      "inputSha256": "0bcf0e26134e68768fad28b8bd720ccd60eadb31971f880cce65a3b7979100f7",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "6304be411c780a6a8aaa18591647bbd47fe401f8a147df2963419d4abe9fb62d",
+      "transform": "Webcil"
+    },
+    "System.Reflection.Emit.ILGeneration.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Reflection.Emit.ILGeneration.dll",
+      "inputSha256": "ae4c7484f496603dbcad1312794782eafb8d109e54d90271fa7c03d8cbf76ab6",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "d33e86f19fd43fd76167e8f8ac2658eb24ac6e4c73f0be7c6e915c02b90f0103",
+      "transform": "Webcil"
+    },
+    "System.Reflection.Emit.Lightweight.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Reflection.Emit.Lightweight.dll",
+      "inputSha256": "b2942e473591140e628b54c0c22e4cd468e22b4d1d99018e760eab756e3bcc1d",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "c51471c48a59b739cece1cf81cccd85c5d56cbbcfd89d2ed91e49431a99111e2",
+      "transform": "Webcil"
+    },
+    "System.Reflection.Emit.wasm": {
+      "bytes": 123157,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Reflection.Emit.dll",
+      "inputSha256": "63cea02e801b90a0e9d05c0529ee95fca27e41f838724740b0813537c63647b7",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "d7c6caa2903e0c6120a7b4dc1a2da92c98ddc88cefac6abc375bc098ded7520d",
+      "transform": "Webcil"
+    },
+    "System.Reflection.Extensions.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Reflection.Extensions.dll",
+      "inputSha256": "ba283b839c475b35d5542577d9b9a598771fe7c569299202e46e1d55c1e0ab79",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "e80271230ccf9341f7361771a92c2c274f108ae94bcd5a4598ecd72e5ef0445a",
+      "transform": "Webcil"
+    },
+    "System.Reflection.Metadata.wasm": {
+      "bytes": 493333,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Reflection.Metadata.dll",
+      "inputSha256": "7d1a1e422333439dd75c238d867e605f45028296aa7be3fec8437b39550fc0f4",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "075bda6d2292402e7c2830632f59345addfed42c0ea08c4eb28ae9673c15c07a",
+      "transform": "Webcil"
+    },
+    "System.Reflection.Primitives.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Reflection.Primitives.dll",
+      "inputSha256": "fb170f580696c89972c761f4d22d8096b082f19f81f0ee8e92b5cb3d17c492a8",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "accd67ba1ff9f80b0b99e6c23c97fa93976eae7dcfb43a89dcdb6ba40fbaed8f",
+      "transform": "Webcil"
+    },
+    "System.Reflection.TypeExtensions.wasm": {
+      "bytes": 14101,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Reflection.TypeExtensions.dll",
+      "inputSha256": "c6c1d141ca9c964b514d575184040df6d3c9bfe551475189ee0c3ac9be22858b",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "eb263f9a07adc2ec2d0cc96d4ed7584416cadd4b417732c036c52266c654e149",
+      "transform": "Webcil"
+    },
+    "System.Reflection.wasm": {
+      "bytes": 5909,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Reflection.dll",
+      "inputSha256": "de3c02ed79edb7758c2441769b3d2325ef92dcde77ae7ff6902f17f889a9d475",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "9eb4df397966061f75d22aa285b1161b82a67f63ca739e827e30734eee0f6514",
+      "transform": "Webcil"
+    },
+    "System.Resources.Reader.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Resources.Reader.dll",
+      "inputSha256": "ee7232c930dcea50aec3a6f2ab642006a196df6c258c8f71669add0b979d9b0c",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "93eea0013789a22eabbe946da8d162e7e55a6cb78b673a6a5f9ec4e29f3e8402",
+      "transform": "Webcil"
+    },
+    "System.Resources.ResourceManager.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Resources.ResourceManager.dll",
+      "inputSha256": "d40fb1947396d19ee9d462f5318f003e37fd115238b8fef956c5aa194fee48ee",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "31cf961824c93310f676433f9cccf4267b8e2685631daf1c28d1fca5f0ba5c61",
+      "transform": "Webcil"
+    },
+    "System.Resources.Writer.wasm": {
+      "bytes": 16661,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Resources.Writer.dll",
+      "inputSha256": "9939e72acb83f9f70eed7e4cfc5e50df55c9ae2fd13e3bc9c3ee8a3d1d51c807",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "c6ea00ae9a2e3f84a3fb6c4a53b4866169ab2f7a96e95a1d5bd80576e612320e",
+      "transform": "Webcil"
+    },
+    "System.Runtime.CompilerServices.Unsafe.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.CompilerServices.Unsafe.dll",
+      "inputSha256": "e2fad8bfac22cba96182e4e16a24c97a121f49fcf2c384621686140e88f5cf00",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "d7f27357539086b311aafc0a3d6d16cb70811beb8dce6d52d6d6ae4d34b1acb4",
+      "transform": "Webcil"
+    },
+    "System.Runtime.CompilerServices.VisualC.wasm": {
+      "bytes": 6933,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.CompilerServices.VisualC.dll",
+      "inputSha256": "e11c151c3050a4769ea1eaf5cd61e126545f70c8754e2c1300c0918850f404b5",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "cd7472b55dc462d4340398757037339ce7d8f6e95fd438317aaf8fac71f12182",
+      "transform": "Webcil"
+    },
+    "System.Runtime.Extensions.wasm": {
+      "bytes": 7445,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.Extensions.dll",
+      "inputSha256": "97692683df0eee20284da20eaf03584b0171c8d82f35e102ef1d9047f18d5e0f",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "85f2552ac0a141673a16e3308d760fbf54fe4815498e90656031135a70b67a4d",
+      "transform": "Webcil"
+    },
+    "System.Runtime.Handles.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.Handles.dll",
+      "inputSha256": "80a54182d4b578ad07362a95f5671835d5d12c242e378d92ba0e9b3072f2f57e",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "d6d8b5d8dfed2febe6f76ad7f806d20ad4952f543df54ab20832548c8eeb2f58",
+      "transform": "Webcil"
+    },
+    "System.Runtime.InteropServices.JavaScript.wasm": {
+      "bytes": 79637,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.InteropServices.JavaScript.dll",
+      "inputSha256": "54fbcf3602fb1dff503e826594b0a664302df08c4efe1f60b0c3a6f99e9ee6dc",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "8239ecda00826ad5059cfc4189b67a7abb8736a2de112c743a7da868b2c79e10",
+      "transform": "Webcil"
+    },
+    "System.Runtime.InteropServices.RuntimeInformation.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.InteropServices.RuntimeInformation.dll",
+      "inputSha256": "825c915cfabd098a4f648c7a8281f3fb2464e0b1455bee2a553c89e45a176b70",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "efcd888386842284d61f329ec437f02cf504ba71b308296af4a3090d012f3f69",
+      "transform": "Webcil"
+    },
+    "System.Runtime.InteropServices.wasm": {
+      "bytes": 54549,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.InteropServices.dll",
+      "inputSha256": "c0384401e9e92010aa8e48f27c991c7994e8add8f37d5d86672140170a7c3eaa",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "35026364754a49c488d396221d7d06fcd90cc13875faca9d5fed824742ad0d98",
+      "transform": "Webcil"
+    },
+    "System.Runtime.Intrinsics.wasm": {
+      "bytes": 6933,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.Intrinsics.dll",
+      "inputSha256": "cc8acbfd23e8ba4e61a2014214f2c12bada7f02b55be63e22031a19522e45851",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "00fb4d473a2e88de32680315df537da79cb9e2b8e871e80139ba3af51a230db9",
+      "transform": "Webcil"
+    },
+    "System.Runtime.Loader.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.Loader.dll",
+      "inputSha256": "78624a68de42353fadc2b1afc4805c328c4182448c663c22daf27ae679288362",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "ea26bd910ee6b7a5f2632f24394bd85c156d0fdc081b504e5791009af4a04bba",
+      "transform": "Webcil"
+    },
+    "System.Runtime.Numerics.wasm": {
+      "bytes": 134933,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.Numerics.dll",
+      "inputSha256": "1547465c520db7f7f16b48e18d970ca395192be5101e80144b493e021fd09cd6",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "bf269004474c5019f2935d6f64b4505b007c85bba4abf393acfe355697324109",
+      "transform": "Webcil"
+    },
+    "System.Runtime.Serialization.Formatters.wasm": {
+      "bytes": 55573,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.Serialization.Formatters.dll",
+      "inputSha256": "d730b20abf7818fa3a11d9069baef76b5c24578f5f8e5cf3d752562afc01049c",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "4da9d5e0c238f206cc184651aa1aa4acf27087f8747aba0518608c1b242fe70a",
+      "transform": "Webcil"
+    },
+    "System.Runtime.Serialization.Json.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.Serialization.Json.dll",
+      "inputSha256": "b8e390afb045494fdcfdf6ad32a1c5151931daf8bd1ead2ebda45b0818ef7f1c",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "05bafb15a8805a061cb5a4cd308b8fc097fefed90c455abe9b52730dc8f2b2ef",
+      "transform": "Webcil"
+    },
+    "System.Runtime.Serialization.Primitives.wasm": {
+      "bytes": 13077,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.Serialization.Primitives.dll",
+      "inputSha256": "8b6239509f8af7e96f625ce63a2cf0112e2e6e774b275fab048fe5ab8b2dfcd2",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "b458197de0dd82c673eb3315c2c8156a052fcf40093840a43cec9f02b56cf790",
+      "transform": "Webcil"
+    },
+    "System.Runtime.Serialization.Xml.wasm": {
+      "bytes": 6421,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.Serialization.Xml.dll",
+      "inputSha256": "50b9a2e64c1f6790697175ff57570ca1cfd0d4d8f74f37b63d4a8841276a9359",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "e6707dce551a986541724ba8f1d540da0115c120b4281ac817041030922e5400",
+      "transform": "Webcil"
+    },
+    "System.Runtime.Serialization.wasm": {
+      "bytes": 6933,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.Serialization.dll",
+      "inputSha256": "648a715dc3dcf1e2ec53a9bc06c07b77c7efd38e3cb88537ad2d9a5041f54be5",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "ea8d7ee0eea41865401a41b41059d9b911f01ef7c9140e2e5fd1ccbf123e3f01",
+      "transform": "Webcil"
+    },
+    "System.Runtime.wasm": {
+      "bytes": 34581,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Runtime.dll",
+      "inputSha256": "8921e34c73db0ed8256f0de832c179bb73fc90fc61d3d50d1979c9e5bd1abd1a",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "07213a1842b2bbf29045e84b5088e1570fc1d17c33fea096d97e57fe014702da",
+      "transform": "Webcil"
+    },
+    "System.Security.AccessControl.wasm": {
+      "bytes": 47893,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.AccessControl.dll",
+      "inputSha256": "2ca6dba62a03c67e17896f94d314e78e21636756d728f93a0c698f4f94914f31",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "ef90de08e577623ea339ee0dca7834019410d3e8b6cc11a3f2b008b3f26d7965",
+      "transform": "Webcil"
+    },
+    "System.Security.Claims.wasm": {
+      "bytes": 44821,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.Claims.dll",
+      "inputSha256": "e7d3d49f6b8c38a4d11b7ffd351d6a0f7359a534925b67d999b1ab43edf32249",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "7e7add0c6f8749cba975754e0a0bb6629cbb45a0eb70188a85c8f3b4a842df74",
+      "transform": "Webcil"
+    },
+    "System.Security.Cryptography.Algorithms.wasm": {
+      "bytes": 6933,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.Cryptography.Algorithms.dll",
+      "inputSha256": "3dbc1b75f5a127efd7c82a7f08584ca041a2470743d39875590bf5add1db3f4b",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "7ce357e2f5c2611825e150e56ec087877a82a362df733c44ba531a7ef46f2652",
+      "transform": "Webcil"
+    },
+    "System.Security.Cryptography.Cng.wasm": {
+      "bytes": 5909,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.Cryptography.Cng.dll",
+      "inputSha256": "59b92defa0df782e0e2442830e1a892e0b8f2e12b3974a0945c26c179110c586",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "02fb4664d745862ed5d1dc1909c06cd6560a014b70e141fc749d3db4ddccccb5",
+      "transform": "Webcil"
+    },
+    "System.Security.Cryptography.Csp.wasm": {
+      "bytes": 5909,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.Cryptography.Csp.dll",
+      "inputSha256": "d3cb3e11658fe1ce585c9f069ec7c5005f6faf139db9a3f73f36644560dcb06f",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "a85cd0a33b8e77940c00f295e08ca255a6113c487ec213c2f205f5a5aff13895",
+      "transform": "Webcil"
+    },
+    "System.Security.Cryptography.Encoding.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.Cryptography.Encoding.dll",
+      "inputSha256": "611774e1983017e1a52b50f3bbb1c51299f621a581c6feffbaf54266e814b296",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "56a57e15837f987a73277917ca08a52c86977eef00a0695eb63949bbe31707ef",
+      "transform": "Webcil"
+    },
+    "System.Security.Cryptography.OpenSsl.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.Cryptography.OpenSsl.dll",
+      "inputSha256": "e7573d1f07cc2592d06a3840b80a1b695708c693aebc764ca7d6510571cf6a39",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "c10c0a0aa4a55cd94a00c55a5d2d771278a0c0bd518675a892c3e5cff91a7c4b",
+      "transform": "Webcil"
+    },
+    "System.Security.Cryptography.Primitives.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.Cryptography.Primitives.dll",
+      "inputSha256": "b6c92edcb869e19e53fd7851f68694c8a5ccde7bda1a671469684e2bc120a46c",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "b3416ff196d4f3f4369a171554f0f8c7b46256e0ccf9bf027f303a36a948f3c6",
+      "transform": "Webcil"
+    },
+    "System.Security.Cryptography.X509Certificates.wasm": {
+      "bytes": 6421,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.Cryptography.X509Certificates.dll",
+      "inputSha256": "666cdc7d059ff17b30800376d918e5ecd37d9f303718a1fc512f91ebdb5eca54",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "af2a6ded32142a17383bb34aa816ac22bf9f2de666f213d79d659f08bee6dde9",
+      "transform": "Webcil"
+    },
+    "System.Security.Cryptography.wasm": {
+      "bytes": 643861,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.Cryptography.dll",
+      "inputSha256": "22f2c1dd7e5f0a9e1482b8934b2c904e2db8d9fd8df29ec85cfdf33f12c2264d",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "2112e158a186d2dc5935285398631c91f7b29e2a78860e5ba367e0e501d1901e",
+      "transform": "Webcil"
+    },
+    "System.Security.Principal.Windows.wasm": {
+      "bytes": 27413,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.Principal.Windows.dll",
+      "inputSha256": "9aac917caa8d0ecdc4f76fe5c145c64b1c135c6ee6ac3ba9cba489bb1ef43e45",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "d074e372e96b080b391a9d04360926de369337fb91e96ed19689f3ee518d32a1",
+      "transform": "Webcil"
+    },
+    "System.Security.Principal.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.Principal.dll",
+      "inputSha256": "ad97ad7fdca4fe17423ab877836205d07b8718a92df5ac9929583720f6365c20",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "f035b171b9e700b4b371f795ebcbeeb71d017b17149e6174cac8f76450f491c1",
+      "transform": "Webcil"
+    },
+    "System.Security.SecureString.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.SecureString.dll",
+      "inputSha256": "b28c252969ed528948230eb1f05282524c800d159ff10ac7f9d7249e1a41a3f9",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "b49c0069d6a8f38eb1f8eafea2787d8e9203b92c211036b278c42b2a378d1461",
+      "transform": "Webcil"
+    },
+    "System.Security.wasm": {
+      "bytes": 7957,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Security.dll",
+      "inputSha256": "5e099914d7e1e7bfff635d5df34fba99f10b6b0354594742e6d15a88ed9c8406",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "4932eec56aac1211ea53cff96529319f41106b5b6c94beb2659aa9a2d54b130d",
+      "transform": "Webcil"
+    },
+    "System.ServiceModel.Web.wasm": {
+      "bytes": 6421,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.ServiceModel.Web.dll",
+      "inputSha256": "b6fa65ddcb4473fdda556a06670c15b1333c631a39c4eab78f5793387d0cd4ba",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "7c6482ce9cd0c8feca5a9b9887c846400601ae0677809f8331fab999e06ace95",
+      "transform": "Webcil"
+    },
+    "System.ServiceProcess.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.ServiceProcess.dll",
+      "inputSha256": "d826b02306854ceb20e33f56d011b80b05c88d2cfe4f351039ecd513b050b84b",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "15bb427bb122d9674d563d739ca1c56b807967c68ea73cd82843c5b26f451c14",
+      "transform": "Webcil"
+    },
+    "System.Text.Encoding.CodePages.wasm": {
+      "bytes": 732437,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Text.Encoding.CodePages.dll",
+      "inputSha256": "80a384b2de11700118d8d526c34bc921fc1ac5390caa8a50ce59a2d95401a044",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "1d75d521df85a75711f407524ccd1b29cfb0411b4044363916e2a6e78774cd5f",
+      "transform": "Webcil"
+    },
+    "System.Text.Encoding.Extensions.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Text.Encoding.Extensions.dll",
+      "inputSha256": "e0b1e75a6e7abd178920b85abbe6ab898e01cf033f414c85a0de05c13cd48fd9",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "e51cee679c810cb2720cd8bddab2151a994440bbd53839645781931d11174956",
+      "transform": "Webcil"
+    },
+    "System.Text.Encoding.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Text.Encoding.dll",
+      "inputSha256": "b62583c92ea81579b125460455dcf249b3faec51d3ae333d24c488e021a0eacf",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "a2e729d0f798bc7d0adb180859b17000bd0b695dac42e7d1cb40c5e3d1430215",
+      "transform": "Webcil"
+    },
+    "System.Text.Encodings.Web.wasm": {
+      "bytes": 55573,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Text.Encodings.Web.dll",
+      "inputSha256": "8a12e6360e477ec8c6cb8697a0332898a1eaa5590757f31f536f4aeeaa9fcbad",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "8bb219416a6e73ca802879bcb3821cbaf3cd352d36d27ebeb2374ecd8ddd7c76",
+      "transform": "Webcil"
+    },
+    "System.Text.Json.wasm": {
+      "bytes": 638741,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Text.Json.dll",
+      "inputSha256": "a8582e337f1ab72b34b2fcf5d57414666fbc44398b826991b26bd5ad5865c844",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "eaba1694a6c6dbe7a4f5a3e2cdd2091644bde60b535a6e47b6dbf0ec4c47ea85",
+      "transform": "Webcil"
+    },
+    "System.Text.RegularExpressions.wasm": {
+      "bytes": 374549,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Text.RegularExpressions.dll",
+      "inputSha256": "a5c49c365c49a0409dc0eaf931e2b2ce37e77905fc5a8888f86311acf0f1592e",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "798f4b5a041a6b18b6cecf7c1930c38fc3458d97d77254471982508539d154cc",
+      "transform": "Webcil"
+    },
+    "System.Threading.AccessControl.wasm": {
+      "bytes": 23317,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Threading.AccessControl.dll",
+      "inputSha256": "5c35aa8f96d345d1f5563c4260ffd9b673c3879283fda54bb05737582281def0",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "4b9d32c46bd144b13c5c93aaefb402aeca81427135f83d91a435b060dcd28518",
+      "transform": "Webcil"
+    },
+    "System.Threading.Channels.wasm": {
+      "bytes": 56085,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Threading.Channels.dll",
+      "inputSha256": "31629b73435a176f51d6b12864e304e82a1c44530d13c82edde477b003554e57",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "c937621b9bed05b6acd7be5f9ebb13870fc75d43f720a01dac35cb8e43d0a760",
+      "transform": "Webcil"
+    },
+    "System.Threading.Overlapped.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Threading.Overlapped.dll",
+      "inputSha256": "8a1b34306ccfee3cb46eee99e5d1af9bbb4ccbeb52c6d94275204bff5948748c",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "9139b7e20a7617dcdf4c72af93ab0ed82a5fae8d1a83530b11e27e219c97c14d",
+      "transform": "Webcil"
+    },
+    "System.Threading.Tasks.Dataflow.wasm": {
+      "bytes": 175381,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Threading.Tasks.Dataflow.dll",
+      "inputSha256": "10dc9f778814663c23c18d8a098c63d4e0805967b29bb914b975a4b1477d2438",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "707944ff2fb750aa33acd5c5610a92186e91bc246b50e0744bd85d068c690f27",
+      "transform": "Webcil"
+    },
+    "System.Threading.Tasks.Extensions.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Threading.Tasks.Extensions.dll",
+      "inputSha256": "c80a38ecd359236c4b7428d9c99750d2c88403d07d2a3f21be4690f578d723b3",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "fe28e3bd56088e9a8633da62f6c691324a64188a98a57d9e8a01c6a04a54fdc2",
+      "transform": "Webcil"
+    },
+    "System.Threading.Tasks.Parallel.wasm": {
+      "bytes": 50965,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Threading.Tasks.Parallel.dll",
+      "inputSha256": "597bb31c90a5be4a6afd43ef2dee1ea52384c609c796d975af33228be5ae5b34",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "fb8b39dde577a5eb52f6618477a1135e0d56a5aea119851644013e78b59f4bac",
+      "transform": "Webcil"
+    },
+    "System.Threading.Tasks.wasm": {
+      "bytes": 6421,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Threading.Tasks.dll",
+      "inputSha256": "21e7f52a9707afbaf9722c37c08ab0556b371a5ec9f6e04ad5f7a273cb20f633",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "6517bc91b7899c6c86a72a74f6bd91a8e366935a850f5a763420fab9fb0e3d33",
+      "transform": "Webcil"
+    },
+    "System.Threading.Thread.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Threading.Thread.dll",
+      "inputSha256": "b279891b3b947da511b1a5eba4b86efaae09f3524204521b547efe7b0ab20353",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "4e3dd43cc132cd77096d2c98a9710ec70bd4054e2541d3a9e2302449c95415d9",
+      "transform": "Webcil"
+    },
+    "System.Threading.ThreadPool.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Threading.ThreadPool.dll",
+      "inputSha256": "b89d50ba5dc61478a60d953f5c3726eb8cc1f9437282d70806d4a34e98ea8199",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "1a1d76774e8aa4b4a26ff4d61eaef47d4360ec6e9e0ff9946836ce4da73f818f",
+      "transform": "Webcil"
+    },
+    "System.Threading.Timer.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Threading.Timer.dll",
+      "inputSha256": "75342384cc8f5edd4cafef3ee8c5bca497d04f99ba162664009036f713dab11a",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "b4a235c50ce2f37c6f8a5cbcff6501851395619331b1203e82e452a2a23fb5d1",
+      "transform": "Webcil"
+    },
+    "System.Threading.wasm": {
+      "bytes": 34581,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Threading.dll",
+      "inputSha256": "6f0617e545de3216b909ad9acfb2341743dacd07eb023aba53d8020b554e8671",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "b33c99f4cc26c4295f879d2ccd6d5a218836a49d2d68b1bafc0f6f47b5d26436",
+      "transform": "Webcil"
+    },
+    "System.Transactions.Local.wasm": {
+      "bytes": 165653,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Transactions.Local.dll",
+      "inputSha256": "414e7de64f378046cd24c6ecdc2370215fee2089f194b5d8c6c283e465e6b9aa",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "09725a3c2e56c3256d6d05d28e0259d76e91b0d84b9ebe3fb905c7c267520e14",
+      "transform": "Webcil"
+    },
+    "System.Transactions.wasm": {
+      "bytes": 6421,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Transactions.dll",
+      "inputSha256": "93cfc3549555b2ec9f69ab33bfceeb688e569b8f9a2181f1a5ca2cfc2b0d33bb",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "70603b14fd6294f98264585bf71daa16206038ff69d3c00f1e9753a3b08989fb",
+      "transform": "Webcil"
+    },
+    "System.ValueTuple.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.ValueTuple.dll",
+      "inputSha256": "828f508a382bb37c024ef63ef09ac8ef7dd916ce80656237fa63cdaea424ab7d",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "633bd86cecaa61945576f946c746612924edf24701e1e6632908b31d33cc1ba8",
+      "transform": "Webcil"
+    },
+    "System.Web.HttpUtility.wasm": {
+      "bytes": 19733,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Web.HttpUtility.dll",
+      "inputSha256": "6a5413d26b2fe8b77598557e65730c8cf3b3886173530477a418f6fec8b3a1b7",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "ccc67d5c10d0c4a87050405a6f8864bccf7cc930c1770b514e43d8721cda1dee",
+      "transform": "Webcil"
+    },
+    "System.Web.wasm": {
+      "bytes": 4885,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Web.dll",
+      "inputSha256": "ca99ffb87802521f950a476f10c107cf3068195738d9dc1039ba3689cd68bc49",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "15c69d4d89c7bdc85ae0bde1031cff9edfbd61e091cbd4dd12e5fe483e4330af",
+      "transform": "Webcil"
+    },
+    "System.Windows.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Windows.dll",
+      "inputSha256": "6b525e5def25d56f69b5047f0b8773a2d4e59c518f53c41816f193421555387a",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "1f7df81acc107c70bb5980804269bb88d502c037cc1b54f65aea88e9da69ae10",
+      "transform": "Webcil"
+    },
+    "System.Xml.Linq.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Xml.Linq.dll",
+      "inputSha256": "d2932c492973ca2ef1ca27ce5ae2b50cbf3e5df2c1877c636bde99acd56c5f1b",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "a888189acd0a0a484692672dc38e3a4d8c85a7bf677c6c32d8059cb6e2009fdd",
+      "transform": "Webcil"
+    },
+    "System.Xml.ReaderWriter.wasm": {
+      "bytes": 11541,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Xml.ReaderWriter.dll",
+      "inputSha256": "fe5ad80864b57074df879fb510270fb469ea2827bc754c5fe03b9ec306690eb2",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "e382b084cb20b2edcd1a58648741e5633ce98013c6d986f4f7c3c49e4be1e499",
+      "transform": "Webcil"
+    },
+    "System.Xml.Serialization.wasm": {
+      "bytes": 5909,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Xml.Serialization.dll",
+      "inputSha256": "3ac324f9d019bc43eb874ed1c68747649fcf538d8fddfd4215917869abe22344",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "013a577ce8d42cc5d4e67d059948180237fd8e2d04d332289e36985029154536",
+      "transform": "Webcil"
+    },
+    "System.Xml.XDocument.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Xml.XDocument.dll",
+      "inputSha256": "26c055b2ecb5da0f741a00a2cfa15e433f09d553d2495e2c82e35484796a5ad6",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "9cfae240742140d9440000f93c7fd7383b9f67b09b21c4eb68222d821ac28e5f",
+      "transform": "Webcil"
+    },
+    "System.Xml.XPath.XDocument.wasm": {
+      "bytes": 5909,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Xml.XPath.XDocument.dll",
+      "inputSha256": "60f6235e2a64301062f8730ab5bc32a4dae138aafe304a8ef9e4523634b71651",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "cdc8935eb8fd622ed6bccfda45e85e98901a9d277c99f2d05c85729a8125c5f6",
+      "transform": "Webcil"
+    },
+    "System.Xml.XPath.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Xml.XPath.dll",
+      "inputSha256": "62ba04cb24fcaccefcc963beae8786b65cce8d8855691e56eecd476b4b1e0817",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "bca511b10dea14c60ee6503627148b274fc7461eac1e17f22db1c7a0e37ec175",
+      "transform": "Webcil"
+    },
+    "System.Xml.XmlDocument.wasm": {
+      "bytes": 5397,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Xml.XmlDocument.dll",
+      "inputSha256": "a5b325cc83971b791e80b142431a5b97b1193c41d512c85c439c2d99e0211cbf",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "66372a09ff93752178e5b39e533fdad5677e6e3b8617b735d4c928c665686ca4",
+      "transform": "Webcil"
+    },
+    "System.Xml.XmlSerializer.wasm": {
+      "bytes": 7445,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Xml.XmlSerializer.dll",
+      "inputSha256": "59f4a3b4e9b1082fcf244dbdaff419684380042aff29d3567064c44884b2f755",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "0d203ada786a6ba9c4b438a589a925e4e6ba21917bf8685c138537f15b386419",
+      "transform": "Webcil"
+    },
+    "System.Xml.wasm": {
+      "bytes": 13077,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.Xml.dll",
+      "inputSha256": "995482456e606c221ead12c873570aa5d7b58af153f1f6955ce5a7a047fad080",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "059c2954d4329b6af3028e559ea29cba203f839cff54257712546103ff4ec098",
+      "transform": "Webcil"
+    },
+    "System.wasm": {
+      "bytes": 39701,
+      "input": "runtimes/browser-wasm/lib/net10.0/System.dll",
+      "inputSha256": "862be05dd486fe42c25d86eb253876ac9cf19c47460c3cfc5118690571f9d4ae",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "e7e474eddae9d275d1c6c91b5a1eb9d40166a2befb1bc36f8df18615aeddf65e",
+      "transform": "Webcil"
+    },
+    "THIRD-PARTY-NOTICES.TXT": {
+      "bytes": 81685,
+      "input": "THIRD-PARTY-NOTICES.TXT",
+      "inputSha256": "3f444ebe8821cd7f1ed6c574ac29fff8c5b13424da97f9b72894812b5c390d46",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "3f444ebe8821cd7f1ed6c574ac29fff8c5b13424da97f9b72894812b5c390d46",
+      "transform": "copy"
+    },
+    "WindowsBase.wasm": {
+      "bytes": 5909,
+      "input": "runtimes/browser-wasm/lib/net10.0/WindowsBase.dll",
+      "inputSha256": "1f8b642ea29844ac77d198b9f8657aa2e11f4111e63b662756732ab11eacec56",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "6d1840bb949ac4714a04aee7ab807b9785e64706cbf4591c7851e32343ea3caf",
+      "transform": "Webcil"
+    },
+    "common-notices.rtf": {
+      "bytes": 2183,
+      "input": "ThirdPartyNotices.rtf",
+      "inputSha256": "ef4678850e7e3aaf9297f07e5c4060d477854e545ccf8e2ef8452d65a7b2efaf",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "ef4678850e7e3aaf9297f07e5c4060d477854e545ccf8e2ef8452d65a7b2efaf",
+      "transform": "copy"
+    },
+    "cs/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 433429,
+      "input": "lib/net9.0/cs/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "1b7a95334e0457ed334646cb62e1287b88e908e50a5ccdce60891613fff7295c",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "a30481558df6d2e89395bb780d86199c7e17efab5905d6d660686203549df63a",
+      "transform": "Webcil"
+    },
+    "cs/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 29461,
+      "input": "lib/net9.0/cs/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "b6f9770c7c83160b27d96e41486da99ed43deb71bbfb8d15bd70f25dc452c1ab",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "e4002813e54410a8ce2a9a6f9ced0d5d647e15f0c5be2000cfa762ad26575e47",
+      "transform": "Webcil"
+    },
+    "csharp-notices.rtf": {
+      "bytes": 2183,
+      "input": "ThirdPartyNotices.rtf",
+      "inputSha256": "ef4678850e7e3aaf9297f07e5c4060d477854e545ccf8e2ef8452d65a7b2efaf",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "ef4678850e7e3aaf9297f07e5c4060d477854e545ccf8e2ef8452d65a7b2efaf",
+      "transform": "copy"
+    },
+    "de/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 463637,
+      "input": "lib/net9.0/de/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "74ee2d88897be211e89ad4cd11a145a973bd4af0e74877b5a64f8d227e0ba409",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "29ce074b000ee6f2b6f5d90eba14fffd13fa6efe1116fe71dc96c369845efce1",
+      "transform": "Webcil"
+    },
+    "de/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 30997,
+      "input": "lib/net9.0/de/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "cd62a1bfe99811c971bec1328a548dbc5f24e3bc9cd27f9715373c1e52abf32f",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "ff0b3c6a47e020f03de3a7215a19f29088fad28ab3ba2f9a23b3e206f61cf607",
+      "transform": "Webcil"
+    },
+    "dotnet.js": {
+      "bytes": 79496,
+      "input": "runtimes/browser-wasm/native/dotnet.js",
+      "inputSha256": "48ae5b8f4938d40ebb4d2829643314ea5fef15871c33aefae0dece4b17a4ef1f",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "c92f6a5cd369416278c1efb2b3182916d931ec6e7de80e5a713510dbf7fe37f8",
+      "transform": "boot configuration"
+    },
+    "dotnet.native.js": {
+      "bytes": 145050,
+      "input": "runtimes/browser-wasm/native/dotnet.native.js",
+      "inputSha256": "49d0e5bc4bbc7348871b198babcec5ef6f7f6ff655e0c5ec46260f101787ba02",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "49d0e5bc4bbc7348871b198babcec5ef6f7f6ff655e0c5ec46260f101787ba02",
+      "transform": "copy"
+    },
+    "dotnet.native.wasm": {
+      "bytes": 3002854,
+      "input": "runtimes/browser-wasm/native/dotnet.native.wasm",
+      "inputSha256": "27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18",
+      "transform": "copy"
+    },
+    "dotnet.runtime.js": {
+      "bytes": 198031,
+      "input": "runtimes/browser-wasm/native/dotnet.runtime.js",
+      "inputSha256": "095f75b34aab81e457e98409b5931cdd302395950760916f5cf126bf69c88231",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "095f75b34aab81e457e98409b5931cdd302395950760916f5cf126bf69c88231",
+      "transform": "copy"
+    },
+    "es/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 452373,
+      "input": "lib/net9.0/es/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "719bc0f799e12704498649267e473166f91015b629f4116474091f8ee9253e4d",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "55b402d4194675c370ece411cedfa1c8df6f9e8eeff6f67a32698538d57d6619",
+      "transform": "Webcil"
+    },
+    "es/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 30485,
+      "input": "lib/net9.0/es/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "4c741b47fa2becf2f1283e96ec6f76d958f1defc2868d93c2c011cafcbc9f9f4",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "d0b3ea5cd1eb4a9c72d1abaeb37d8684b88458ead2a4e9385f774b222d08756a",
+      "transform": "Webcil"
+    },
+    "fr/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 465173,
+      "input": "lib/net9.0/fr/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "463e22ba0fdfee0025d6fb00314a0a7cf8a47d6b6689d88e0429686025a8f53c",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "e536f9408073d40ecee43f1965790d1041d53b868ffd05d391649d87a9ee891b",
+      "transform": "Webcil"
+    },
+    "fr/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 30997,
+      "input": "lib/net9.0/fr/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "80f5a07838b046388fda788223279c1c6638eccf9610fe80a598bb17f3b20f22",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "3a6a6ea2086bbcc9a45faaa0d316410cbff389e2e73da8943570b9dfbbf933bc",
+      "transform": "Webcil"
+    },
+    "it/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 459029,
+      "input": "lib/net9.0/it/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "a853f3e433c9892150c47ad5bbedd46d3acb755bbc20ed58796b9e3e75aa9250",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "e6fca0701c4f6af5d3b0cbc6dd32018ca635eb05fd497741fb5229c8c62ac44e",
+      "transform": "Webcil"
+    },
+    "it/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 30997,
+      "input": "lib/net9.0/it/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "321a24f5ac605314380585f4991db0d99bcac59ec976be896a589fe842fef7a0",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "5c5aa5c9384bc47440eee2f66e5319e58e9297b16dcfc24e76d83e193cbc22d6",
+      "transform": "Webcil"
+    },
+    "ja/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 505109,
+      "input": "lib/net9.0/ja/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "4d2baad888d7da2f20d528d27f6b56286961a6caa294a3d3927f834a3459f71d",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "3043d235b461068ecb2d9d3eab5fd38f51717d119beebf3d145cc871bb6676ee",
+      "transform": "Webcil"
+    },
+    "ja/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 33557,
+      "input": "lib/net9.0/ja/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "f66432a517a834ca169317c170d32a610094c3ebc0c2b1f59d0087b33e2d36ad",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "5ef543474d71e9137a05d99e21afef63f7063e0bea962c001dfa9d0f348324b9",
+      "transform": "Webcil"
+    },
+    "ko/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 465173,
+      "input": "lib/net9.0/ko/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "6a2e477c2a8604157f2c9f8e3756a98ab07995c0e6fcfe22f2e7bf6679f30389",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "05d06725d5951a8a61aa5decf6c433a96e9b7217e0f0e8db6c06479d719e8e6a",
+      "transform": "Webcil"
+    },
+    "ko/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 30997,
+      "input": "lib/net9.0/ko/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "1033d3d5d10557f7070430be5643dc89620d84cbeac2112cfb8c4a1d1580845f",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "2fb555017dd54ef220654e3be254de047822b90c5897a3664b3445f9c9948e79",
+      "transform": "Webcil"
+    },
+    "mscorlib.wasm": {
+      "bytes": 49429,
+      "input": "runtimes/browser-wasm/lib/net10.0/mscorlib.dll",
+      "inputSha256": "a90ba38bd3ca28ed6936197728d3f9706ec59e9728dfe7192db6c58435bc1fce",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "caa458977353afc26adb9c14d883a6f970f43497a7098f40f4772fedeb29df4d",
+      "transform": "Webcil"
+    },
+    "netstandard.wasm": {
+      "bytes": 90389,
+      "input": "runtimes/browser-wasm/lib/net10.0/netstandard.dll",
+      "inputSha256": "bbf4653d03244c08f7961d8d069a338d1974bbf792618ff981043e44616b439e",
+      "package": "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16",
+      "sha256": "d38f7880765dc7fad6e4172459fd485d993ae5840b8873eab6d08035f2e5e667",
+      "transform": "Webcil"
+    },
+    "notices/Emscripten.txt": {
+      "bytes": 5091,
+      "input": "web/roslyn/notices/Emscripten.txt",
+      "inputSha256": "2fd38dc06e484cdd7a3f1e2f6577f5d53062052a2fd85131b56b89fbd673731c",
+      "package": "repository",
+      "sha256": "2fd38dc06e484cdd7a3f1e2f6577f5d53062052a2fd85131b56b89fbd673731c",
+      "transform": "copy"
+    },
+    "notices/ICU.txt": {
+      "bytes": 21025,
+      "input": "web/roslyn/notices/ICU.txt",
+      "inputSha256": "7915b19db903070778581ae05d8bf4ea241b34a05deb51ca4f5cbb15ea1cbba3",
+      "package": "repository",
+      "sha256": "7915b19db903070778581ae05d8bf4ea241b34a05deb51ca4f5cbb15ea1cbba3",
+      "transform": "copy"
+    },
+    "notices/TimeZone.txt": {
+      "bytes": 2182,
+      "input": "web/roslyn/notices/TimeZone.txt",
+      "inputSha256": "2d3b008a973ffe1e8cde9e3c51bc06d5ae9b915ab84dc01007d5c36c6a1c2e34",
+      "package": "repository",
+      "sha256": "2d3b008a973ffe1e8cde9e3c51bc06d5ae9b915ab84dc01007d5c36c6a1c2e34",
+      "transform": "copy"
+    },
+    "notices/compiler-rt.txt": {
+      "bytes": 16708,
+      "input": "web/roslyn/notices/compiler-rt.txt",
+      "inputSha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "package": "repository",
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "transform": "copy"
+    },
+    "notices/libcxx.txt": {
+      "bytes": 16703,
+      "input": "web/roslyn/notices/libcxx.txt",
+      "inputSha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "package": "repository",
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "transform": "copy"
+    },
+    "notices/libcxxabi.txt": {
+      "bytes": 16706,
+      "input": "web/roslyn/notices/libcxxabi.txt",
+      "inputSha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+      "package": "repository",
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+      "transform": "copy"
+    },
+    "notices/musl.txt": {
+      "bytes": 6204,
+      "input": "web/roslyn/notices/musl.txt",
+      "inputSha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "package": "repository",
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "transform": "copy"
+    },
+    "notices/zlib-ng.txt": {
+      "bytes": 867,
+      "input": "web/roslyn/notices/zlib-ng.txt",
+      "inputSha256": "6c9f0d975b41afaa34d22f55bb8986ce69e5cb7ad327cb2b28820cd425edf5ee",
+      "package": "repository",
+      "sha256": "6c9f0d975b41afaa34d22f55bb8986ce69e5cb7ad327cb2b28820cd425edf5ee",
+      "transform": "copy"
+    },
+    "pl/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 465685,
+      "input": "lib/net9.0/pl/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "39b5e1471817790a31ec4038639188f7b89fd6713ea19c88472bdcf4fa56f795",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "50f4996e7cc6945328d3355afc72451e900c83bd53ed05c4da124ecd1dcf85bb",
+      "transform": "Webcil"
+    },
+    "pl/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 30997,
+      "input": "lib/net9.0/pl/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "f8779e45b1f699fe722898b1865377bedaf5a433c1aab6298af5b3edf067e88f",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "a6d98c378cb2ef0df7bcdb30bb170019f459ddb53e7dbf8e3cb4c461a0d858c7",
+      "transform": "Webcil"
+    },
+    "pt-BR/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 445717,
+      "input": "lib/net9.0/pt-BR/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "0188246fa239eadad25885093f21c20df4a775f794fc34468430729974a8c1ec",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "3d4f5004cd0cadf34de6a6fa4c36a8c93a62e331fd99fa8babdaadb1d3f18eb7",
+      "transform": "Webcil"
+    },
+    "pt-BR/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 29973,
+      "input": "lib/net9.0/pt-BR/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "8ffdb0eff7c2de635a38f0093da5e95f52ca905ec2080cab4efac42585dd0143",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "319d8d93a3f1f6ecb97b65321af2cab6c5a17cda09a44853176933d0e8816d9e",
+      "transform": "Webcil"
+    },
+    "ru/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 606997,
+      "input": "lib/net9.0/ru/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "d0b7b57bb90a4aed649f10c30fcdae5c9efb8280447287a76a3d64eb0db13e41",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "51a893a5e2dfa0b95907b93e773b70e183b087647fc9463e2d0ff8b84e0bc83a",
+      "transform": "Webcil"
+    },
+    "ru/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 38677,
+      "input": "lib/net9.0/ru/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "5153d18368224e120d2415262c49302100bb76ef7aff8aa686300d4225766c67",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "d179dbf3e23a14af947ae3885e61028c16b625783a036e369ea13fdd6c702759",
+      "transform": "Webcil"
+    },
+    "tr/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 441621,
+      "input": "lib/net9.0/tr/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "09ff456d47d79b6f1a7ee5512662a490afdaa05c60eb8190a7dcd76ae050dc0e",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "56666ffd49cf8bb14fb6635be8a4b2292cbfa13e6ed51b033ca22440d4a012b8",
+      "transform": "Webcil"
+    },
+    "tr/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 29461,
+      "input": "lib/net9.0/tr/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "5fde98451be8b9d11efa9aa0783c64dcfba6c552f405d03b82a575ceff631027",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "1c10e92357527d329423f2cc97d2ed1489db37b18c7076b4bbefd0dba0de1460",
+      "transform": "Webcil"
+    },
+    "zh-Hans/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 395029,
+      "input": "lib/net9.0/zh-Hans/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "fe526a7cdfb9a06e2c679a67bc07f1f4f4f1afcb4ac2d176f38ea2fc4b11bfbe",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "6b83a20b3b7b25b8e56c74b8f490a0098f3cb102e289fec74bd84a21f50a8fbb",
+      "transform": "Webcil"
+    },
+    "zh-Hans/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 26901,
+      "input": "lib/net9.0/zh-Hans/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "2b8460e62d86c91cce2182c31b59dc3cef9cf8ac7face19ae0592516c3227897",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "de337aed0233682625376e4cddbcaf9a1ad4ca9b84f05e7b13bf3a98ab1c981f",
+      "transform": "Webcil"
+    },
+    "zh-Hant/Microsoft.CodeAnalysis.CSharp.resources.wasm": {
+      "bytes": 394517,
+      "input": "lib/net9.0/zh-Hant/Microsoft.CodeAnalysis.CSharp.resources.dll",
+      "inputSha256": "515e77ddebd633c7f79dfae31c8d5b343ed278832119357bdc3228c726c3e48d",
+      "package": "microsoft.codeanalysis.csharp.5.0.0",
+      "sha256": "c5207b6cc2b963c28e62d66305327ecac3e7c6b9261ff6b44dc6909a576d0016",
+      "transform": "Webcil"
+    },
+    "zh-Hant/Microsoft.CodeAnalysis.resources.wasm": {
+      "bytes": 27413,
+      "input": "lib/net9.0/zh-Hant/Microsoft.CodeAnalysis.resources.dll",
+      "inputSha256": "e1b882a624fc2fef8fc63a2dd0a61e19543f6c2974b0ae5f1a8e580c0a490aed",
+      "package": "microsoft.codeanalysis.common.5.0.0",
+      "sha256": "dc7bfa2093f4963e7ac122142f48d83c320d233d6c2eea752394edf6ec089465",
+      "transform": "Webcil"
+    }
+  },
+  "packages": {
+    "microsoft.codeanalysis.analyzers.3.11.0": {
+      "buildOnly": true,
+      "license": "MIT",
+      "repository": {
+        "commit": "f2384e61845314d0e8ad74cc0fe67d1bd4e9f102",
+        "type": "git",
+        "url": "https://github.com/dotnet/roslyn-analyzers"
+      },
+      "sha256": "850da5e84e8f3b89bb8be66c7c5944c7ef7752c2cfa38218df00e4346d75fd2c",
+      "signatures": [
+        "566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353",
+        "1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D"
+      ],
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.analyzers/3.11.0/microsoft.codeanalysis.analyzers.3.11.0.nupkg"
+    },
+    "microsoft.codeanalysis.common.5.0.0": {
+      "buildOnly": false,
+      "license": "MIT",
+      "repository": {
+        "branch": "release/dev18.0",
+        "commit": "6c4a46a31302167b425d5e0a31ea83c9a9aa1d09",
+        "type": "git",
+        "url": "https://github.com/dotnet/roslyn"
+      },
+      "sha256": "83800bbc148dc8712649bd65e5316d596ef31248919a1a8bc785d666ef6caf65",
+      "signatures": [
+        "566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353",
+        "1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D"
+      ],
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.common/5.0.0/microsoft.codeanalysis.common.5.0.0.nupkg"
+    },
+    "microsoft.codeanalysis.csharp.5.0.0": {
+      "buildOnly": false,
+      "license": "MIT",
+      "repository": {
+        "branch": "release/dev18.0",
+        "commit": "6c4a46a31302167b425d5e0a31ea83c9a9aa1d09",
+        "type": "git",
+        "url": "https://github.com/dotnet/roslyn"
+      },
+      "sha256": "72d042910185a47ff14f9ad1137c626eef58c4f0f5d3c46e0b86b8676e64a06f",
+      "signatures": [
+        "566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353",
+        "1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D"
+      ],
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.csharp/5.0.0/microsoft.codeanalysis.csharp.5.0.0.nupkg"
+    },
+    "microsoft.net.sdk.webassembly.pack.10.0.16": {
+      "buildOnly": true,
+      "license": "MIT",
+      "repository": {
+        "commit": "70751fcf866e05a69b085a8d9e233b5da81aef80",
+        "type": "git",
+        "url": "https://github.com/dotnet/dotnet"
+      },
+      "sha256": "3c57c6ca4ae8008c4febc1d3e838668f7019b74437c1aecf8365492811818114",
+      "signatures": [
+        "9A1B131BEE0605433056A4EA3815478A8E177961A968C6C0027C1093D1FEB630",
+        "1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D"
+      ],
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.net.sdk.webassembly.pack/10.0.16/microsoft.net.sdk.webassembly.pack.10.0.16.nupkg"
+    },
+    "microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16": {
+      "buildOnly": false,
+      "license": "MIT",
+      "repository": {
+        "commit": "70751fcf866e05a69b085a8d9e233b5da81aef80",
+        "type": "git",
+        "url": "https://github.com/dotnet/dotnet"
+      },
+      "sha256": "9415136ca53af191126c92b09cff3be8bd4085c83126305fa35bd8b4dd2af852",
+      "signatures": [
+        "9A1B131BEE0605433056A4EA3815478A8E177961A968C6C0027C1093D1FEB630",
+        "1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D"
+      ],
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.mono.browser-wasm/10.0.16/microsoft.netcore.app.runtime.mono.browser-wasm.10.0.16.nupkg"
+    }
+  },
+  "runtimeNoticeLines": {
+    "11": "License notice for ASP.NET",
+    "20": "License notice for Slicing-by-8",
+    "32": "License notice for Unicode data",
+    "68": "License notice for ICU",
+    "174": "License notice for zlib-ng",
+    "199": "License notice for opentelemetry-dotnet",
+    "211": "License notice for LinuxTracepoints",
+    "238": "License notice for Mono",
+    "265": "License notice for International Organization for Standardization",
+    "273": "License notice for Intel",
+    "299": "License notice for Xamarin and Novell",
+    "342": "Third party notice for W3C",
+    "359": "License notice for Bit Twiddling Hacks",
+    "374": "License notice for Brotli",
+    "456": "License notice for Json.NET",
+    "482": "License notice for vectorized base64 encoding / decoding",
+    "514": "License notice for vectorized hex parsing",
+    "544": "License notice for RFC 3492",
+    "599": "License notice for Algorithm from RFC 4122 -",
+    "620": "License notice for The LLVM Compiler Infrastructure",
+    "658": "License notice for Bob Jenkins",
+    "664": "License notice for Greg Parker",
+    "671": "License notice for libunwind based code",
+    "693": "License notice for Printing Floating-Point Numbers (Dragon4)",
+    "720": "License notice for Printing Floating-point Numbers (Grisu3)",
+    "750": "License notice for xxHash",
+    "786": "License notice for Berkeley SoftFloat Release 3e",
+    "792": "License for Berkeley SoftFloat Release 3e",
+    "828": "License notice for xoshiro RNGs",
+    "839": "License for fastmod (https://github.com/lemire/fastmod), ibm-fpgen (https://github.com/nigeltao/parse-number-fxx-test-data) and fastrange (https://github.com/lemire/fastrange)",
+    "856": "License for sse4-strstr (https://github.com/WojciechMula/sse4-strstr)",
+    "885": "License notice for The C++ REST SDK",
+    "914": "License notice for MessagePack-CSharp",
+    "941": "License notice for lz4net",
+    "958": "License notice for Nerdbank.Streams",
+    "983": "License notice for RapidJSON",
+    "1000": "License notice for DirectX Math Library",
+    "1026": "License notice for ldap4net",
+    "1039": "License notice for vectorized sorting code",
+    "1064": "License notice for musl",
+    "1091": "License notice for \"Faster Unsigned Division by Constants\"",
+    "1101": "License notice for mimalloc",
+    "1126": "License for remote stack unwind (https://github.com/llvm/llvm-project/blob/main/lldb/source/Symbol/CompactUnwindInfo.cpp)",
+    "1143": "License notice for Apple header files",
+    "1177": "License notice for JavaScript queues",
+    "1204": "License notice for FastFloat algorithm",
+    "1224": "License notice for MsQuic",
+    "1233": "License notice for m-ou-se/floatconv",
+    "1259": "License notice for code from The Practice of Programming",
+    "1276": "License notice for amd/aocl-libm-ose",
+    "1303": "License notice for fmtlib/fmt",
+    "1328": "License for Jb Evain",
+    "1359": "License for MurmurHash3",
+    "1367": "License for Fast CRC Computation",
+    "1400": "License for C# Implementation of Fast CRC Computation",
+    "1411": "License for the Teddy multi-substring searching implementation",
+    "1438": "License notice for Avx512Vbmi base64 encoding / decoding",
+    "1472": "License for FormatJS Intl.Segmenter grapheme segmentation algorithm",
+    "1486": "License for SharpFuzz and related samples",
+    "1515": "License for National Institute of Standards and Technology ACVP Data"
+  }
+}

@@ -18,3 +18,4 @@ docs/audit/other-source-audit.json
 web/roslyn/bin/
 web/roslyn/obj/
 web/roslyn/packages.lock.json
+/docs/audit/roslyn-assets.json
