@@ -15,12 +15,20 @@ export function registerDotnet(
     output.appendLine(new Date().toISOString() + " " + line);
   const diagnostics = v.languages.createDiagnosticCollection("Guest build");
   let language: v.Disposable | undefined;
+  async function startLanguage(guest: DebianTerminal, path: string) {
+    language?.dispose();
+    await languageSession(guest, path, trace, (session) => {
+      language = session;
+    });
+  }
   let selected = context.workspaceState.get<string>("guestProject");
   const choose = async (
     guest: DebianTerminal,
     change = false,
   ): Promise<Project | undefined> => {
+    const scan = Date.now();
     const { paths } = await guest.request({ op: "dotnet", action: "scan" });
+    trace("project scan " + (Date.now() - scan) + " ms");
     const candidates = paths.filter((p) => /\.(csproj|slnx?)$/.test(p));
     if (!candidates.length)
       throw Error("No C# project or solution under ~/workspace");
@@ -31,11 +39,13 @@ export function registerDotnet(
             title: "Select Debian project or solution",
           });
     if (!path) return;
+    const inspect = Date.now();
     const { frameworks } = await guest.request({
       op: "dotnet",
       action: "inspect",
       path,
     });
+    trace("project inspection " + (Date.now() - inspect) + " ms");
     const key = "framework:" + path;
     let framework = context.workspaceState.get<string>(key);
     if (change || !framework || !frameworks.includes(framework)) {
@@ -182,12 +192,22 @@ export function registerDotnet(
     if (dirty()) throw Error("Save Debian files before launch");
     trace("launch options accepted");
     await execute(guest, "stop");
+    let builtTarget: string | undefined;
     if (choice === existing)
       trace("Using existing Debug binary by explicit request");
-    else await execute(guest, "build", project);
+    else {
+      const build = await execute(guest, "build", {
+        ...project,
+        forLaunch: true,
+      });
+      if (!build.dll) throw Error("Build did not report a Debug target");
+      builtTarget = build.dll;
+      trace("TargetPath returned by this build");
+    }
     if (dirty()) throw Error("Save edits and rebuild");
     const result = await execute(guest, debug ? "target" : "run", {
       ...project,
+      builtTarget,
       folder,
       service,
       port: Number(port),
@@ -276,14 +296,12 @@ export function registerDotnet(
       )
         return;
       if (action === "Start C#") {
-        language?.dispose();
-        language = await languageSession(guest, project.path, trace);
+        await startLanguage(guest, project.path);
         return;
       }
       await execute(guest, action, project);
       if (action === "restore" && language) {
-        language.dispose();
-        language = await languageSession(guest, project.path, trace);
+        await startLanguage(guest, project.path);
       }
     }),
   );

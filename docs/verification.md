@@ -311,3 +311,19 @@ On a copy of the original hosted console profile, the same DLL and PDB passed sh
 During a simultaneous restore and Docker startup the daemon failed to become ready. An internal Docker bind mount survived inside the temporary workspace. The retry succeeded after releasing only the failed test session's nested mount and parent with the daemon stopped. The cleanup now checks ownership of both mounts before attempting to unmount them. Do not remove unrelated mounts or any Docker data to retry.
 
 A second unchanged launch took 169.1 s from F5 to stop, including 17.5 s before all options were accepted, 140.7 s for target resolution and 10.8 s from opening the DAP connection. Both files again passed the original SHA-256 checks after continue. The extension still resolves the project output and validates the portable PDB on every launch.
+
+#### Separating project evaluation from request delivery
+
+On a disposable copy of the same Debian console profile in hosted vscode.dev, run the following pair twice from the Demo project folder with the pinned SDK. Start with an already restored and built Debug project. Record wall time around each command and compare the returned paths. Keep the output file private to the test.
+
+```sh
+result=$(mktemp) || exit 1
+dotnet msbuild Demo.csproj -getProperty:TargetPath -property:Configuration=Debug -property:TargetFramework=net10.0
+dotnet build Demo.csproj -c Debug --no-restore -m:1 --disable-build-servers -f net10.0 -target:Build -getProperty:TargetPath "-getResultOutputFile:$result"
+cat "$result"
+rm -f -- "$result"
+```
+
+In Chromium 156 the standalone property queries took 84 and 44 seconds. The incremental builds with property output took 101 and 75 seconds, including process startup. Both methods returned the same DLL. The terminal queries bypass extension project scanning and do not run restore. These are two observations under varying concurrent load. They do not establish a fixed speedup. Launch builds now request the property during the build. No path is cached across launches.
+
+For C# use an isolated profile with automatic saving off. Open two documents and trigger completion on an unsaved member. Compare timestamps for initialize, didOpen, discovery, load, first document response and completion. The stdin acknowledgement measures time to finish the pipe write, including queueing. It cannot measure when Roslyn reads it. Inspect guest process CPU time separately with `ps -eo comm,etime,time` and avoid logging command arguments. Stop during initialization and retry via the Guest C# status. Cold loading can still take tens of minutes. The first response does not guarantee all projects are indexed.

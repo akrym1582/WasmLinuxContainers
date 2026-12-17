@@ -56,7 +56,7 @@ Use the bundled Git in the Debian terminal to clone your own project. No sample 
 
 ## Guest .NET on vscode.dev
 
-The unpublished **Manage Guest .NET** command adds an opt-in Debian ARM64 toolchain, local NuGet restore, C# editing and launch-only debugging. Start with [setup and limitations](docs/usage.md#guest-dotnet). The SDK, language server and debugger are separate downloads. The first C# response can take tens of minutes. Guest .NET output separates project loading, build and debugger times. See [test coverage](docs/verification.md#guest-dotnet-tests) before relying on the integration.
+The unpublished **Manage Guest .NET** command adds an opt-in Debian ARM64 toolchain, local NuGet restore, C# editing and launch-only debugging. Start with [setup and limitations](docs/usage.md#guest-dotnet). The SDK, language server and debugger are separate downloads. The first C# response can take tens of minutes. Click the Guest C# status to cancel with **Stop C#** or retry with **Start C#**. Guest .NET output separates request delivery, project loading, build and debugger times. A fresh launch build also returns its output path. Explicitly reusing an existing build still requires MSBuild evaluation. See [test coverage](docs/verification.md#guest-dotnet-tests) before relying on the integration.
 
 ## Browser networking
 

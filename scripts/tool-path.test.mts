@@ -259,3 +259,51 @@ test("cold C# requests, stale replies and empty completions stay distinguishable
   assert.ok(trace.every((x) => !x.includes("Member") && !x.includes("別")));
   session.dispose();
 });
+
+test("Stop C# works during initialization and retry owns a fresh session", async () => {
+  const { api, guest, hooks, packets } = harness();
+  const send = guest.request;
+  let owned;
+  const assign = (session) => {
+    owned = session;
+  };
+  const lines = [];
+  let reached;
+  const pending = new Promise((resolve) => {
+    reached = resolve;
+  });
+  guest.request = async (request) => {
+    if (request.packet?.method === "initialize") {
+      reached(request);
+      return;
+    }
+    return send(request);
+  };
+  const starting = api.languageSession(
+    guest,
+    "/demo/A.csproj",
+    (line) => lines.push(line),
+    assign,
+  );
+  const old = await pending;
+  assert.ok(owned);
+  owned.dispose();
+  await starting;
+  assert.equal(owned, undefined);
+  assert.equal(packets.at(-1).action, "close");
+  assert.equal(hooks.complete, undefined);
+  guest.request = send;
+  const fresh = await api.languageSession(
+    guest,
+    "/demo/A.csproj",
+    (line) => lines.push(line),
+    assign,
+  );
+  assert.equal(owned, fresh);
+  hooks.event({ processId: old.processId, reason: "Tool exited: 1" });
+  assert.equal(owned, fresh);
+  assert.ok(hooks.complete);
+  assert.ok(lines.some((line) => line.includes("stdin acknowledged")));
+  fresh.dispose();
+  assert.equal(owned, undefined);
+});

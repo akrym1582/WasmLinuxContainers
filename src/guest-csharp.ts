@@ -35,6 +35,9 @@ function channel(
   }
   return {
     dispose,
+    get closed() {
+      return closed;
+    },
     open: () => request("open"),
     async send(packet: unknown) {
       if (closed) throw Error("Tool session closed");
@@ -83,6 +86,7 @@ export async function languageSession(
   guest: DebianTerminal,
   path: string,
   trace: (line: string) => void = () => {},
+  own?: (session: v.Disposable | undefined) => void,
 ) {
   const folder = path.slice(0, path.lastIndexOf("/") + 1);
   const rootUri =
@@ -94,7 +98,15 @@ export async function languageSession(
   const pending = new Map<number, (result: unknown, error?: string) => void>();
   let sequence = 0;
   let cold = true;
-  let loading: v.Disposable | undefined;
+  const loading = v.window?.createStatusBarItem();
+  function warming(stage: string) {
+    if (!loading || !cold) return;
+    loading.text = "$(sync~spin) Guest C# · " + stage;
+    loading.command = "wasmLinuxContainers.dotnet";
+    loading.tooltip =
+      "Cold startup can take several minutes. Click for Stop C# to cancel or Start C# to retry. See Guest .NET output for timings.";
+    loading.show();
+  }
   all.push({
     dispose() {
       loading?.dispose();
@@ -133,10 +145,14 @@ export async function languageSession(
         typeof m.params.message === "string"
       ) {
         // Never log project paths or server-provided text.
-        if (m.params.message.includes("attempting to find and load solution"))
+        if (m.params.message.includes("attempting to find and load solution")) {
+          warming("finding projects");
           trace("project discovery started");
-        if (m.params.message.includes("loading project "))
+        }
+        if (m.params.message.includes("loading project ")) {
+          warming("loading project");
           trace("project load started");
+        }
       } else if (m.method === "textDocument/publishDiagnostics")
         publish(m.params.uri, m.params.diagnostics, m.params.version);
       else if (m.method && m.id !== undefined)
@@ -149,6 +165,7 @@ export async function languageSession(
         });
     },
     () => {
+      own?.(undefined);
       for (const uri of pulls.keys()) stopPull(uri);
       for (const finish of pending.values())
         finish(undefined, "Language server stopped");
@@ -156,8 +173,17 @@ export async function languageSession(
       docs.clear();
     },
   );
-  function send(packet: object) {
-    void pipe.send({ jsonrpc: "2.0", ...packet }).catch(() => {});
+  function send(packet: object, label?: string) {
+    const started = Date.now();
+    void pipe
+      .send({ jsonrpc: "2.0", ...packet })
+      .then(() => {
+        if (label)
+          trace(
+            label + " stdin acknowledged " + (Date.now() - started) + " ms",
+          );
+      })
+      .catch(() => {});
   }
   function call<T>(
     method: string,
@@ -224,11 +250,15 @@ export async function languageSession(
         else if (error) reject(Error(error));
         else resolve(value as T);
       });
-      send({ id, method, params });
+      send({ id, method, params }, label);
     });
   }
   try {
+    own?.(pipe);
+    warming("starting server");
     await pipe.open();
+    if (pipe.closed) return pipe;
+    warming("initializing");
     const init = await call<{ capabilities: { diagnosticProvider?: object } }>(
       "initialize",
       {
@@ -245,9 +275,8 @@ export async function languageSession(
     );
     if (!init) throw Error("C# initialization timed out");
     trace("initialized, awaiting project load");
-    loading = v.window?.setStatusBarMessage(
-      "$(sync~spin) Guest C# · waiting for the first document response",
-    );
+    if (pipe.closed) return pipe;
+    warming("warming up · open a C# file");
     send({ method: "initialized", params: {} });
     const timers = new Map<string, ReturnType<typeof setTimeout>>();
     all.push({
@@ -272,8 +301,10 @@ export async function languageSession(
         return;
       const uri = guestFile(u.path),
         version = doc.version;
-      if (kind === "didOpen") docs.set(uri, doc);
-      else if (!docs.has(uri)) return;
+      if (kind === "didOpen") {
+        docs.set(uri, doc);
+        warming("waiting for project analysis");
+      } else if (!docs.has(uri)) return;
       if (kind !== "didChange") trace(kind + " v" + version);
       const textDocument =
         kind === "didOpen"
@@ -452,6 +483,7 @@ export async function languageSession(
     for (const doc of v.workspace.textDocuments) update(doc, "didOpen");
     return pipe;
   } catch (e) {
+    if (pipe.closed) return pipe;
     pipe.dispose();
     throw e;
   }

@@ -73,3 +73,51 @@ test("guest launch waits for PostgreSQL and uses the refreshed Compose IP", asyn
     /did not respond/,
   );
 });
+
+test("launch builds return only the current MSBuild TargetPath and clean up after failure", async () => {
+  const { buildForLaunch } = await import("../src/dotnet.mjs");
+  const path = "/A 日本/test.csproj";
+  const args = buildArgs("build", path, false, "net10.0");
+  const file = "/tmp/wlc-target.abcdefghij";
+  const dll = "/home/user/workspace/A 日本/custom/out.dll";
+  let body = dll + "\n",
+    code = 0,
+    cancel = false;
+  const calls = [];
+  const vm = {
+    async exec(name, argv, opts) {
+      calls.push([name, argv]);
+      if (name === "dotnet" && cancel) throw Error("cancelled");
+      if (name === "rm") assert.equal(opts.signal, undefined);
+      return {
+        exitCode: name === "dotnet" ? code : 0,
+        stdout:
+          name === "mktemp" ? file : name === "head" ? body : "log fake.dll",
+        stderr: "",
+      };
+    },
+  };
+  const run = () =>
+    buildForLaunch(vm, args, { signal: new AbortController().signal });
+  assert.equal((await run()).dll, dll);
+  assert.deepEqual(calls[1], [
+    "dotnet",
+    [
+      ...args,
+      "-target:Build",
+      "-getProperty:TargetPath",
+      "-getResultOutputFile:" + file,
+    ],
+  ]);
+  assert.ok(args.includes("--no-restore"));
+  assert.deepEqual(calls.at(-1), ["rm", ["-f", "--", file]]);
+  for (body of ["", "/tmp/other.dll", dll + "\n" + dll, dll + "/../old.dll"]) {
+    await assert.rejects(run());
+    assert.equal(calls.at(-1)[0], "rm");
+  }
+  code = 1;
+  assert.deepEqual(await run(), { code: 1, content: "log fake.dll" });
+  cancel = true;
+  await assert.rejects(run(), /cancelled/);
+  assert.equal(calls.at(-1)[0], "rm");
+});

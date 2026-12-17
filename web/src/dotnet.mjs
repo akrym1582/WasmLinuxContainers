@@ -317,6 +317,52 @@ const read = async (vm, path, signal) =>
       (await files(vm, { op: "read", path }, new Uint8Array(), signal)).data,
     ),
   );
+// Ask the build itself for TargetPath. A private, single-use result keeps
+// project log output separate from the path and never spans two launches.
+export async function buildForLaunch(vm, args, options) {
+  const temp = await vm.exec("mktemp", ["/tmp/wlc-target.XXXXXXXXXX"], {
+    signal: options.signal,
+  });
+  const file = temp.stdout.trim();
+  if (temp.exitCode !== 0 || !/^\/tmp\/wlc-target\.[a-zA-Z0-9]{10}$/.test(file))
+    throw Error("Cannot allocate TargetPath result");
+  try {
+    const result = await vm.exec(
+      "dotnet",
+      [
+        ...args,
+        "-target:Build",
+        "-getProperty:TargetPath",
+        "-getResultOutputFile:" + file,
+      ],
+      options,
+    );
+    const output = {
+      code: result.exitCode,
+      content: result.stdout + result.stderr,
+    };
+    if (result.exitCode !== 0) return output;
+    const path = await vm.exec("head", ["-c", "4097", file], {
+      signal: options.signal,
+    });
+    if (path.exitCode !== 0 || path.stdout.length > 4096)
+      throw Error("Cannot read Debug TargetPath");
+    return { ...output, dll: checkedTarget(path.stdout) };
+  } finally {
+    await vm.exec("rm", ["-f", "--", file], { timeout: 5000 }).catch(() => {});
+  }
+}
+function checkedTarget(value) {
+  const dll = value.replace(/\r?\n$/, "");
+  if (
+    !dll.startsWith(WORKSPACE + "/") ||
+    !dll.endsWith(".dll") ||
+    /[\n\r]/.test(dll)
+  )
+    throw Error("Could not resolve Debug TargetPath");
+  validatePath(dll.slice(WORKSPACE.length));
+  return dll;
+}
 export async function dotnet(vm, data, signal, hosts, api) {
   const { action, path, framework } = data;
   if (action === "scan") return inspectProjects(vm, signal);
@@ -360,6 +406,12 @@ export async function dotnet(vm, data, signal, hosts, api) {
     if (config.exitCode !== 0)
       throw Error("Cannot prepare local NuGet configuration");
   }
+  if (action === "build" && data.forLaunch && path.endsWith(".csproj"))
+    return buildForLaunch(
+      vm,
+      buildArgs("build", path, false, framework),
+      options,
+    );
   if (["restore", "build", "test"].includes(action)) {
     const result = await vm.exec(
       "dotnet",
@@ -370,25 +422,24 @@ export async function dotnet(vm, data, signal, hosts, api) {
   }
   if (!path.endsWith(".csproj")) throw Error("Choose a .csproj");
   if (!["run", "target"].includes(action)) throw Error("Unknown action");
-  const result = await vm.exec(
-    "dotnet",
-    [
-      "msbuild",
-      target,
-      "-getProperty:TargetPath",
-      "-property:Configuration=Debug",
-      ...(framework ? ["-property:TargetFramework=" + framework] : []),
-    ],
-    options,
-  );
-  const dll = result.stdout.trim();
-  if (
-    result.exitCode !== 0 ||
-    !dll.startsWith(WORKSPACE + "/") ||
-    !dll.endsWith(".dll") ||
-    /[\n\r]/.test(dll)
-  )
-    throw Error("Could not resolve Debug TargetPath");
+  let dll;
+  if (data.builtTarget !== undefined) dll = checkedTarget(data.builtTarget);
+  else {
+    const result = await vm.exec(
+      "dotnet",
+      [
+        "msbuild",
+        target,
+        "-getProperty:TargetPath",
+        "-property:Configuration=Debug",
+        ...(framework ? ["-property:TargetFramework=" + framework] : []),
+      ],
+      options,
+    );
+    if (result.exitCode !== 0)
+      throw Error("Could not resolve Debug TargetPath");
+    dll = checkedTarget(result.stdout);
+  }
   for (const file of [dll, dll.slice(0, -4) + ".pdb"]) {
     const stat = await files(
       vm,
