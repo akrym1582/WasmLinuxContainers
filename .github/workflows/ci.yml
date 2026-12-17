@@ -85,23 +85,16 @@ jobs:
           fi
           unzip -q wasm-linux-containers-*.vsix -d "$RUNNER_TEMP/wlc-vsix"
           node scripts/docker-probe.mts "$RUNNER_TEMP/wlc-vsix/extension/out/docker-terminal.mjs"
-      - name: Install VSIX in an isolated Windows profile
-        if: runner.os == 'Windows' && inputs.boot
+      - name: Boot Debian twice in an isolated Windows VS Code terminal
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'wlc-vscode'
           New-Item -ItemType Directory -Path $root | Out-Null
           $archive = Join-Path $root 'vscode.zip'
-          Invoke-WebRequest https://update.code.visualstudio.com/latest/win32-x64-archive/stable -OutFile $archive
+          Invoke-WebRequest https://update.code.visualstudio.com/1.151.0/win32-x64-archive/stable -OutFile $archive
           Expand-Archive $archive -DestinationPath $root
-          $cli = Join-Path $root 'bin/code.cmd'
-          $profileArgs = @('--user-data-dir', "$root/profile", '--extensions-dir', "$root/extensions")
-          & $cli @profileArgs --install-extension (Get-Item *.vsix).FullName
-          if ($LASTEXITCODE) { throw "VSIX installation failed" }
-          $installed = & $cli @profileArgs --list-extensions
-          $manifest = Get-Content package.json -Raw | ConvertFrom-Json
-          $expected = "$($manifest.publisher).$($manifest.name)"
-          if ($installed -notcontains $expected) { throw "Missing extension $expected" }
+          & ./scripts/vscode-windows-host.ps1 -CodeRoot $root -Candidate (Get-Item *.vsix).FullName -ComparePublished:${{ inputs.boot && '$true' || '$false' }}
       - name: Boot Debian twice and verify shared files
         if: inputs.boot
         run: npm run probe

@@ -114,7 +114,7 @@
           "scope": "machine",
           "type": "string",
           "default": "",
-          "description": "Node.js の絶対パス。空欄の場合、Start Linux には JSPI が動作する VS Code 内蔵 Node.js 24.20 以上が必要です。Docker 起動時は専用版を再利用または自動取得します。"
+          "description": "Node.js の絶対パス。空欄の場合、Docker・Dev Container を含む全ての Start Linux コマンドで、JSPI が動作する VS Code 内蔵 Node.js 24.20 以上が必要です。ホスト用 Node.js は自動取得しません。"
         },
         "wasmLinuxContainers.cpus": {
           "scope": "machine",

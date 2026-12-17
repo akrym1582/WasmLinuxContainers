@@ -82,27 +82,6 @@ jobs:
           npm run package:browser
           python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix
           unzip -q wasm-linux-containers-browser.vsix -d "$RUNNER_TEMP/wlc-browser-vsix"
-      - name: Exercise Chromium and packaged desktop guests in parallel
-        run: |
-          # Only the browser suite owns the preview port and LAN alias.
-          (
-            set -e
-            cd ..
-            extension="$RUNNER_TEMP/wlc-browser-vsix/extension"
-            node scripts/docker-probe.mts "$extension/out/docker-terminal.mjs" --git
-            node scripts/project-container-probe.mts "$extension"
-          ) &
-          desktop=$!
-          (
-            sudo ip addr add 192.168.253.19/32 dev lo
-            trap 'sudo ip addr del 192.168.253.19/32 dev lo' EXIT
-            WLC_TEST_LAN=default npm run test:e2e -- test/lan.spec.mjs
-            WLC_TEST_LAN=disabled WLC_RELAY_LAN=0 npm run test:e2e -- test/lan.spec.mjs
-          )
-          bash probes/browser-docker/run-hub.sh
-          WLC_RELAY_ALLOW="" npm run test:e2e
-          WLC_TEST_EGRESS=1 npm run test:e2e -- test/egress.spec.mjs
-          wait "$desktop"
       - name: Prepare isolated VS Code
         working-directory: .
         run: |
@@ -116,6 +95,30 @@ jobs:
             -o "$RUNNER_TEMP/wlc-vscode.tar.gz"
           tar -xzf "$RUNNER_TEMP/wlc-vscode.tar.gz" \
             --strip-components=1 -C "$RUNNER_TEMP/wlc-vscode"
+      - name: Exercise Chromium and packaged desktop guests in parallel
+        run: |
+          # Only the browser suite owns the preview port and LAN alias.
+          (
+            set -e
+            cd ..
+            extension="$RUNNER_TEMP/wlc-browser-vsix/extension"
+            # Both probes spawn the packaged launcher with process.execPath.
+            export ELECTRON_RUN_AS_NODE=1
+            code="$RUNNER_TEMP/wlc-vscode/code"
+            "$code" scripts/docker-probe.mts "$extension/out/docker-terminal.mjs" --git
+            "$code" scripts/project-container-probe.mts "$extension"
+          ) &
+          desktop=$!
+          (
+            sudo ip addr add 192.168.253.19/32 dev lo
+            trap 'sudo ip addr del 192.168.253.19/32 dev lo' EXIT
+            WLC_TEST_LAN=default npm run test:e2e -- test/lan.spec.mjs
+            WLC_TEST_LAN=disabled WLC_RELAY_LAN=0 npm run test:e2e -- test/lan.spec.mjs
+          )
+          bash probes/browser-docker/run-hub.sh
+          WLC_RELAY_ALLOW="" npm run test:e2e
+          WLC_TEST_EGRESS=1 npm run test:e2e -- test/egress.spec.mjs
+          wait "$desktop"
       - name: Install the VSIX and launch Chromium from VS Code with no Node on PATH
         working-directory: .
         run: |

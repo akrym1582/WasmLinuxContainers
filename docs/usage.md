@@ -4,15 +4,17 @@
 
 ## Node.js の指定
 
-通常版の **Start Linux** と **Start Linux (Choose Options)** は既定で、VS Code の実行ファイルを Node.js モードで別プロセスとして起動し、Node.js 24.20 以上で unkernel の WebAssembly 一時停止・再開テスト（JSPI）に合格するか確認します。合格した場合だけ、統合端末でも同じモードを使います。ブラウザ版では拡張ホストが配信を担当し、ゲストはブラウザ内で実行されます。
+通常版の Docker・Dev Container・起動オプション付きも含む全ての **Start Linux** コマンド は既定で、VS Code の実行ファイルを Node.js モードで別プロセスとして起動し、Node.js 24.20 以上で unkernel の WebAssembly 一時停止・再開テスト（JSPI）に合格するか確認します。合格した場合だけ、統合端末でも同じモードを使います。ブラウザ版では拡張ホストが配信を担当し、ゲストはブラウザ内で実行されます。
 
 内蔵版がない、古い、または JSPI の動作確認に失敗した場合は起動を中止します。VS Code を更新してください。専用 Node.js を自動取得したり、既存のキャッシュに切り替えたりすることはありません。Debian の初回取得は別途必要です。
 
-Docker / Dev Container の起動時は、Windows x64 / Linux x64 で拡張用ストレージの専用 Node.js を SHA-256 検証後に再利用します。有効なキャッシュがない場合は nodejs.org から取得します。
+Docker パッケージ、コンテナイメージ、Vite などで使うゲスト内の Linux ARM64 版 Node.js は、ホスト用 Node.js とは別にゲスト側で必要に応じて取得します。
 
 承認済みの Node.js を使う場合は、ユーザー設定 `wasmLinuxContainers.nodePath` に JSPI が有効な Node.js 24.20 以上の絶対パスを指定してください。指定時は内蔵版より指定先を優先します。オフライン版では引き続き同梱版を使用します。
 
 Linux x64 で内蔵版の起動を検証するには、`npm run package` の後に `bash scripts/vscode-linux-host.sh ./*.vsix /path/to/VSCode-linux-x64/code` を実行してください（VSIX は1本、Xvfb と xauth が必要）。一時プロファイルにインストールし、外部 Node.js を PATH から除いて、統合端末で Debian の初回取得、読み取り専用共有、終了、再起動を確認します。Windows ではこの試験を実行していません。
+
+Windows で内蔵 Node.js を使う場合は、拡張機能が子プロセスの標準入出力を VS Code の仮想端末に接続します。起動時のメッセージに続いて Debian の出力が表示されない場合は、出力パネルの「Wasm Linux Containers」で Node.js のバージョン、プロセス ID、終了コードを確認してください。起動後の端末サイズの変更はゲストに反映されません。
 
 ## ポート転送
 

@@ -50,6 +50,9 @@ exports.run = async () => {
       t.name.startsWith("Debian ARM64"),
     );
     assert(term);
+    // The pty host may report a forked PID before exec has installed the
+    // terminal environment. Both executables can point to the same Code binary.
+    await waitFor(term, "Welcome to Debian");
     const pid = await term.processId;
     log("Terminal", pid, readlinkSync("/proc/" + pid + "/exe"));
     assert.equal(readlinkSync("/proc/" + pid + "/exe"), process.execPath);
@@ -65,7 +68,6 @@ exports.run = async () => {
             .some((d) => existsSync(d + "/node")),
       ),
     );
-    await waitFor(term, "Welcome to Debian");
     term.sendText(
       "uname -m; cat /work/input; touch /work/no || echo RO-$(uname -m)",
     );
