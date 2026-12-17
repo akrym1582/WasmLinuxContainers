@@ -42,6 +42,7 @@ function harness() {
       return disposable;
     };
   const vscode = {
+    commands: { registerCommand: register("debug") },
     EventEmitter: class {
       fire(m) {
         shown.push(m);

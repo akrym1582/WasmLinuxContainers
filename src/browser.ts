@@ -56,9 +56,11 @@ export class DebianTerminal implements v.Pseudoterminal {
             reason: "Request timed out. Check the file before retrying.",
           });
         },
-        ["restore", "compose", "dotnet"].includes(String(payload.op))
-          ? 900000
-          : 180000,
+        payload.op === "dotnet"
+          ? 3600000
+          : ["restore", "compose"].includes(String(payload.op))
+            ? 900000
+            : 180000,
       );
       this.listeners.set(id, (msg) => {
         if (msg.chunk) {

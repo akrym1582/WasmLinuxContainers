@@ -92,6 +92,14 @@ try {
     await readFile(resolve(root, "package.json"), "utf8"),
   );
   manifest.browser = "./out/browser.js";
+  manifest.contributes.keybindings = [
+    ...(manifest.contributes.keybindings ?? []),
+    {
+      command: "wasmLinuxContainers.debugGuest",
+      key: "f5",
+      when: "isWeb && editorTextFocus && resourceScheme == wlc && resourceExtname == .cs && !inDebugMode",
+    },
+  ];
   manifest.contributes.breakpoints = [{ language: "csharp" }];
   manifest.contributes.debuggers = [
     {
@@ -120,6 +128,7 @@ try {
   for (const [name, title] of Object.entries({
     openFiles: "Open Debian Folder",
     dotnet: "Manage Guest .NET",
+    debugGuest: "Debug Guest .NET Project",
     compose: "Manage Guest Compose Project",
     npmRestore: "Restore Guest npm Dependencies",
     vite: "Run Guest Vite",

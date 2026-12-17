@@ -17,7 +17,10 @@ function channel(
     if (event.processId && event.processId !== processId) return;
     if (event.reason) {
       dispose();
-      if (event.reason !== "Stopped")
+      if (
+        event.reason !== "Stopped" &&
+        !(tool === "dap" && event.reason === "Tool exited: 0")
+      )
         void v.window.showWarningMessage(tool + " · " + event.reason);
       return;
     }
@@ -468,6 +471,9 @@ export function registerDebugger(
     busy = false;
   };
   context.subscriptions.push(
+    v.commands.registerCommand("wasmLinuxContainers.debugGuest", () =>
+      v.debug.startDebugging(undefined, config),
+    ),
     v.debug.registerDebugConfigurationProvider(
       type,
       { provideDebugConfigurations: () => [config] },
