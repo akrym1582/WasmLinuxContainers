@@ -291,6 +291,12 @@ function pathOf(uri: v.Uri) {
     throw v.FileSystemError.NoPermissions(uri);
   return uri.path;
 }
+// Each poll is a separate Perl process. Hash enumeration order is randomized,
+// so serializing the raw response would invalidate unmodified projects.
+function fingerprint(entry: Entry) {
+  return JSON.stringify(entry, Object.keys(entry).sort());
+}
+
 class LinuxFiles implements v.FileSystemProvider {
   private events = new v.EventEmitter<v.FileChangeEvent[]>();
   readonly onDidChangeFile = this.events.event;
@@ -333,7 +339,7 @@ class LinuxFiles implements v.FileSystemProvider {
       }
       this.snapshots.set(
         uri.path,
-        new Map(entries.map(([n, s]) => [n, JSON.stringify(s)])),
+        new Map(entries.map(([n, s]) => [n, fingerprint(s)])),
       );
     }
     return entries.map(([n, s]) => [n, s.type]);
@@ -349,9 +355,7 @@ class LinuxFiles implements v.FileSystemProvider {
           if (!old) continue;
           const entries = await this.list(dir).catch(() => undefined);
           if (!entries) continue;
-          const current = new Map(
-            entries.map(([n, s]) => [n, JSON.stringify(s)]),
-          );
+          const current = new Map(entries.map(([n, s]) => [n, fingerprint(s)]));
           for (const [n, s] of current)
             if (old.get(n) !== s)
               this.emit(v.Uri.joinPath(dir, n), old.has(n) ? 1 : 2);
