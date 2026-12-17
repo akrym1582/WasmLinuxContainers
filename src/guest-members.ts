@@ -305,7 +305,13 @@ export function browserMembers(
                   " candidates",
               );
               current.resolve(
-                r.items.map((n: string) => new v.CompletionItem(n)),
+                r.items.map(
+                  (n: string) =>
+                    new v.CompletionItem({
+                      label: n,
+                      description: "WLC Roslyn",
+                    }),
+                ),
               );
               current = undefined;
               const next = waiting;

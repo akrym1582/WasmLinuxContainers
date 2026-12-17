@@ -115,7 +115,9 @@ test("browser member requests drop stale responses, coalesce and stop on setting
     assert.equal((await second).length, 0);
     assert.equal(sent[1].id, 3);
     worker.reply({ id: 3, items: ["fresh"] });
-    assert.equal((await third)[0].label, "fresh");
+    const [item] = await third;
+    assert.equal(item.label.label, "fresh");
+    assert.equal(item.label.description, "WLC Roslyn");
     const edited = query();
     change({ document: doc });
     worker.reply({ id: 4, items: ["old"] });
