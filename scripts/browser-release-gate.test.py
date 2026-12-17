@@ -169,6 +169,22 @@ class TestBrowserReleaseGate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing corresponding-source link"):
             gate.verify_vsix(self.version, self.root, out)
 
+    def test_004_requires_pinned_bytes_and_both_terminal_entries(self):
+        self.version = "0.0.4"
+        self.vsix = "wasm-linux-containers-browser-0.0.4.vsix"
+        out = self.fixture_payload()
+        with self.assertRaisesRegex(ValueError, "payload size or SHA-256"):
+            gate.asset_receipt(self.version, self.revision, out)
+        links = "\n".join(f"[source]({gate.expected_download(self.version, name)})"
+                          for name in gate.asset_names(self.version) if name.endswith(".tar.gz"))
+        with ZipFile(out / self.vsix, "a") as z:
+            z.writestr("extension.vsixmanifest", '<PackageManifest><Metadata><Identity Publisher="ymknr1582" '
+                       'Id="wasm-linux-containers" Version="0.0.4"/></Metadata></PackageManifest>')
+            z.writestr("extension/readme.md", links)
+            z.writestr("extension/README.ja.md", links)
+        with self.assertRaisesRegex(ValueError, "desktop and web terminal"):
+            gate.verify_vsix(self.version, self.root, out)
+
     def test_payload_must_contain_both_archives_and_no_review_controls(self):
         out = self.fixture_payload(extra="browser-redistribution.json")
         record = gate.asset_receipt(self.version, self.revision, out)

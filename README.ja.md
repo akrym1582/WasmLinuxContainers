@@ -2,19 +2,27 @@
 
 [English](README.md)
 
-WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます。**デスクトップ版 VS Code に入れる VSIX は1本**です。統合ターミナルでの Linux 起動と、外部ブラウザでの開発画面の両方が入ります。
+WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます。1本の VSIX にデスクトップ版のターミナル、外部ブラウザの開発画面、試験提供の Web 版ターミナルを同梱しています。
 
-| 起点                                     | 対応状況         | 作業する場所                                                                  |
-| ---------------------------------------- | ---------------- | ----------------------------------------------------------------------------- |
-| デスクトップ版 VS Code                   | VSIX に同梱      | ローカルフォルダーを VS Code で編集し、統合ターミナルで Debian を使います。   |
-| デスクトップ版 VS Code から開く Chromium | 同じ VSIX に同梱 | 別タブのエディター、ターミナル、保存領域を使います。                          |
-| `vscode.dev`                             | 未対応           | 現在の VSIX に Web 拡張の入口はありません。外部ブラウザの開発画面とは別です。 |
+| 起点                                     | 対応状況         | 作業する場所                                                                |
+| ---------------------------------------- | ---------------- | --------------------------------------------------------------------------- |
+| デスクトップ版 VS Code                   | VSIX に同梱      | ローカルフォルダーを VS Code で編集し、統合ターミナルで Debian を使います。 |
+| デスクトップ版 VS Code から開く Chromium | 同じ VSIX に同梱 | 別タブのエディター、ターミナル、保存領域を使います。                        |
+| `vscode.dev`                             | 試験提供         | 統合ターミナルでオフラインの Debian を使い、ブラウザに保存します。          |
 
 ## インストール
 
-デスクトップ版 VS Code 1.96 以上で **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.3 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.3/wasm-linux-containers-browser-0.0.3.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。v0.0.3 は `vscode.dev` への直接インストールには対応していません。
+デスクトップ版 VS Code 1.96 以上で **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.4 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-browser-0.0.4.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。
 
-**v0.0.3 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.3/wasm-linux-containers-debian-sources-0.0.3.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.3/wasm-linux-containers-other-sources-0.0.3.tar.gz) はログイン不要でダウンロードできます。[v0.0.3 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.3) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.3) に従って拡張機能と同梱物をビルドしてください。
+**v0.0.4 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-debian-sources-0.0.4.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.4/wasm-linux-containers-other-sources-0.0.4.tar.gz) はログイン不要でダウンロードできます。[v0.0.4 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.4) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.4) に従って拡張機能と同梱物をビルドしてください。
+
+### `vscode.dev` で使うターミナル（試験提供）
+
+[vscode.dev](https://vscode.dev/) の Marketplace からのインストールは v0.0.4 で提供予定です。[新規プロファイルでのインストール確認](docs/verification.md#check-a-published-marketplace-build)はまだ完了していません。WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡張機能ホストの埋め込みストレージを許可してください。サードパーティのストレージをブロックすると起動できない場合があります。
+
+**Start Linux** で Git を同梱したオフラインの Debian シェルが開きます。ゲストからの外部通信、フォルダー共有、Compose、Dev Containers には対応していません。`/home/user/workspace` にファイルを保存し、タブを閉じる前に **Stop** を実行します。ブラウザのオリジン専用ファイルシステム（OPFS）に保存されるため、再開には同じオリジンとプロファイルを使ってください。サイトデータを消去するとファイルが失われる場合があります。
+
+### デスクトップ版の準備
 
 信頼できるローカルフォルダーを開き、コマンドパレットから次のどちらかを選びます。
 
@@ -34,7 +42,7 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 - **Web アプリ：** 自分の Web アプリは [Debian のポートを転送](web/README.md#open-a-running-guest-app-locally)して、この PC のブラウザで確認できます。HTTP と WebSocket が通り、Vite の保存時更新（HMR）も使えます。外部 URL は公開しません。
 - **Debian から外への通信：** ローカル版では、通信中継を使って LAN のプライベート IPv4 にある API や DB、許可した公開サイトに、Debian のターミナルやプログラムから接続できます。たとえば LAN 上の `192.168.1.20:8080` には接続できますが、PC の `127.0.0.1` にしか待ち受けていないサービスには接続できません。これは Debian から外への通信で、PC から Debian に入るポート転送とは別です。[中継の詳細](web/README.md#optional-outbound-relay-for-local-development)
 - **Docker：** [Debian 内に置いた自分のプロジェクトを、その設定で起動](web/README.md#start-a-dev-container-for-your-own-project)できます。ARM64 イメージを指定する設定に対応します。PC のフォルダー共有、Dockerfile・Compose、自動実行コマンドには対応していません。Docker イメージは再起動後に再取得します。
-- **開く場所：** デスクトップ版 VS Code から外部ブラウザに開きます。VS Code のエディタータブ内に埋め込んで使ったり、`vscode.dev` にこの VSIX をインストールしたりはできません。拡張の開発・検証用に [VS Code なしでソースから起動](web/README.md#run-locally)する方法もあります。
+- **開く場所：** デスクトップ版 VS Code から外部ブラウザに開きます。外部ブラウザの開発画面と通信中継はデスクトップ版の機能です。拡張の開発・検証用に [VS Code なしでソースから起動](web/README.md#run-locally)する方法もあります。
 
 ## ブラウザで自分のプロジェクトを開発する
 
@@ -87,7 +95,7 @@ Linux の準備マシンで [同梱版のビルド手順](web/README.md#package-
 ## リポジトリの構成
 
 - [`src/`](src)：デスクトップ版 VS Code 拡張。コマンド、Debian と統合ターミナルの起動・終了、外部ブラウザを開く処理を担当します。
-- [`web/`](web)：外部ブラウザで動く開発画面。Debian を動かす Web Worker、ブラウザでの保存、ローカル通信中継を含みます。デスクトップ向け VSIX に組み込まれますが、`vscode.dev` 用の拡張ではありません。
+- [`web/`](web)：外部ブラウザの開発画面、共通の Debian 実行環境、ローカル通信中継。Web 版ターミナルの入口は [`src/browser.ts`](src/browser.ts) です。
 
 ## 詳しい使い方と検証範囲
 

@@ -151,6 +151,17 @@ def write_source_instructions(source, version):
                 + "\n".join(links) + "\n")
 
 
+# Pin reviewed packages independently of the eventual merge commit.
+VSIX_PINS = {
+    "0.0.3": {
+        "size": 175256166, "sha256": "e432476b7d1513046519fdbdfa96f1f84f007496d2dabbfd917afeb1730b3b88",
+    },
+    "0.0.4": {
+        "size": 175269973, "sha256": "243fc9150e138bc4423f3bfbd99891d975c1043358db35cbc34b93c7e55cc992",
+    },
+}
+
+
 def asset_receipt(version, source_commit, directory):
     require(directory.is_dir(), "The release payload directory is missing")
     require({item.name for item in directory.iterdir()} == asset_names(version),
@@ -161,20 +172,17 @@ def asset_receipt(version, source_commit, directory):
         size = path.stat().st_size
         require(0 < size < 2**31, "Release asset exceeds GitHub's per-file limit: " + name)
         assets[name] = {"size": size, "sha256": digest(path)}
-    # Pin the deterministic payload, independent of the eventual merge commit.
-    # Both source archives are byte-identical to the reviewed v0.0.2 downloads.
-    if version == "0.0.3":
+    # Both releases use identical reviewed third-party source archives.
+    if version in VSIX_PINS:
         require(assets == {
-            "wasm-linux-containers-browser-0.0.3.vsix": {
-                "size": 175256166, "sha256": "e432476b7d1513046519fdbdfa96f1f84f007496d2dabbfd917afeb1730b3b88",
-            },
-            "wasm-linux-containers-debian-sources-0.0.3.tar.gz": {
+            f"wasm-linux-containers-browser-{version}.vsix": VSIX_PINS[version],
+            f"wasm-linux-containers-debian-sources-{version}.tar.gz": {
                 "size": 466770854, "sha256": "3eb3d79d0bbf87ad41b6599d1a9ffaf6b89631376884a00b75979a88b2aa872b",
             },
-            "wasm-linux-containers-other-sources-0.0.3.tar.gz": {
+            f"wasm-linux-containers-other-sources-{version}.tar.gz": {
                 "size": 551955015, "sha256": "91b0e180efe0ff714a55600d46407d8be588020ad4cec4afa8dd825de8d30260",
             },
-        }, "Unexpected v0.0.3 payload size or SHA-256")
+        }, f"Unexpected v{version} payload size or SHA-256")
     return {"sourceCommit": source_commit, "version": version, "assets": assets}
 
 
@@ -250,13 +258,13 @@ def verify_vsix(version, source, directory):
             )}.intersection(names),
             "The VSIX must not embed release review controls",
         )
-        if version == "0.0.3":
+        if version in VSIX_PINS:
             xml = ET.fromstring(vsix.read("extension.vsixmanifest"))
             identity = xml.find("./{*}Metadata/{*}Identity")
             require(identity is not None and identity.get("Publisher") == "ymknr1582"
                     and identity.get("Id") == "wasm-linux-containers" and identity.get("Version") == version
                     and xml.find(".//{*}Property[@Id='Microsoft.VisualStudio.Code.PreRelease']") is None,
-                    "Expected the stable v0.0.3 VSIX identity")
+                    f"Expected the stable v{version} VSIX identity")
             for path in ("extension/readme.md", "extension/README.ja.md"):
                 text = vsix.read(path).decode()
                 for name in asset_names(version):
@@ -270,6 +278,12 @@ def verify_vsix(version, source, directory):
             and manifest.get("version") == version,
             "The VSIX identity and version must match the workflow source",
         )
+        if version == "0.0.4":
+            require(manifest.get("main") == "./out/extension.js" and manifest.get("browser") == "./out/browser.js"
+                    and {"extension/out/extension.js", "extension/out/browser.js",
+                         "extension/out/browser-web/vscode-worker.mjs",
+                         "extension/out/browser-web/vscode-image.mjs"}.issubset(names),
+                    "Expected the combined v0.0.4 desktop and web terminal")
         require(
             vsix.read("extension/release/CORRESPONDING-SOURCE.md")
             == (source / "release/CORRESPONDING-SOURCE.md").read_bytes(),

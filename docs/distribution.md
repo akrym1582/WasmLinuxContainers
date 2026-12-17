@@ -18,11 +18,11 @@ React/Vite サンプルとゲスト用 Node.js/npm は同梱しません。CI �
 
 0.0.2 の公開対象は React/Vite スターターを含まない単一 VSIX です。Debian、Docker、Git は保持し、対応ソースは [0.0.2 の同梱物レビュー](audit/release-0.0.2-review.md) を参照してください。記録に不足や変更がある場合、公開 Action はビルド・アップロード・タグ作成の前に止まります。[記録の作り方](audit/browser-release-design.md)、[Debian ソース監査](audit/debian-sources.md)、[その他のライセンス表示監査](audit/browser-linked-notices.md)を参照してください。
 
-## Marketplace への公開（v0.0.3）
+## Marketplace への公開（v0.0.4）
 
-1. 上記の通常の手順で GitHub Releases に先に公開します。v0.0.3 は v0.0.2 と同じ実行ファイル・ライセンス・対応ソースを使い、インストール案内に対応ソースとビルド手順へのリンクを追加します。
-2. [v0.0.3 の公開ページ](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.3) で VSIX と対応ソース2本を確認します。タグは公開対象の `main` のコミットと一致する必要があります。
-3. **Actions → Verify browser VSIX candidate → Run workflow** で本家の `main` と `publish-marketplace-v0.0.3` を選択します。`publish-extension.yml` は3件の内容を検証し、GitHub と同じ VSIX を再ビルドせず Trusted Publishing で公開します。v0.0.2 は GitHub Releases のみに残します。
+1. 上記の通常の手順で GitHub Releases に先に公開します。v0.0.4 ではデスクトップの起動処理と Web 版ターミナルを含む拡張機能のソースを同じタグに残します。サードパーティの対応ソース2本は v0.0.3 と同じ内容です。
+2. [v0.0.4 の公開ページ](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.4) で VSIX と対応ソース2本を確認します。タグは公開対象の `main` のコミットと一致する必要があります。
+3. **Actions → Verify browser VSIX candidate → Run workflow** で本家の `main` と `publish-marketplace-v0.0.4` を選択します。`publish-extension.yml` は3件の内容を検証し、GitHub と同じ VSIX を再ビルドせず Trusted Publishing で公開します。公開後は [新規プロファイルでの確認](verification.md#check-a-published-marketplace-build) を行います。
 
 ## 公開せずビルドだけ確認する
 
