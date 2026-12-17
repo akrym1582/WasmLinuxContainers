@@ -12,9 +12,9 @@ WSL・Hyper-V・Docker Desktop なしで Debian 13 ARM64 を起動できます�
 
 ## インストール
 
-デスクトップ版 VS Code 1.96 以上または [vscode.dev](https://vscode.dev/) の Marketplace から **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.7 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.7/wasm-linux-containers-browser-0.0.7.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。
+デスクトップ版 VS Code 1.96 以上または [vscode.dev](https://vscode.dev/) の Marketplace から **Wasm Linux Containers**（`ymknr1582.wasm-linux-containers`）をインストールします。手動の場合は [v0.0.8 の VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-browser-0.0.8.vsix) をダウンロードし、「拡張機能」→「…」→「VSIX からのインストール」で選択します。
 
-**v0.0.7 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.7/wasm-linux-containers-debian-sources-0.0.7.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.7/wasm-linux-containers-other-sources-0.0.7.tar.gz) はログイン不要でダウンロードできます。[v0.0.7 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.7) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.7) に従って拡張機能と同梱物をビルドしてください。
+**v0.0.8 の対応ソース** — [Debian・Git・Docker のソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-debian-sources-0.0.8.tar.gz) と [カーネル・ランタイムなどのソース](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.8/wasm-linux-containers-other-sources-0.0.8.tar.gz) はログイン不要でダウンロードできます。[v0.0.8 タグ](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.8) をチェックアウトし、[ビルド手順](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.8) に従って拡張機能と同梱物をビルドしてください。
 
 ### vscode.dev での開発（試験提供）
 
@@ -24,13 +24,13 @@ WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡
 - 信頼するプロジェクトで **Restore Guest npm Dependencies** を実行すると、固定した ARM64 ツールとロックファイルの依存を取得します。**Run Guest Vite** と **Preview Guest Port** に同じポートを指定します。対応する React プロジェクトではホット更新を利用できます。
 - **Manage Guest Compose Project** は内部ネットワークのみの構成に対応します。指定の ARM64 プラグインと、ハッシュを別途確認した信頼できる Linux ARM64 イメージアーカイブが必要です。Docker データは一時的です。**Debian 停止前に backup で SQL を保存し、内容を確認してください。** 再起動後はプラグインとイメージを再投入し、サービス起動後に空の PostgreSQL データベースへ信頼済み SQL を restore します。
 
-ゲストはホストのファイルシステムや一般の LAN・SSH・TCP 通信を利用できません。既定で外部リレーはなく、Dev Containers の全機能には対応していません。[操作手順と制限](docs/usage.md#vscodedev-でプロジェクトを扱う)と[サイドロードでの検証](docs/verification.md#web-development-checks)を参照してください。Marketplace からの v0.0.5 の新規インストールと v0.0.4 からの更新で、再起動後もファイルが残ることを確認しました。v0.0.6 でも Marketplace からの新規インストール後、Chromium を開き直してファイルの保持を確認しました。
+ゲストはホストのファイルシステムや一般の LAN・SSH・TCP 通信を利用できません。既定で外部リレーはなく、Dev Containers の全機能には対応していません。[操作手順と制限](docs/usage.md#vscodedev-でプロジェクトを扱う)と[サイドロードでの検証](docs/verification.md#web-development-checks)を参照してください。Marketplace からの v0.0.5 の新規インストールと v0.0.4 からの更新で、再起動後もファイルが残ることを確認しました。v0.0.6 と v0.0.7 でも Marketplace からの新規インストール後、Chromium を開き直してファイルの保持を確認しました。
 
 ### デスクトップ版の準備
 
-**v0.0.7 の Windows 起動診断** — VS Code 内蔵 Node.js で通常の **Start Linux** が異常終了したら、**Wasm Linux Containers: Show Log** を開き、終了コードの直前の行を確認してください。Debian の取得、キャッシュへの書き込み、フォルダー共有など、失敗した処理を判別できる場合があります。診断に標準エラーの原文や端末の会話は転記しません。共有する場合は診断行と終了コードだけにしてください。報告された Windows の起動失敗は原因未特定で、今回の変更は診断の追加のみです。
+**v0.0.8 の同梱 Debian** — デスクトップ版とブラウザ版は、VSIX に1つだけ含まれる同じ読み取り専用 Debian イメージを使います。デスクトップの起動コマンド4種は既定で VS Code 内蔵 Node.js を使い、イメージのサイズと SHA-256 をローカルで検証します。外部のディストリビューション一覧の取得や Debian の別途ダウンロードは不要です。イメージが見つからない場合や破損している場合は、既存のディスクやキャッシュを消さずに拡張機能を再インストールしてください。
 
-v0.0.6 では Windows で VS Code 内蔵 Node.js を使うと端末が空白になる問題を修正しました。デスクトップの起動コマンド4種とも既定で内蔵 Node.js を使います。Windows Server 2025 x64（VS Code 1.151.0、Node.js 24.22.3）で通常の **Start Linux** による Debian の対話操作、共有ファイルの読み取り、再起動を確認しました。Windows 11 での修正確認と Windows での Docker・Dev Container 起動は未検証です。Linux では両方のコンテナ起動試験が CI で成功しました。[検証記録](docs/verification.md#desktop-v006)を参照してください。
+デスクトップの書き込み用ディスクとブラウザの OPFS は別々です。ブラウザは拡張機能のファイルを取得します。Docker イメージやプロジェクトの依存関係の取得にはネットワークが必要な場合があります。Windows で **Start Linux** が失敗したら **Wasm Linux Containers: Show Log** を開き、診断行と終了コードだけを共有してください。Windows Server 2025 x64 で通常起動を確認しました。報告のあった Windows 11 環境と Windows での Docker・Dev Container 起動は未検証です。[検証記録](docs/verification.md#desktop-v008)を参照してください。
 
 信頼できるローカルフォルダーを開き、コマンドパレットから次のどちらかを選びます。
 
