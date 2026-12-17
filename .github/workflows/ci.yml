@@ -24,6 +24,7 @@ jobs:
         run: |
           echo '77e7d1e163101e91d471965fa9f91029b46241c107750a13cec72d0818ed8267  wasm-linux-containers-browser.vsix' | sha256sum -c
           stat -c '%s bytes' wasm-linux-containers-browser.vsix
+          npm ci --ignore-scripts
           npm ci --ignore-scripts --prefix web
           python3 scripts/verify-browser-vsix.py wasm-linux-containers-browser.vsix
           python3 - <<'PY'
