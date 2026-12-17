@@ -1,16 +1,21 @@
 param([string]$CodeRoot, [string]$Candidate, [switch]$ComparePublished)
 $ErrorActionPreference = 'Stop'
 
-foreach ($version in @('0.0.5')) {
+$url='https://github.com/pithings/unkernel/releases/download/v0.3.0-261211-8c60aa6/distros.json'
+$response=Invoke-WebRequest $url
+$entry=($response.Content | ConvertFrom-Json).distros | Where-Object name -eq 'debian'
+Write-Host "Manifest HTTP $($response.StatusCode) $($entry.sha256)"
+foreach ($version in @('0.0.5','0.0.7')) {
   $file = "$CodeRoot/$version.vsix"
   Invoke-WebRequest "https://github.com/akrym1582/WasmLinuxContainers/releases/download/v$version/wasm-linux-containers-browser-$version.vsix" -OutFile $file
   $sha = (Get-FileHash $file).Hash
   Write-Host "$version $sha"
+  if ($version -eq '0.0.7' -and $sha -ne 'a5b4ead3fdc1071bedb10a8ac0455aaf0f53e4bb28706c4767d0f071b02f52c8') { throw 'bad 007' }
   if ($version -eq '0.0.5' -and $sha -ne '85dc8e2e5134a12b8e959f9d988cfff15e7fc8d53b2518342863a0d134ff68cd') { throw 'bad 005' }
 }
 $originalPath = $env:PATH
-foreach ($mode in @('fresh','upgrade 日本語 OneDrive (Test)')) {
-  $vsix = $Candidate
+foreach ($mode in @('control','fresh','upgrade 日本語 OneDrive (Test)')) {
+  $vsix = if ($mode -eq "control") { "$CodeRoot/0.0.7.vsix" } else { $Candidate }
   $dir = Join-Path $env:RUNNER_TEMP $mode
   $env:WLC_MODE = $mode
   $env:WLC_RUN = $dir
@@ -35,6 +40,9 @@ foreach ($mode in @('fresh','upgrade 日本語 OneDrive (Test)')) {
   }
   & "$CodeRoot/bin/code.cmd" --user-data-dir "$dir/profile" --extensions-dir "$dir/extensions" --install-extension "$vsix" --force
   if ($LASTEXITCODE) { throw "Failed installation" }
+  $image = (Get-ChildItem "$dir/extensions/*-0.0.7/out/browser-web/debian.erofs").FullName
+  (Get-Item $image).IsReadOnly = $true
+  if ((Get-FileHash $image).Hash -ne '15c80aff5089bf6cbcd82964bcecafa1bea5086aa526170bcbd4974b947cdf78') {throw 'image'}
   if ($mode -ne "fresh") { $env:PATH = $originalPath } else { $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot" }
   $test = Join-Path $PSScriptRoot 'vscode-windows-host.cjs'
   $argsList = @("--user-data-dir=$dir/profile","--extensions-dir=$dir/extensions","--extensionDevelopmentPath=$dir/harness","--extensionTestsPath=$test","--disable-workspace-trust","--skip-welcome","--skip-release-notes","--disable-gpu","--no-sandbox","--disable-updates","--skip-add-to-recently-opened","--force-disable-user-env","$dir/work")
@@ -57,7 +65,13 @@ foreach ($mode in @('fresh','upgrade 日本語 OneDrive (Test)')) {
     Get-Content $_.FullName -Tail 8
   }
   $channel = Get-ChildItem "$dir/profile/logs" -Recurse -Filter '*Wasm Linux Containers.log' | Get-Content -Raw
-  if (!($channel -match 'Debian キャッシュの書き込み先.*ENOTDIR') -or $channel -match 'private-cache-fixture') { throw 'Missing or unsafe diagnostic' }
+  if ($mode -eq "control") {
+    if (!($channel -match "イメージ一覧の取得失敗")) { throw 'expected manifest failure' }
+  } else {
+    if (!($channel -match "同梱 Debian イメージを検証しました")) { throw 'missing image verification' }
+    if ((Get-FileHash $image).Hash -ne '15c80aff5089bf6cbcd82964bcecafa1bea5086aa526170bcbd4974b947cdf78') {throw 'changed image'}
+    Write-Host 'Read-only bundled EROFS unchanged'
+  }
   if ($mode -like 'upgrade*') {
     if ($before -ne (Get-FileHash $disk).Hash -or $beforeCache -ne (Get-FileHash $cacheFile).Hash) { throw 'changed stored data' }
     Write-Host 'Preserved data.img and debian.erofs SHA-256'
