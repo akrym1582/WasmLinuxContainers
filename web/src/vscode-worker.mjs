@@ -89,6 +89,10 @@ async function run() {
     await pending;
     await server?.close().catch(() => {});
     for (const ws of sockets.values()) ws.close();
+    if (engine.daemon) {
+      for (const name of engine.dns?.keys() ?? []) await stopDNS(engine, name);
+      await stopDevContainer(vm, engine).catch(fail);
+    }
     guest = undefined;
     try {
       if (vm) await shutdownLinux(vm, fail);
@@ -167,6 +171,13 @@ async function dispatch(data, bytes, signal) {
   const { op, folder, port, preview, socket } = data;
   const key = preview + ":" + socket;
   switch (op) {
+    case "discard":
+      if (upload?.id === data.upload) upload = undefined;
+      return {};
+    case "compose":
+      if (data.action === "load") return loadArchive(data, bytes, signal);
+      if (!engine.daemon) throw Error("Load Compose and image archives first");
+      return { content: await composeAction(guest, engine, data, signal) };
     case "restore":
       projects.set(
         folder,
@@ -189,7 +200,15 @@ async function dispatch(data, bytes, signal) {
           String(port),
           "--strictPort",
         ],
-        options,
+        {
+          ...options,
+          env: {
+            ...options.env,
+            WLC_COMPOSE_HOSTS: JSON.stringify(
+              engine.hosts?.get(await projectName(folder)) ?? {},
+            ),
+          },
+        },
       );
       const decoder = new TextDecoder();
       void server.output
@@ -238,4 +257,42 @@ async function dispatch(data, bytes, signal) {
     default:
       return files(guest, data, bytes, signal);
   }
+}
+
+import { stopDevContainer } from "./devcontainer-runtime.mjs";
+import { composeAction, install, stopDNS, projectName } from "./compose.mjs";
+const engine = {};
+let upload;
+async function loadArchive(data, bytes, signal) {
+  if (data.offset === 0) {
+    if (upload) throw Error("Another transfer is active");
+    upload = { id: data.upload, size: 0, parts: [] };
+  }
+  if (
+    !upload ||
+    data.upload !== upload.id ||
+    upload.size !== data.offset ||
+    upload.size + bytes.length > 268435456
+  )
+    throw Error("Invalid archive transfer");
+  upload.parts.push(bytes);
+  upload.size += bytes.length;
+  if (!data.last) return {};
+  const archive = new Uint8Array(upload.size);
+  let offset = 0;
+  for (const part of upload.parts) {
+    archive.set(part, offset);
+    offset += part.length;
+  }
+  upload = undefined;
+  const content = await install(
+    guest,
+    engine,
+    data.kindOfFile,
+    archive,
+    data.expected,
+    signal,
+    (stage) => postMessage({ stage }),
+  );
+  return { content };
 }

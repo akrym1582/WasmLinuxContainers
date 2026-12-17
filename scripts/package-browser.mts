@@ -110,6 +110,7 @@ try {
   }
   for (const [name, title] of Object.entries({
     openFiles: "Open Debian Folder",
+    compose: "Manage Guest Compose Project",
     npmRestore: "Restore Guest npm Dependencies",
     vite: "Run Guest Vite",
     preview: "Preview Guest Port",
@@ -152,6 +153,9 @@ try {
       throw Error("Expected a regular generated source notice.");
     await cp(file, resolve(stage, notice));
   }
+  const { bundleEntry } = await import("../web/scripts/bundle-entry.mjs");
+  await bundleEntry(resolve(stage, "out"));
+  await rm(resolve(stage, "out/github.js"));
   const app = resolve(stage, "out/browser-web");
   const relay = resolve(stage, "out/browser-relay");
   const provenance = resolve(stage, "out/browser-provenance.json");
@@ -163,6 +167,9 @@ try {
     "git-runtime.mjs",
     "vscode-worker.mjs",
     "workspace.mjs",
+    "compose.mjs",
+    "devcontainer-runtime.mjs",
+    "devcontainer.mjs",
     "development.mjs",
     "preview-client.mjs",
     "vite-socket.mjs",

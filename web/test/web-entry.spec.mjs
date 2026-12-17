@@ -13,72 +13,74 @@ async function host(page) {
   );
   const code = await readFile(resolve(root, manifest.browser), "utf8");
   await page.goto("/linux.mjs");
-  const github = await readFile(resolve(root, "out/github.js"), "utf8");
-  await page.evaluate(
-    ([source, github]) => {
-      const commands = {};
-      window.errors = [];
-      window.closedCount = 0;
-      const vscode = {
-        workspace: {
-          isTrusted: true,
-          textDocuments: [],
-          registerFileSystemProvider(_, fs) {
-            window.fs = fs;
-          },
+
+  await page.evaluate((source) => {
+    const commands = {};
+    window.errors = [];
+    window.closedCount = 0;
+    const vscode = {
+      workspace: {
+        isTrusted: true,
+        textDocuments: [],
+        registerFileSystemProvider(_, fs) {
+          window.fs = fs;
         },
-        FileSystemError: new Proxy({}, { get: () => (s) => Error(s) }),
-        commands: {
-          registerCommand(id, fn) {
-            commands[id] = fn;
-          },
-        },
-        // The packaged workspace test server already roots URLs at out/browser-web.
-        Uri: {
-          joinPath: (_root, ...parts) =>
-            new URL(parts.slice(2).join("/"), location.href),
-        },
-        EventEmitter: class {
-          event = (fn) => (this.listener = fn);
-          fire(data) {
-            this.listener?.(data);
-          }
-          dispose() {}
-        },
-        window: {
-          createOutputChannel: () => ({ appendLine() {} }),
-          showErrorMessage: (message) => window.errors.push(message),
-          createTerminal({ pty }) {
-            window.output = "";
-            window.pty = pty;
-            pty.onDidWrite((s) => (window.output += s));
-            pty.onDidClose(() => window.closedCount++);
-            let opened = false;
-            return {
-              show() {
-                if (!opened) pty.open();
-                opened = true;
-              },
-            };
-          },
-        },
-      };
-      const api = {};
-      new Function("exports", "require", source)(api, (id) => {
-        if (id === "./github.js") {
-          const mod = {};
-          new Function("exports", github)(mod);
-          return mod;
+      },
+      Disposable: class {
+        constructor(dispose) {
+          this.dispose = dispose;
         }
-        if (id !== "vscode") throw Error("Unexpected import " + id);
-        return vscode;
-      });
-      api.activate({ subscriptions: [] });
-      window.start = commands["wasmLinuxContainers.start"];
-      window.stopGuest = commands["wasmLinuxContainers.stop"];
-    },
-    [code, github],
-  );
+      },
+      FileSystemError: new Proxy({}, { get: () => (s) => Error(s) }),
+      commands: {
+        registerCommand(id, fn) {
+          commands[id] = fn;
+        },
+      },
+      // The packaged workspace test server already roots URLs at out/browser-web.
+      Uri: {
+        joinPath: (_root, ...parts) =>
+          _root?.scheme === "wlc"
+            ? {
+                scheme: "wlc",
+                path: _root.path.replace(/\/$/, "") + "/" + parts.join("/"),
+              }
+            : new URL(parts.slice(2).join("/"), location.href),
+      },
+      EventEmitter: class {
+        event = (fn) => (this.listener = fn);
+        fire(data) {
+          this.listener?.(data);
+        }
+        dispose() {}
+      },
+      window: {
+        createOutputChannel: () => ({ appendLine() {} }),
+        showErrorMessage: (message) => window.errors.push(message),
+        createTerminal({ pty }) {
+          window.output = "";
+          window.pty = pty;
+          pty.onDidWrite((s) => (window.output += s));
+          pty.onDidClose(() => window.closedCount++);
+          let opened = false;
+          return {
+            show() {
+              if (!opened) pty.open();
+              opened = true;
+            },
+          };
+        },
+      },
+    };
+    const api = {};
+    new Function("exports", "require", source)(api, (id) => {
+      if (id !== "vscode") throw Error("Unexpected import " + id);
+      return vscode;
+    });
+    api.activate({ subscriptions: [] });
+    window.start = commands["wasmLinuxContainers.start"];
+    window.stopGuest = commands["wasmLinuxContainers.stop"];
+  }, code);
 }
 
 test("web entry cancels startup, enforces the OPFS lock and restarts", async ({
@@ -325,6 +327,64 @@ test("Explorer shares binary files and refuses stale writes", async ({
       window.fs.stat({ scheme: "wlc", path: "/escape/test" }),
     ),
   ).rejects.toThrow();
+  await page.evaluate(async () => {
+    window.changes = [];
+    window.fs.onDidChangeFile((events) =>
+      window.changes.push(...events.map((e) => [e.uri.path, e.type])),
+    );
+    window.watch = window.fs.watch({ scheme: "wlc", path: "/" });
+    window.pty.handleInput("touch from-terminal\r");
+  });
+  await page.waitForFunction(
+    () =>
+      window.changes.some(
+        ([path, type]) => path === "/from-terminal" && type === 2,
+      ),
+    null,
+    { timeout: 30000 },
+  );
+  await page.evaluate(() =>
+    window.pty.handleInput("mv from-terminal renamed\r"),
+  );
+  await page.waitForFunction(
+    () =>
+      window.changes.some(([path, type]) => path === "/renamed" && type === 2),
+    null,
+    { timeout: 30000 },
+  );
+  await page.evaluate(() => window.pty.handleInput("rm renamed\r"));
+  await page.waitForFunction(
+    () =>
+      window.changes.some(([path, type]) => path === "/renamed" && type === 3),
+    null,
+    { timeout: 30000 },
+  );
+  const mode = await page.evaluate(async () => {
+    window.watch.dispose();
+    const folder = "snapshot",
+      root = { scheme: "wlc", path: "/" + folder },
+      file = { scheme: "wlc", path: "/snapshot/run" };
+    await window.fs.createDirectory(root);
+    await window.fs.writeFile(file, new Uint8Array(), {
+      create: true,
+      overwrite: false,
+      executable: true,
+    });
+    await window.fs.writeFile(file, new TextEncoder().encode("echo test"), {
+      create: false,
+      overwrite: true,
+    });
+    await window.pty.request({ op: "initGit", folder, base: "a".repeat(40) });
+    const { entries } = await window.pty.request({ op: "gitTree", folder });
+    await window.fs.rename(
+      file,
+      { scheme: "wlc", path: "/snapshot/Run" },
+      { overwrite: false },
+    );
+    await window.fs.delete(root, { recursive: true });
+    return entries[0].mode;
+  });
+  expect(mode).toBe("100755");
   await page.evaluate(() => window.stopGuest());
   await page.evaluate(() => window.start());
   expect(
@@ -333,4 +393,191 @@ test("Explorer shares binary files and refuses stale writes", async ({
     ),
   ).toBe("changed\n");
   await page.evaluate(() => window.stopGuest());
+});
+
+// Opt-in. Use only a reviewed local fixture lock. Project lifecycle scripts
+// run inside a fresh, offline Debian disk in this disposable browser context.
+test("guest npm offline and stateful Vite updates", async ({ page }) => {
+  const lock = process.env.WLC_TEST_REACT_LOCK;
+  test.skip(!lock, "Requires the reviewed verification fixture lockfile");
+  test.setTimeout(900000);
+  const files = { "package-lock.json": await readFile(lock, "utf8") };
+  for (const file of [
+    "App.jsx",
+    "main.jsx",
+    "vite.config.mjs",
+    "package.json",
+    "index.html",
+  ])
+    files[file] = await readFile(
+      new URL("./fixtures/development/" + file, import.meta.url),
+      "utf8",
+    );
+  await host(page);
+  await page.evaluate(async (files) => {
+    await window.start();
+    await window.fs.createDirectory({ scheme: "wlc", path: "/react" });
+    for (const [name, source] of Object.entries(files))
+      await window.fs.writeFile(
+        { scheme: "wlc", path: "/react/" + name },
+        new TextEncoder().encode(source),
+        { create: true, overwrite: false },
+      );
+    await window.pty.request({ op: "restore", folder: "react" });
+    await window.pty.request({ op: "dev", folder: "react", port: 5179 });
+  }, files);
+  await page.waitForFunction(() => window.output.includes("5179"), null, {
+    timeout: 100000,
+  });
+  await page.evaluate(async () => {
+    const frame = document.createElement("iframe");
+    frame.sandbox = "allow-scripts";
+    document.body.replaceChildren(frame);
+    const preview = crypto.randomUUID(),
+      port = 5179;
+    window.pty.previewEvents.event((data) =>
+      frame.contentWindow.postMessage(data, "*"),
+    );
+    window.addEventListener("message", async (event) => {
+      if (event.source !== frame.contentWindow) return;
+      const { kind, id, path, method, mime, bytes, text } = event.data;
+      if (!["open", "close", "http", "send"].includes(kind)) return;
+      const response = await window.pty.request(
+        { op: kind, preview, socket: id, path, method, mime, port, text },
+        bytes,
+      );
+      if (kind === "http")
+        frame.contentWindow.postMessage({ ...response, id }, "*");
+    });
+    const script = await (await fetch("/preview-client.mjs")).text();
+    frame.srcdoc =
+      '<body><script type="module">window.guestPort=5179;' +
+      script +
+      "</script>";
+  });
+  const child = page.frameLocator("iframe");
+  await child.getByText("Test 0").click({ timeout: 120000 });
+  await expect(child.getByText("Test 1")).toBeVisible();
+  await page.evaluate(
+    (source) =>
+      window.fs.writeFile(
+        { scheme: "wlc", path: "/react/App.jsx" },
+        new TextEncoder().encode(source.replace("Test", "Updated")),
+        { create: false, overwrite: true },
+      ),
+    files["App.jsx"],
+  );
+  await expect(child.getByText("Updated 1")).toBeVisible({ timeout: 45000 });
+  await page.evaluate(() => window.stopGuest());
+});
+
+// Supply the verified, unmodified plugin and docker save archive out of tree.
+test("isolated Compose DNS, SQL and explicit backup across guest shutdown", async ({
+  page,
+}) => {
+  const plugin = process.env.WLC_TEST_COMPOSE_ARM64,
+    image = process.env.WLC_TEST_POSTGRES_TAR,
+    expected = process.env.WLC_TEST_POSTGRES_SHA256;
+  test.skip(
+    !plugin || !image || !expected,
+    "Requires reviewed ARM64 artifacts",
+  );
+  test.setTimeout(1800000);
+  const config = await readFile(
+    new URL("./fixtures/development/compose.yaml", import.meta.url),
+    "utf8",
+  );
+  await host(page);
+  for (const restart of [false, true]) {
+    await page.evaluate(
+      async ({ restart, config }) => {
+        await window.start();
+        const folder = "lab",
+          file = "compose.yaml",
+          backup = "dump.sql";
+        if (!restart) {
+          await window.fs.createDirectory({
+            scheme: "wlc",
+            path: "/" + folder,
+          });
+          await window.fs.writeFile(
+            { scheme: "wlc", path: "/" + folder + "/" + file },
+            new TextEncoder().encode(config),
+            { create: true, overwrite: false },
+          );
+        }
+        window.compose = async (action, service = "postgres", args = []) =>
+          (
+            await window.pty.request({
+              op: "compose",
+              action,
+              service,
+              args,
+              backup,
+              folder,
+              file,
+            })
+          ).content;
+      },
+      { restart, config },
+    );
+    for (const [kindOfFile, path] of [
+      ["plugin", plugin],
+      ["image", image],
+    ]) {
+      const asset = await readFile(path);
+      expect(asset.length).toBeLessThanOrEqual(268435456);
+      for (let offset = 0; offset < asset.length; offset += 1048576) {
+        const part = asset.subarray(offset, offset + 1048576);
+        await page.evaluate(
+          ({ request, content }) =>
+            window.pty.request(request, Uint8Array.fromBase64(content)),
+          {
+            request: {
+              op: "compose",
+              action: "load",
+              upload: kindOfFile,
+              kindOfFile,
+              expected,
+              offset,
+              last: offset + part.length === asset.length,
+            },
+            content: part.toString("base64"),
+          },
+        );
+      }
+    }
+    await page.evaluate(() => window.compose("up"));
+    await expect
+      .poll(() => page.evaluate(() => window.compose("ps")), {
+        timeout: 240000,
+        intervals: [4000],
+      })
+      .toContain("(healthy)");
+    const query = (sql) =>
+      page.evaluate(
+        (sql) =>
+          window.compose("exec", "api", [
+            "psql",
+            "-h",
+            "postgres",
+            "-U",
+            "postgres",
+            "-Atc",
+            sql,
+          ]),
+        sql,
+      );
+    expect((await query("SELECT 1")).trim()).toBe("1");
+    if (restart) {
+      await page.evaluate(() => window.compose("restore"));
+      expect((await query("SELECT value FROM checks")).trim()).toBe("42");
+    } else {
+      await query("CREATE TABLE checks AS SELECT 42 AS value");
+      await page.evaluate(() => window.compose("backup"));
+    }
+    await page.evaluate(() => window.compose("down"));
+    await page.evaluate(() => window.stopGuest());
+    expect(await page.evaluate(() => window.errors)).toEqual([]);
+  }
 });

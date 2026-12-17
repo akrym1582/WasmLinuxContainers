@@ -7,9 +7,9 @@ const LAB = "/tmp/wlc-browser-devcontainer";
 const ASSETS = "/wlc-devcontainer-assets";
 const ENGINE = `${LAB}/engine`;
 const CRUN = `${ENGINE}/usr/bin/crun`;
-const DOCKER = `${ENGINE}/usr/bin/docker`;
+export const DOCKER = `${ENGINE}/usr/bin/docker`;
 const MAX_ARCHIVE = 96 * 1024 * 1024;
-const env = {
+export const env = {
   PATH: `${ENGINE}/usr/bin:${ENGINE}/usr/sbin:/usr/sbin:/usr/bin:/bin`,
   LD_LIBRARY_PATH: `${ENGINE}/usr/lib/aarch64-linux-gnu`,
   DOCKER_HOST: "unix:///run/wlc-browser-devcontainer.sock",
@@ -224,7 +224,7 @@ async function waitDocker(vm, process, signal) {
   throw new Error("The Docker daemon did not become ready.");
 }
 
-async function startEngine(vm, session, status, signal) {
+export async function startEngine(vm, session, status, signal) {
   status("Downloading and checking the optional Docker assets…");
   const fetchSignal = AbortSignal.any([signal, AbortSignal.timeout(120_000)]);
   const manifest = await expectedArchive(fetchSignal);

@@ -275,6 +275,7 @@ class LinuxFiles implements v.FileSystemProvider {
   private watched = new Map<string, v.Uri>();
   private snapshots = new Map<string, Map<string, string>>();
   private busy = false;
+  private subscriptions = 0;
   private timer?: ReturnType<typeof setInterval>;
   constructor(private start: () => DebianTerminal) {}
   dispose() {
@@ -302,8 +303,11 @@ class LinuxFiles implements v.FileSystemProvider {
       !uri.path.split("/").some((s) => ["node_modules", ".git"].includes(s))
     ) {
       this.watched.set(uri.path, uri);
-      if (this.watched.size > 32)
-        this.watched.delete(this.watched.keys().next().value!);
+      if (this.watched.size > 32) {
+        const oldest = this.watched.keys().next().value!;
+        this.watched.delete(oldest);
+        this.snapshots.delete(oldest);
+      }
       this.snapshots.set(
         uri.path,
         new Map(entries.map(([n, s]) => [n, JSON.stringify(s)])),
@@ -320,8 +324,10 @@ class LinuxFiles implements v.FileSystemProvider {
           if (!active || active.closing) break;
           const old = this.snapshots.get(path);
           if (!old) continue;
+          const entries = await this.list(dir).catch(() => undefined);
+          if (!entries) continue;
           const current = new Map(
-            (await this.list(dir)).map(([n, s]) => [n, JSON.stringify(s)]),
+            entries.map(([n, s]) => [n, JSON.stringify(s)]),
           );
           for (const [n, s] of current)
             if (old.get(n) !== s)
@@ -338,7 +344,13 @@ class LinuxFiles implements v.FileSystemProvider {
     };
     if (uri.path === "/") this.watched.set("/", uri);
     this.timer ??= setInterval(() => void run(), 2500);
-    return new v.Disposable(() => {});
+    this.subscriptions++;
+    return new v.Disposable(() => {
+      if (!--this.subscriptions) {
+        clearInterval(this.timer);
+        this.timer = undefined;
+      }
+    });
   }
   async readFile(uri: v.Uri) {
     const path = pathOf(uri),
@@ -393,35 +405,56 @@ export function activate(context: v.ExtensionContext) {
     "browser-web",
     "vscode-worker.mjs",
   ).toString();
+  let autoStart = true;
   const start = () => {
     if (!v.workspace.isTrusted) throw Error("Open a trusted workspace first.");
     if (!active) {
+      autoStart = false;
       active = new DebianTerminal(url, log);
       active.terminal.show();
     }
     return active;
   };
-  const fs = new LinuxFiles(start);
+  const fs = new LinuxFiles(() => {
+    if (!active && !autoStart)
+      throw v.FileSystemError.Unavailable(
+        "Run Start Linux and refresh Explorer",
+      );
+    return start();
+  });
   registerGit(context, fs, start);
   registerDevelopment(context, start, url);
+  context.subscriptions.push(
+    v.commands.registerCommand("wasmLinuxContainers.compose", () =>
+      composeMenu(start),
+    ),
+  );
   context.subscriptions.push(
     fs,
     v.workspace.registerFileSystemProvider("wlc", fs, {
       isCaseSensitive: true,
     }),
     v.commands.registerCommand("wasmLinuxContainers.openFiles", async () => {
-      await active?.close();
-      await v.commands.executeCommand(
-        "vscode.openFolder",
-        v.Uri.parse("wlc:/"),
-        false,
-      );
+      const folders = v.workspace.workspaceFolders ?? [];
+      if (folders.some((f) => f.uri.scheme === "wlc"))
+        return v.commands.executeCommand("workbench.view.explorer");
+      if (!folders.length) await active?.close();
+      autoStart = true;
+      if (
+        !v.workspace.updateWorkspaceFolders(folders.length, 0, {
+          uri: v.Uri.parse("wlc:/"),
+          name: "Debian",
+        })
+      )
+        throw Error("Cannot open Debian in this workspace");
+      await v.commands.executeCommand("workbench.view.explorer");
     }),
     log,
     v.commands.registerCommand("wasmLinuxContainers.start", async () => {
       if (active?.closing) await active.closing;
       if (!v.workspace.isTrusted)
         throw Error("Open a trusted workspace first.");
+      autoStart = false;
       active ??= new DebianTerminal(url, log);
       active.terminal.show();
     }),
@@ -773,4 +806,168 @@ function registerDevelopment(
       }),
     );
   }
+}
+
+async function archivePanel(guest: DebianTerminal, kind: "plugin" | "image") {
+  const expected =
+    kind === "image"
+      ? await v.window.showInputBox({
+          prompt: "Trusted SHA-256 of the Linux ARM64 docker save tar",
+        })
+      : undefined;
+  if (kind === "image" && !expected?.match(/^[a-f0-9]{64}$/)) return;
+  const panel = v.window.createWebviewPanel(
+    "wlc.load",
+    "Load " + kind,
+    v.ViewColumn.Active,
+    {
+      enableScripts: true,
+      localResourceRoots: [],
+      retainContextWhenHidden: true,
+    },
+  );
+  const nonce = crypto.randomUUID(),
+    upload = crypto.randomUUID();
+  const prompt =
+    kind === "plugin"
+      ? "Select docker-compose-linux-aarch64 v2.39.4. The SHA-256 is pinned."
+      : "Select a trusted docker save tar (up to 256 MiB). Existing tags may be replaced.";
+  let busy = false,
+    done = false;
+  panel.onDidDispose(() => {
+    if (!done && active === guest && !guest.closing)
+      void guest.request({ op: "discard", upload }).catch(() => {});
+  });
+  panel.webview.onDidReceiveMessage(async (msg) => {
+    if (busy || done || active !== guest || guest.closing) return;
+    busy = true;
+    try {
+      if (!(msg.bytes instanceof Uint8Array) || msg.bytes.length > 1048576)
+        throw Error("Invalid transfer");
+      const r = await guest.request(
+        {
+          op: "compose",
+          action: "load",
+          upload,
+          kindOfFile: kind,
+          expected,
+          offset: msg.offset,
+          last: msg.last,
+        },
+        msg.bytes,
+      );
+      if (msg.last) {
+        done = true;
+        panel.dispose();
+        void v.window.showInformationMessage(r.content);
+      } else await panel.webview.postMessage(true);
+    } catch (e) {
+      panel.dispose();
+      void v.window.showErrorMessage(String(e));
+    } finally {
+      busy = false;
+    }
+  });
+  panel.webview.html = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'"><p>${prompt}</p><input type=file><p id=status></p><script nonce="${nonce}">
+ const api=acquireVsCodeApi(),input=document.querySelector("input");
+ let file,offset=0;
+ async function send(){
+ const bytes=new Uint8Array(await file.slice(offset,offset+1048576).arrayBuffer());
+ api.postMessage({offset,bytes,last:offset+bytes.length===file.size});
+ offset+=bytes.length;
+ document.querySelector("#status").textContent=offset===file.size?"Verifying and loading in Debian…":Math.floor(100*offset/file.size)+"%";
+ }
+ input.onchange=()=>{file=input.files[0];if(!file)return;
+ if(!file.size||file.size>268435456){document.querySelector("#status").textContent="Invalid size";return}
+ input.disabled=true;send()};
+ addEventListener("message",()=>send());
+ </script>`;
+}
+
+async function composeMenu(start: () => DebianTerminal) {
+  const action = await v.window.showQuickPick(
+    [
+      "plugin",
+      "image",
+      "config",
+      "up",
+      "ps",
+      "logs",
+      "exec",
+      "stop",
+      "down",
+      "backup",
+      "restore",
+    ],
+    {
+      title:
+        "Debian Compose · temporary volumes · back up before stopping Debian",
+    },
+  );
+  if (!action) return;
+  if (action === "plugin" || action === "image")
+    return archivePanel(start(), action);
+  const folder = await project();
+  if (!folder) return;
+  const file = await v.window.showInputBox({
+    prompt: "Self-contained Compose file in " + folder,
+    value: "compose.yaml",
+  });
+  if (!file) return;
+  const service = ["exec", "backup", "restore"].includes(action)
+    ? await v.window.showInputBox({
+        prompt: "Service name",
+        value: action === "exec" ? "" : "postgres",
+      })
+    : undefined;
+  const backup =
+    action === "backup" || action === "restore"
+      ? await v.window.showInputBox({
+          prompt: "Trusted SQL filename in " + folder + " (keep out of Git)",
+          value: "backup.sql",
+        })
+      : undefined;
+  const args =
+    action === "exec"
+      ? JSON.parse(
+          (await v.window.showInputBox({
+            prompt: "Command arguments as JSON",
+            value: '["uname","-m"]',
+          })) ?? "null",
+        )
+      : undefined;
+  if (
+    (!args && action === "exec") ||
+    (!backup && ["backup", "restore"].includes(action))
+  )
+    return;
+  if (
+    (await v.window.showWarningMessage(
+      "Run " + action + " for " + folder + "/" + file + "?",
+      {
+        modal: true,
+        detail:
+          "Trusted projects only. No published ports, privileged containers, bind mounts or Docker socket. Named volumes disappear on guest shutdown. Restore runs trusted SQL against the postgres database. Logs may contain application secrets.",
+      },
+      "Run",
+    )) !== "Run"
+  )
+    return;
+  const result = await start().request({
+    op: "compose",
+    action,
+    folder,
+    file,
+    service,
+    backup,
+    args,
+  });
+  if (result.content) {
+    const doc = await v.workspace.openTextDocument({
+      language: "plaintext",
+      content: result.content,
+    });
+    await v.window.showTextDocument(doc, { preview: true });
+  } else
+    void v.window.showInformationMessage("Compose " + action + " completed");
 }
