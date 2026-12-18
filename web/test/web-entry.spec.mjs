@@ -208,6 +208,30 @@ test("web entry cancels startup, enforces the OPFS lock and restarts", async ({
   expect(foreign).toEqual([]);
 });
 
+test("a late folder event cannot retry a failed Explorer boot", async ({
+  page,
+}) => {
+  await host(page);
+  await page.route("**/vscode-worker.mjs", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: 'postMessage({error:"Boot failed",closed:true})',
+    }),
+  );
+  await page.evaluate(async () => {
+    await window.enterDebian();
+    await window.fs.stat({ scheme: "wlc", path: "/" }).catch(() => {});
+    await window.changeFolders();
+  });
+  expect(
+    await page.evaluate(() => [
+      window.created,
+      window.records.size,
+      window.errors.length,
+    ]),
+  ).toEqual([1, 0, 1]);
+});
+
 test("a silent worker cannot strand startup or Stop", async ({ page }) => {
   await host(page);
   await page.clock.install();

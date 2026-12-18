@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  realpath,
   rename,
   mkdir,
   mkdtemp,
@@ -68,11 +69,11 @@ test("the disk store cannot reside in the shared workspace", async (t) => {
 
 test("access follows only the exact folder identity, not a reused pathname", async (t) => {
   const { root, folder } = await workspace(t);
-  const key = await permissionKey(folder, folder);
+  const key = await permissionKey(folder, await realpath(folder));
   await writeFile(join(folder, "test"), "content");
-  assert.equal(await permissionKey(folder, folder), key);
+  assert.equal(await permissionKey(folder, await realpath(folder)), key);
   await rename(folder, join(root, "old"));
   await mkdir(folder);
-  assert.notEqual(await permissionKey(folder, folder), key);
+  assert.notEqual(await permissionKey(folder, await realpath(folder)), key);
   await assert.rejects(permissionKey(folder, root));
 });

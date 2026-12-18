@@ -521,7 +521,14 @@ export function activate(context: v.ExtensionContext) {
     if (!expires || !hasRoot()) return;
     const ticket = generation;
     await context.globalState.update(pending, undefined);
-    if (expires > Date.now() && v.workspace.isTrusted) await connect(ticket);
+    // Explorer can request files before the folder event. Never retry a
+    // failed or stopped boot just because the handoff arrived late.
+    if (
+      expires > Date.now() &&
+      v.workspace.isTrusted &&
+      (autoStart || (active && !active.closing))
+    )
+      await connect(ticket);
   }
   if (hasRoot() && context.globalState.get(pending)) void once(resume);
   context.subscriptions.push(
