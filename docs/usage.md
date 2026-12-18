@@ -2,7 +2,7 @@
 
 [README に戻る](../README.ja.md)
 
-## Open in Debian（開発版）
+## Open in Debian（v0.0.10）
 
 vscode.dev では **Open in Debian** で Debian フォルダーと端末を開きます。保存先はブラウザー内の `/home/user/workspace` です。保存が終わったらステータスバーの **Debian → Stop** を選び、停止を待ってください。同じオリジンとプロファイルで再実行すると保存先に戻ります。別タブで使用中なら先にそのタブで停止します。
 

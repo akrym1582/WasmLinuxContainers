@@ -216,6 +216,9 @@ class TestBrowserReleaseGate(unittest.TestCase):
     def test_009_requires_pinned_bytes_and_shared_image(self):
         self.check_windows_payload("0.0.9", "Expected one bundled Debian image")
 
+    def test_0010_requires_pinned_bytes_and_shared_image(self):
+        self.check_windows_payload("0.0.10", "Expected one bundled Debian image")
+
     def check_windows_payload(self, version, missing):
         self.version = version
         self.vsix = f"wasm-linux-containers-browser-{version}.vsix"
@@ -234,9 +237,9 @@ class TestBrowserReleaseGate(unittest.TestCase):
             for module in ("workspace", "compose", "guest-queue", "devcontainer-runtime",
                            "devcontainer", "development", "preview-client", "vite-socket"):
                 z.writestr(f"extension/out/browser-web/{module}.mjs", "synthetic")
-            if version in {"0.0.7", "0.0.8", "0.0.9"}:
+            if version in {"0.0.7", "0.0.8", "0.0.9", "0.0.10"}:
                 z.writestr("extension/out/windows-terminal.js", "synthetic")
-            if version in {"0.0.8", "0.0.9"}:
+            if version in {"0.0.8", "0.0.9", "0.0.10"}:
                 z.writestr("extension/out/windows-diagnostic.js", "synthetic")
         with self.assertRaisesRegex(ValueError, missing):
             gate.verify_vsix(self.version, self.root, out)
