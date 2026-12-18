@@ -130,7 +130,7 @@ Internet, does not share browser cookies, and is unavailable on static hosting.
 
 ## Web extension development builds
 
-Use **Open Debian Folder** to add the guest workspace to Explorer. The combined build starts one 2048 MiB VM with OPFS and Web Locks. Files are limited to 4 MiB. Save changes and back up databases before stopping. A storage denial blocks startup.
+Use **Open in Debian** to open Explorer and the terminal together. **Debian Launch Options** offers **Terminal only** and **Open Debian Folder**. The combined build starts one 2048 MiB VM with OPFS and Web Locks. Files are limited to 4 MiB. Save changes and back up databases before stopping. A storage denial blocks startup.
 
 **Import Public GitHub Snapshot** creates a new folder and a local baseline commit. Commit changes locally and review the file list in **Publish Committed Snapshot Changes**. The public repository API path checks the expected branch SHA atomically. On conflict, import into a different folder and reconcile. Authenticated updates remain unverified. No guest Git HTTP transport is configured.
 

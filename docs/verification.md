@@ -100,7 +100,7 @@ desktop checks.
    **Developer: Install Extension From Location…**, and enter the HTTPS root
    containing package.json. Keep the source available for on-demand reads.
    Allow access to this trusted local source if prompted.
-3. Run **Start Linux**, wait for the shell, then run
+3. Choose **Debian Launch Options → Terminal only**, wait for the shell, then run
    `uname -m; git --version; echo saved > marker`. Expect `aarch64`.
    Resize the terminal, check `stty size`, run **Stop**, wait for the
    terminal to close, start again and check `cat marker`. Use **Show Log**
@@ -264,7 +264,7 @@ export WLC_RELAY_ALLOW=''
 npm run test:e2e --prefix web -- test/web-entry.spec.mjs test/browser.spec.mjs test/inbound.spec.mjs
 ```
 
-Use the [sideload procedure](#vscodedev-terminal-experimental) with the same extracted files. Run Open Debian Folder, check that Explorer lists the same names as pwd and ls, then Stop and reopen. Repeat with a dirty buffer and a terminal edit before saving. A browser denying OPFS or Web Locks can display the folder without starting Debian. Check for a working terminal and successful reads before recording a pass.
+Use the [sideload procedure](#vscodedev-terminal-experimental) with the same extracted files. Run Open in Debian, check that Explorer lists the same names as pwd and ls, then Stop and reopen. Repeat with a dirty buffer and a terminal edit before saving. A browser denying OPFS or Web Locks can display the folder without starting Debian. Check for a working terminal and successful reads before recording a pass.
 
 For Chromium automation, retain the browser's default partitioned storage.
 On Chromium 156 the standard Playwright feature overrides included

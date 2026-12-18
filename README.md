@@ -6,14 +6,16 @@ Run Debian 13 ARM64 with WebAssembly in VS Code. You can use a Linux terminal wi
 
 ## Quick start
 
-New in v0.0.10 — Run **Wasm Linux Containers: Open in Debian** from the Command Palette. **Start Linux** and **Open Debian Folder** remain available.
+Run **Wasm Linux Containers: Open in Debian** from the Command Palette.
 
-- **Desktop** — Open one trusted local folder. Check the path. **Open read/write** is the primary action and lets Debian change or delete the original files on your PC. Choose **Open read-only** to prevent writes. Cancel or press Esc to leave without starting Debian or saving a choice. In the integrated terminal run `cd /work`. To change your choice, run `sudo poweroff`, wait for **Stopped**, then choose **Forget Debian Folder Permission**. The guest is temporary. Your PC files and folder permission survive a restart. Files outside `/work` in Debian are discarded and you need to reinstall guest tools. To keep a guest environment, use **Start Linux (Choose Options)** and choose persistent storage before installing tools. **Open in Debian** leaves existing disks alone.
+In this development build, use **Debian → Debian Launch Options…** in the status bar for other modes. Before the status bar appears, search for **Debian Launch Options** in the Command Palette. Opening this menu starts nothing. Existing shortcuts still work. Published v0.0.10 lists the older launch commands directly and offers read-only first.
+
+- **Desktop** — Open one trusted local folder. Check the path. **Open read/write** is the primary action and lets Debian change or delete the original files on your PC. Choose **Open read-only** to prevent writes. Cancel or press Esc to leave without starting Debian or saving a choice. In the integrated terminal run `cd /work`. To change your choice, run `sudo poweroff`, wait for **Stopped**, then choose **Forget Debian Folder Permission**. The guest is temporary. Your PC files and folder permission survive a restart. Files outside `/work` in Debian are discarded and you need to reinstall guest tools. To keep a guest environment, use **Debian Launch Options → Start Linux (Choose Options)** and choose persistent storage before installing tools. **Open in Debian** leaves existing disks alone.
 - **[vscode.dev](https://vscode.dev/)** — Use Chromium. The Debian folder and terminal share `~/workspace` in browser storage. No PC folder is copied or mounted. Save and choose **Stop** before closing the tab. Back up files before clearing site data.
-- **Resume** — Run **Open in Debian** again in the same desktop folder or browser profile and origin. An existing terminal is brought forward. Click **Debian** in the status bar to reconnect, stop or view logs. On desktop, **Terminal started** means the terminal process is attached. Wait for the shell prompt. For a supported Dev Container, stop first and select **Start Linux with Dev Container** from that menu. **Open Browser Workspace** remains a separate desktop option.
+- **Resume** — Run **Open in Debian** again in the same desktop folder or browser profile and origin. An existing terminal is brought forward. Click **Debian** in the status bar to reconnect, stop or view logs. On desktop, **Terminal started** means the terminal process is attached. Wait for the shell prompt. For a supported Dev Container, stop first and select **Debian Launch Options → Start Linux with Dev Container**. **Open Browser Workspace** remains a separate desktop option.
 - **For a .NET 10 project**, see [C# editing and debugging](#browser-members). Check that your build includes **Manage Guest .NET**.
 
-**If using a persistent guest**, before closing or reloading the window, run `sudo poweroff` in the desktop Debian terminal and wait for **Stopped**. VS Code may close without asking. If a lock remains, stop the owning guest. If you cannot identify it, keep the lock and use temporary **Start Linux**. Only after all windows and guest processes have exited and you have backed up `data.img`, remove just the empty `active.lock` directory at the location shown. Never delete the disk image.
+**If using a persistent guest**, before closing or reloading the window, run `sudo poweroff` in the desktop Debian terminal and wait for **Stopped**. VS Code may close without asking. If a lock remains, stop the owning guest. If you cannot identify it, keep the lock and use **Debian Launch Options → Start Linux** (temporary, read-only). Only after all windows and guest processes have exited and you have backed up `data.img`, remove just the empty `active.lock` directory at the location shown. Never delete the disk image.
 
 | Where you start                    | Support                   | Where you work                                                                   |
 | ---------------------------------- | ------------------------- | -------------------------------------------------------------------------------- |
@@ -29,7 +31,7 @@ Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) from the M
 
 ### Working in vscode.dev (experimental)
 
-Use Chromium with WebAssembly JSPI, Web Locks and embedded storage allowed for the extension host. In a trusted workspace, choose **Open Debian Folder** to edit `/home/user/workspace` in Explorer. Choose **Start Linux** for the terminal. Save files and run **Stop** before closing the tab. Reopen with the same browser profile and origin to recover files from OPFS. Clearing site data can erase them.
+Use Chromium with WebAssembly JSPI, Web Locks and embedded storage allowed for the extension host. In a trusted workspace, choose **Open in Debian** to edit `/home/user/workspace` in Explorer. For just a shell, choose **Debian Launch Options → Terminal only**. The same menu offers **Open Debian Folder** for the previous Explorer workflow. Save files and run **Stop** before closing the tab. Reopen with the same browser profile and origin to recover files from OPFS. Clearing site data can erase them.
 
 - Git works locally. **Import Public GitHub Snapshot** creates a local baseline. Review committed changes before **Publish Committed Snapshot Changes**, which checks the original branch SHA. Authenticated updates are unverified. Normal remote Git commands are unavailable.
 - For trusted projects, **Restore Guest npm Dependencies** downloads pinned ARM64 tools and lockfile packages on demand. Use **Run Guest Vite** and **Preview Guest Port** on the same port. React hot updates work for supported projects.
@@ -49,7 +51,7 @@ The desktop Linux workflow is documented for Windows 11 x64 and Linux x64. The b
 
 ## Choose where to open your project
 
-- **Work on your own project → Start Linux in desktop VS Code.** Your open folder appears in Debian at `/work`. Keep editing it in VS Code while running Linux commands in the integrated terminal. Debian sees it as read-only by default; use **Start Linux (Choose Options)** if Debian tools need to write back. Writes to a writable `/work` change the files on your computer.
+- **Work on your own project → Open in Debian in desktop VS Code.** Check the folder and choose whether Debian can write to it. Edit in VS Code and run commands in the integrated terminal at `/work`.
 - **Open a separate workspace in your browser → Wasm Linux Containers: Open Browser Workspace.** A browser tab opens at `http://127.0.0.1:41724/` with its own editor, Debian terminal, and preview. Click **Start Debian**. Linux runs locally in that tab. Opening the workspace does not copy your VS Code folder into it.
 
 ### What the browser workspace can do
@@ -73,7 +75,7 @@ Use the bundled Git in the Debian terminal to clone your own project. No sample 
 
 ## C# editing and debugging in vscode.dev (experimental)
 
-1. Run **Open Debian Folder** and bring your own trusted C# or ASP.NET Core project into the workspace, for example with **Import Public GitHub Snapshot**. Keep the project and its libraries inside the folder. Only approve projects you trust. MSBuild can run project code in Debian.
+1. Run **Open in Debian** and bring your own trusted C# or ASP.NET Core project into the workspace, for example with **Import Public GitHub Snapshot**. Keep the project and its libraries inside the folder. Only approve projects you trust. MSBuild can run project code in Debian.
 2. Run **Manage Guest .NET** → **info**. Import ICU and the Linux ARM64 .NET 10 SDK if needed. Use **Select project** to pick the app’s `.csproj` and `net10.0`. Import the required NuGet packages, including dependencies, then choose **restore**. See [tool versions and setup](docs/usage.md#guest-dotnet).
 3. Choose **Browser C# members (experimental)** and wait for the ready message. After an object or type, type a dot and press Ctrl+Space. Look for **WLC Roslyn** beside a suggestion. VS Code can show other suggestions even when this provider finds no matches. A browser Worker looks up members using the sources and references resolved in Debian, including open unsaved C# buffers. In one vscode.dev test with dependencies already restored, preparation in Debian and transfer took about 3½ minutes. The first lookup took another 1.6 seconds after the Worker started and loaded references. Rerun the command after a project, dependency or terminal change. Use **Stop C#** to cancel.
 4. For definitions and diagnostics, use **Import LS** and **Start C#** instead. The guest language server can take tens of minutes to respond. For debugging, use **Import DBG**, select the runnable project, save all changes, set a breakpoint and press F5 in a Debian C# file. Choose **Build and debug** to run a fresh build in Debian.
@@ -88,13 +90,15 @@ Local builds enable a restricted outbound relay by default, allowing npm, Docker
 
 All four desktop **Start Linux** commands, including Docker and Dev Container, use VS Code’s built-in Node.js 24.20 or later with working WebAssembly JSPI by default. If the check fails, update VS Code. You can explicitly set `wasmLinuxContainers.nodePath` to an absolute path to a compatible executable. The extension never downloads a host Node.js runtime or falls back to an old runtime cache. The combined VSIX reuses its verified Debian image for all four commands. Only the desktop-only build downloads Debian on first use. Docker packages, container images and tools such as Node.js for Vite inside Debian are separate downloads.
 
-To start your own image-based ARM64 `.devcontainer/devcontainer.json` in the desktop terminal, open a trusted project folder and run **Wasm Linux Containers: Start Linux with Dev Container**. This uses the same image-based configuration subset as the browser workspace. It does not attach the VS Code extension host to the container. See the [desktop project guide](docs/usage.md#自分のプロジェクトを-dev-container-で開く).
+To start your own image-based ARM64 `.devcontainer/devcontainer.json` in the desktop terminal, open a trusted project folder and choose **Debian Launch Options → Start Linux with Dev Container**. This uses the same image-based configuration subset as the browser workspace. It does not attach the VS Code extension host to the container. See the [desktop project guide](docs/usage.md#自分のプロジェクトを-dev-container-で開く).
 
 ![Illustration of the VS Code command palette and Debian terminal showing the shared /work folder](docs/media/start-linux.png)
 
-_Illustration of the desktop workflow, not a screenshot._
+_Earlier desktop palette. Find Start Linux under Debian Launch Options in this build._
 
-- **Start Linux** runs a temporary Debian guest with read-only `/work`. Run `uname -m` (expect `aarch64`) and `ls /work` to check the guest. Stop it with `sudo poweroff`.
+In **Debian Launch Options** on desktop, stop any running guest before switching modes.
+
+- **Start Linux** ignores saved write access and runs a temporary Debian guest with read-only `/work`. Run `uname -m` (expect `aarch64`) and `ls /work` to check the guest. Stop it with `sudo poweroff`.
 - **Start Linux (Choose Options)** lets you make `/work` writable or keep guest data after a reboot. These are separate choices; writes to a writable `/work` go straight to the host folder.
 - **Start Linux with Docker** installs Docker Engine inside Debian on first use and reuses a per-folder persistent disk. The native path is documented for Windows 11 x64 and Linux x64. See [desktop usage](docs/usage.md#docker-を使う).
 
@@ -104,7 +108,7 @@ To open a containerized HTTP service on the host, configure forwarding before bo
 { "wasmLinuxContainers.forwards": ["18081:8080"] }
 ```
 
-Start Linux with Docker, then run `docker run --rm -p 8080:80 nginx:alpine` in Debian. Open `http://127.0.0.1:18081/` on the host. This forwards a local port, not a public endpoint. The [Docker and HTTP forwarding CI probe](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49716081612) tested the nginx path.
+Choose **Debian Launch Options → Start Linux with Docker**, then run `docker run --rm -p 8080:80 nginx:alpine` in Debian. Open `http://127.0.0.1:18081/` on the host. This forwards a local port, not a public endpoint. The [Docker and HTTP forwarding CI probe](https://github.com/akrym1582/WasmLinuxContainers/actions/runs/49716081612) tested the nginx path.
 
 To open your project in Microsoft Dev Containers:
 

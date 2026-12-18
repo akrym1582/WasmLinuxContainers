@@ -146,6 +146,14 @@ async function exercise(t, language) {
   assert.deepEqual([...memory.values()], [true]);
   assert.ok(terms[1].shellArgs.includes(root + ":/work"));
   await onClose(terms[1]);
+  await commands.start();
+  const legacy = terms.pop();
+  assert.ok(legacy.shellArgs.includes(root + ":/work:ro"));
+  assert.ok(!legacy.shellArgs.includes("--data"));
+  await commands.openInDebian();
+  assert.equal(terms.length, 2);
+  await onClose(legacy);
+  assert.deepEqual([...memory.values()], [true]);
   await commands.forgetPermission();
   choice = ro;
   await commands.openInDebian();
@@ -182,3 +190,95 @@ async function exercise(t, language) {
   assert.match(bar.text, /Failed/);
   assert.equal(await readFile(disk, "utf8"), "sentinel");
 }
+
+test("palette hides legacy launchers without removing their command IDs", () => {
+  const { commands, menus } = JSON.parse(
+    readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+  ).contributes;
+  for (const name of [
+    "start",
+    "startWithOptions",
+    "startDocker",
+    "startDevContainer",
+    "openInDebian",
+    "launchOptions",
+    "openBrowserWorkspace",
+  ]) {
+    const id = "wasmLinuxContainers." + name;
+    assert.ok(commands.some((c) => c.command === id));
+    assert.equal(
+      menus.commandPalette.find((c) => c.command === id)?.when,
+      name.startsWith("start") ? "false" : undefined,
+    );
+  }
+});
+
+test("session options route existing commands, respect trust, and separate browser and offline guests", async () => {
+  for (const [mode, expected] of [
+    [
+      "desktop",
+      ["start", "startWithOptions", "startDocker", "startDevContainer"],
+    ],
+    ["offline", ["start", "startWithOptions"]],
+    ["web", ["start", "openFiles"]],
+  ]) {
+    const commands = {},
+      calls = [],
+      menus = [];
+    let selection;
+    const workspace = { isTrusted: true };
+    const vscode = {
+      env: { language: "en" },
+      workspace,
+      StatusBarAlignment: { Left: 1 },
+      window: {
+        createStatusBarItem: () => ({ show() {} }),
+        showQuickPick(items) {
+          const ids = Array.from(items, (x) => x.id);
+          menus.push(ids);
+          return items.find(
+            (x) =>
+              x.id ===
+              (ids.includes("launchOptions") ? "launchOptions" : selection),
+          );
+        },
+      },
+      commands: {
+        registerCommand(id, fn) {
+          commands[id] = fn;
+        },
+        executeCommand(id) {
+          if (commands[id]) return commands[id]();
+          calls.push(id);
+        },
+      },
+    };
+    const api = {};
+    runInNewContext(
+      readFileSync(new URL("../out/debian-status.js", import.meta.url), "utf8"),
+      { exports: api, require: () => vscode },
+    );
+    api.debianStatus(
+      {
+        subscriptions: [],
+        extension: {
+          packageJSON:
+            mode === "offline" ? { wlcOfflineTarget: "linux-x64" } : {},
+        },
+      },
+      mode !== "web",
+    );
+    const session = commands["wasmLinuxContainers.session"];
+    await session();
+    assert.deepEqual(menus.at(-1), expected);
+    assert.deepEqual(calls, []);
+    for (selection of expected) await session();
+    assert.deepEqual(
+      calls,
+      expected.map((name) => "wasmLinuxContainers." + name),
+    );
+    workspace.isTrusted = false;
+    await commands["wasmLinuxContainers.launchOptions"]();
+    assert.equal(calls.length, expected.length);
+  }
+});

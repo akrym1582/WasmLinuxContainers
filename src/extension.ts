@@ -50,8 +50,8 @@ export function activate(context: v.ExtensionContext) {
       : "The Debian disk is locked.";
     log.appendLine(message);
     const help = japanese
-      ? "使用中の端末があれば sudo poweroff で停止してください。所有者が不明ならロックを残し、Start Linux で一時利用してください。全ウィンドウと該当プロセスの終了を確認し、data.img をバックアップした場合に限り、下記の空の active.lock ディレクトリだけを手動で取り除けます。data.img は削除しないでください。"
-      : "If another terminal owns this disk, run sudo poweroff there. If unsure, keep the lock and use Start Linux temporarily. Only after verifying all windows and guest processes have exited and backing up data.img, manually remove just the empty active.lock directory here. Never delete data.img.";
+      ? "使用中の端末があれば sudo poweroff で停止してください。所有者が不明ならロックを残し、Debian の起動オプションから「一時利用・読み取り専用」を選んでください。全ウィンドウと該当プロセスの終了を確認し、data.img をバックアップした場合に限り、下記の空の active.lock ディレクトリだけを手動で取り除けます。data.img は削除しないでください。"
+      : "If another terminal owns this disk, run sudo poweroff there. If unsure, keep the lock and choose Start Linux (temporary, read-only) in Debian Launch Options. Only after verifying all windows and guest processes have exited and backing up data.img, manually remove just the empty active.lock directory here. Never delete data.img.";
     void v.window.showErrorMessage(message, {
       modal: true,
       detail: help + "\n\n" + dir,
@@ -67,7 +67,7 @@ export function activate(context: v.ExtensionContext) {
       state.terminal?.show();
       if (docker)
         void v.window.showInformationMessage(
-          "起動中の Debian を sudo poweroff で終了してから Start Linux with Docker を実行してください。",
+          "起動中の Debian を sudo poweroff で終了してから Debian の起動オプションで起動方法を選んでください。",
         );
       return;
     }
@@ -126,8 +126,8 @@ export function activate(context: v.ExtensionContext) {
               detail:
                 JSON.stringify(root) +
                 (japanese
-                  ? "\n読み書きで開くと、Debian からこの PC の元ファイルを変更・削除できます。選択はフォルダーごとに保存され、Debian メニューから取り消せます。\nゲストは一時利用です。ツールを残すには Start Linux (Choose Options) で永続化を選んでください。"
-                  : "\nOpening read/write lets Debian change or delete the original files on this PC. Your choice is remembered for this folder. Forget it from the Debian menu.\nThe guest is temporary. To keep installed tools, select persistent storage in Start Linux (Choose Options)."),
+                  ? "\n読み書きで開くと、Debian からこの PC の元ファイルを変更・削除できます。選択はフォルダーごとに保存され、Debian メニューから取り消せます。\nゲストは一時利用です。ツールを残すには Debian の起動オプションから永続化を選んでください。"
+                  : "\nOpening read/write lets Debian change or delete the original files on this PC. Your choice is remembered for this folder. Forget it from the Debian menu.\nThe guest is temporary. To keep installed tools, select persistent storage via Debian Launch Options."),
             },
             readWrite,
             readOnly,

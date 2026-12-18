@@ -2,11 +2,13 @@
 
 [README に戻る](../README.ja.md)
 
-## Open in Debian（v0.0.10）
+## Open in Debian
+
+開発版では **Open in Debian** が通常の起動方法です。別の起動方法は停止中にステータスバーの **Debian → 起動オプション…** から選びます。初回はコマンドパレットで **Debian Launch Options** を実行すると同じ選択肢を開けます。既存のキー割り当てはそのまま使えます。公開版 v0.0.10 では従来の起動コマンドをパレットから直接実行します。
 
 vscode.dev では **Open in Debian** で Debian フォルダーと端末を開きます。保存先はブラウザー内の `/home/user/workspace` です。保存が終わったらステータスバーの **Debian → Stop** を選び、停止を待ってください。同じオリジンとプロファイルで再実行すると保存先に戻ります。別タブで使用中なら先にそのタブで停止します。
 
-デスクトップでは信頼済みのローカルフォルダーを 1 つ開いて実行します。初回に表示された実パスを確認してください。主ボタンの **読み書きで開く**（Open read/write）を選ぶと、Debian から PC の元ファイルを変更・削除できます。書き込みを防ぐには **読み取り専用で開く**（Open read-only）を選びます。キャンセルまたは Esc では起動せず、選択も保存しません。権限はこのコマンドに限定され、従来の **Start Linux** や Dev Container には引き継がれません。ゲストは一時利用です。PC の共有ファイルと権限の選択は残りますが、ゲストの `/work` 以外の変更は消え、ツールは再インストールが必要です。環境を保存するには、インストール前に **Start Linux (Choose Options)** で永続化を選びます。**Open in Debian** は既存の永続ディスクを使いません。終了するには端末で `sudo poweroff` を実行します。**Stopped** の後に **Forget Debian Folder Permission** を実行すると次回は再確認します。ディスクや共有ファイルは削除されません。
+デスクトップでは信頼済みのローカルフォルダーを 1 つ開いて実行します。初回に表示された実パスを確認してください。主ボタンの **読み書きで開く**（Open read/write）を選ぶと、Debian から PC の元ファイルを変更・削除できます。書き込みを防ぐには **読み取り専用で開く**（Open read-only）を選びます。キャンセルまたは Esc では起動せず、選択も保存しません。権限はこのコマンドに限定され、従来の **Start Linux** や Dev Container には引き継がれません。ゲストは一時利用です。PC の共有ファイルと権限の選択は残りますが、ゲストの `/work` 以外の変更は消え、ツールは再インストールが必要です。環境を保存するには、インストール前に **Debian Launch Options → Choose Options** で永続化を選びます。**Open in Debian** は既存の永続ディスクを使いません。終了するには端末で `sudo poweroff` を実行します。**Stopped** の後に **Forget Debian Folder Permission** を実行すると次回は再確認します。ディスクや共有ファイルは削除されません。
 
 **Debian** メニューからログを表示できます。接続済みの端末がある場合は同じ端末を表示します。別の起動方法に切り替える前に停止してください。Dev Container はデスクトップでメニューから明示的に選択したときだけ設定を検証して確認を表示します。
 
@@ -47,23 +49,23 @@ npm ci --ignore-scripts
 npm run package:offline -- ./wasm-linux-containers-offline.vsix
 ```
 
-対象 OS のデスクトップ版 VS Code で「VSIX からのインストール」からこのファイルを選び、**Start Linux** を実行します。通常版と拡張 ID が同じなので、別々にはインストールされず置き換わります。オフライン版の表示名は **Wasm Linux Containers (Offline local build)** です。起動先には Node.js、パッケージキャッシュ、インターネット接続は不要です。必要な同梱ファイルが欠けているかハッシュが不一致なら、ダウンロードに切り替えず起動を中止します。
+対象 OS のデスクトップ版 VS Code で「VSIX からのインストール」からこのファイルを選び、**Open in Debian** を実行します。通常版と拡張 ID が同じなので、別々にはインストールされず置き換わります。オフライン版の表示名は **Wasm Linux Containers (Offline local build)** です。起動先には Node.js、パッケージキャッシュ、インターネット接続は不要です。必要な同梱ファイルが欠けているかハッシュが不一致なら、ダウンロードに切り替えず起動を中止します。
 
 読み取り専用のファイル共有、起動オプションの永続化、設定済みのループバック転送は使えます。オフライン版ではゲストの外部ネットワークを無効にするため、apt 等による依存の取得や **Start Linux with Docker** は利用できません。Docker Engine、コンテナイメージ、開発ツールチェーンは同梱されません。オンライン版に戻すには[ブラウザ同梱版 VSIX](../web/README.md#package-the-browser-workspace-as-a-vsix)を再インストールしてください。
 
 ## Docker を使う
 
-コマンドパレットで **Wasm Linux Containers: Start Linux with Docker** を実行します。事前に起動しているゲストがあれば `sudo poweroff` で終了してください。
+コマンドパレットで **Debian Launch Options → Start Linux with Docker** を実行します。事前に起動しているゲストがあれば `sudo poweroff` で終了してください。
 
 - このコマンドを選ぶと、Debian ゲストの標準セットアップが公式 Debian パッケージから Docker Engine を導入し、ゲスト内の Unix ソケットに応答することを確認します。初回に Debian の取得先へ通信し、インストールに数分かかる場合があります。通常の **Start Linux** はこのセットアップを実行しません。
 - `Docker ready: server …` が出たら、同じゲスト端末で `docker version` などを使えます。コンテナイメージの取得・実行は自動では行いません。Docker Desktop やホスト側の Docker は変更しません。
 - `/work` は読み取り専用。ゲストのデータはフォルダーごとの永続ディスクに保存され、次回の起動で再利用されます。Docker モードはメモリ最低 2 GiB、初回インストール時はゲストディスクに空き 2 GiB が必要です。容量を超える大きなイメージには向きません。
 - ブラウザ同梱版 VSIX では、同じ同梱 Git を **Start Linux with Docker** の Debian にオフラインでセットアップします。ホストの Git や資格情報は自動では共有しません。リポジトリはゲスト内の `~/` などにクローンしてください。ネイティブ端末のネットワークはブラウザ版の許可リスト付き中継とは別です。通常の **Start Linux** にはこのセットアップはありません。
-- DNS・パッケージ取得・エンジン起動に失敗しても Debian 端末は使えます。端末の理由を確認し、許可されたネットワークに切り替えるなどしてから `sudo poweroff`、再度 **Start Linux with Docker** を実行してください。Docker API のポートは追加・公開しません。Compose・Buildx・Dev Containers 連携は対象外です。
+- DNS・パッケージ取得・エンジン起動に失敗しても Debian 端末は使えます。端末の理由を確認し、許可されたネットワークに切り替えるなどしてから `sudo poweroff`、再度 **Debian Launch Options → Start Linux with Docker** を実行してください。Docker API のポートは追加・公開しません。Compose・Buildx・Dev Containers 連携は対象外です。
 
 ## 自分のプロジェクトを Dev Container で開く
 
-ブラウザ同梱版 VSIX を入れたデスクトップ VS Code で、信頼できるローカルフォルダーを一つ開き、**Wasm Linux Containers: Start Linux with Dev Container** を実行します。起動確認では実行するイメージと共有先を確かめ、まず読み取り専用を選びます。コンテナから依存関係のインストールや編集が必要なら、読み書きを選んだ場合だけホストの作業コピーに変更が反映されます。秘密情報を含むフォルダーは共有しないでください。
+ブラウザ同梱版 VSIX を入れたデスクトップ VS Code で、信頼できるローカルフォルダーを一つ開き、**Debian Launch Options → Start Linux with Dev Container** を実行します。起動確認では実行するイメージと共有先を確かめ、まず読み取り専用を選びます。コンテナから依存関係のインストールや編集が必要なら、読み書きを選んだ場合だけホストの作業コピーに変更が反映されます。秘密情報を含むフォルダーは共有しないでください。
 
 設定はルートの `.devcontainer/devcontainer.json` の `image`、`workspaceFolder`（既定 `/work`）、`remoteUser`（UID/GID は 1000）、`forwardPorts`（省略または1ポート）、`name` に限ります。Linux ARM64 イメージのみで、Dockerfile、Compose、Features、ライフサイクルコマンドや資格情報の自動引き継ぎはありません。通常の Dev Containers 拡張のリモートホスト機能ではありません。
 
@@ -128,7 +130,7 @@ npm run probe -- --manual
 ### VS Code から接続する
 
 1. ホストで `ssh-keygen -t ed25519 -f ~/.ssh/wlc_ed25519` を実行し専用鍵を作ります。既存の鍵がある場合はその公開鍵を使います。ユーザー設定の wasmLinuxContainers.forwards に `18222:2222` を追加します。
-2. **Start Linux** で読み取り専用・一時利用の Debian を起動し、ゲストで `bash /work/fixtures/ssh.sh manual` を実行します。ホストの wlc_ed25519.pub の内容を貼り付けます。最後に表示されるホスト鍵の SHA256 指紋を控え、端末を開いたままにします。
+2. **Debian Launch Options → 一時利用・読み取り専用 (Start Linux)** で読み取り専用・一時利用の Debian を起動し、ゲストで `bash /work/fixtures/ssh.sh manual` を実行します。ホストの wlc_ed25519.pub の内容を貼り付けます。最後に表示されるホスト鍵の SHA256 指紋を控え、端末を開いたままにします。
 3. ホストの SSH 設定に以下を追加し、別ウィンドウで Remote - SSH から wlc に接続します。初回は指紋が一致することを確認します。
 
 ```sshconfig
@@ -176,7 +178,7 @@ Server のバージョンと docker-ok を確認し、nginx の起動後にホ�
 
 v0.0.8 の統合 VSIX を使います。拡張ホストに OPFS と Web Locks が必要です。ブラウザが拒否した場合、ストレージの設定を変更する前に管理ポリシーを確認してください。認証や TLS 検証を無効化しないでください。
 
-1. 信頼したワークスペースで **Open Debian Folder** を実行します。仮想フォルダー `wlc:/` は端末の `/home/user/workspace` です。初回のフォルダー追加で端末が閉じた場合は **Start Linux** を実行し、Explorer を更新します。ファイルは 4 MiB までです。シンボリックリンクの操作を拒否します。最近開いた最大 32 ディレクトリを 2.5 秒間隔で調べ、Git 管理領域と node_modules を除きます。端末と保存が競合したら編集内容を別名で保存し、再読込して比較します。同時に実行される端末の書き込みに対する排他ロックはありません。
+1. 信頼したワークスペースで **Open in Debian** を実行します。仮想フォルダー `wlc:/` は端末の `/home/user/workspace` です。初回のフォルダー追加で端末が閉じた場合は **Start Linux** を実行し、Explorer を更新します。ファイルは 4 MiB までです。シンボリックリンクの操作を拒否します。最近開いた最大 32 ディレクトリを 2.5 秒間隔で調べ、Git 管理領域と node_modules を除きます。端末と保存が競合したら編集内容を別名で保存し、再読込して比較します。同時に実行される端末の書き込みに対する排他ロックはありません。
 2. **Import Public GitHub Snapshot** に owner/repo、ブランチ、新規フォルダー名を入力します。履歴を持たないローカル Git リポジトリを作ります。上限は 2,000 ファイル、合計 32 MiB です。LFS、サブモジュール、リンクは未対応です。API の制限や取得中断で一部のファイルが残った場合は新しいフォルダーで再試行します。端末で git status、git diff、git add、git commit を実行してください。コミットにはローカルの作成者情報が必要です。
 3. **Publish Committed Snapshot Changes** はローカル HEAD と取り込み時のツリーを比較します。対象、変更ファイル、削除、モードを確認し、公開リポジトリへの書き込みに同意した場合だけ GitHub 認証を行います。API で 1 コミットを作成し、基点 SHA が一致する場合だけブランチを更新します。競合や応答途絶時は先方の履歴を確認し、別フォルダーに再取得して統合してください。既存の Git リモートは変更しません。実リモート更新は未検証です。
 4. 既存の Vite プロジェクトで **Restore Guest npm Dependencies** を実行します。信頼確認後に registry.npmjs.org から固定した ARM64 Node 24.22.3 と npm 11.19.1、lockfile v2/v3 の SHA-512 付き tgz を取得し、ゲスト内の一時キャッシュで npm ci --offline を実行します。既存の node_modules は置換されます。最大 1,000 パッケージ、合計 192 MiB です。私設レジストリ、外部取得が必要なインストールスクリプトは対象外です。再起動後は再取得してください。
@@ -194,7 +196,7 @@ probe its own local server. Check health with `ps` before running SQL.
 
 ## Debian で .NET 10 を試す（未公開の Web 拡張）
 
-信頼できるプロジェクトだけを **Open Debian Folder** で開き、コマンドパレットから **Manage Guest .NET** を実行します。MSBuild、テスト、補完、デバッグはプロジェクトのコードをゲスト権限で実行できます。ゲスト内の他のプロジェクトから秘密情報を隔離する仕組みはありません。機密情報を含まない専用プロファイルを使ってください。
+信頼できるプロジェクトだけを **Open in Debian** で開き、コマンドパレットから **Manage Guest .NET** を実行します。MSBuild、テスト、補完、デバッグはプロジェクトのコードをゲスト権限で実行できます。ゲスト内の他のプロジェクトから秘密情報を隔離する仕組みはありません。機密情報を含まない専用プロファイルを使ってください。
 
 1. **info** で導入状況を確認します。SDK がなければ ARM64 用の **Import ICU**、次に **Import SDK** を使います。**Download SDK** は Microsoft への直接接続が必要です。失敗時は下記の公式配布物をファイルで選びます。展開時はゲストとブラウザの両方に 950 MiB 以上の空きが必要です。ICU がなければ起動が中断します。OpenSSL の不足は Debian の libssl3t64 を確認してください。
 2. **Select project** で解決の基点となるプロジェクトまたはソリューションを選びます。SDK 選択はそのディレクトリからの .NET の規則に従います。global.json は変更しません。直接記載された TargetFrameworks は選択できます。インポートで決まる値の列挙には未対応です。

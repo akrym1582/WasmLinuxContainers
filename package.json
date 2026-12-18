@@ -91,6 +91,11 @@
         "command": "wasmLinuxContainers.openInDebian"
       },
       {
+        "title": "Debian Launch Options…",
+        "category": "Wasm Linux Containers",
+        "command": "wasmLinuxContainers.launchOptions"
+      },
+      {
         "title": "Forget Debian Folder Permission",
         "category": "Wasm Linux Containers",
         "command": "wasmLinuxContainers.forgetPermission"
@@ -164,6 +169,26 @@
           "description": "127.0.0.1 の転送。例 18081:8080"
         }
       }
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "wasmLinuxContainers.start",
+          "when": "false"
+        },
+        {
+          "command": "wasmLinuxContainers.startWithOptions",
+          "when": "false"
+        },
+        {
+          "command": "wasmLinuxContainers.startDocker",
+          "when": "false"
+        },
+        {
+          "command": "wasmLinuxContainers.startDevContainer",
+          "when": "false"
+        }
+      ]
     }
   }
 }
