@@ -74,6 +74,7 @@ root = Path(__file__).resolve().parent.parent
 required_commands = {
     "wasmLinuxContainers.dotnet",
     "wasmLinuxContainers.debugGuest",
+    "wasmLinuxContainers.openInDebian",
     "wasmLinuxContainers.start",
     "wasmLinuxContainers.startDocker",
     "wasmLinuxContainers.startDevContainer",

@@ -101,7 +101,7 @@ export function activate(context: v.ExtensionContext) {
               modal: true,
               detail:
                 JSON.stringify(root) +
-                "\nAllowing writes lets Debian change or delete files on this PC. Forget the choice from the Debian status menu. Guest disk storage is separate.",
+                "\nAllowing writes lets Debian change or delete files on this PC. Forget this choice from the Debian status menu.\nBoth choices use the separate persistent 4 GiB guest disk for this folder. Run sudo poweroff before closing. An interrupted shutdown can leave the disk locked.",
             },
             "Open read-only",
             "Allow writes",
@@ -263,7 +263,7 @@ export function activate(context: v.ExtensionContext) {
               docker,
               log,
               () => {
-                if (state.terminal === term) status("Connected");
+                if (state.terminal === term) status("Terminal started");
               },
             )
           : undefined;
@@ -282,7 +282,8 @@ export function activate(context: v.ExtensionContext) {
       if (!pty)
         void term.processId.then(
           (pid) => {
-            if (state.terminal === term) status(pid ? "Connected" : "Failed");
+            if (state.terminal === term)
+              status(pid ? "Terminal started" : "Failed");
           },
           () => {
             if (state.terminal === term) status("Failed");

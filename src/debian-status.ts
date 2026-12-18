@@ -1,7 +1,12 @@
 import * as v from "vscode";
 
 export type Phase =
-  "Starting" | "Connected" | "Stopping" | "Stopped" | "Failed";
+  | "Starting"
+  | "Terminal started"
+  | "Connected"
+  | "Stopping"
+  | "Stopped"
+  | "Failed";
 export function debianStatus(context: v.ExtensionContext, desktop: boolean) {
   const item = v.window.createStatusBarItem(v.StatusBarAlignment.Left, 30);
   item.name = "Debian session";
@@ -34,7 +39,7 @@ export function debianStatus(context: v.ExtensionContext, desktop: boolean) {
         ? "warning"
         : phase === "Stopped"
           ? "circle-outline"
-          : phase === "Connected"
+          : phase === "Connected" || phase === "Terminal started"
             ? "terminal"
             : "sync~spin";
     item.text = "$(" + icon + ") Debian: " + phase;

@@ -19,10 +19,22 @@ async function host(page) {
     const commands = {};
     window.errors = [];
     window.closedCount = 0;
+    const records = new Map();
+    window.created = 0;
     const vscode = {
+      env: { sessionId: "window-1" },
+      StatusBarAlignment: { Left: 1 },
       workspace: {
         isTrusted: true,
         textDocuments: [],
+        workspaceFolders: [],
+        onDidChangeWorkspaceFolders(fn) {
+          window.changeFolders = fn;
+        },
+        updateWorkspaceFolders(index, count, folder) {
+          this.workspaceFolders.splice(index, count, folder);
+          return true;
+        },
         registerFileSystemProvider(_, fs) {
           window.fs = fs;
         },
@@ -34,12 +46,14 @@ async function host(page) {
       },
       FileSystemError: new Proxy({}, { get: () => (s) => Error(s) }),
       commands: {
+        async executeCommand() {},
         registerCommand(id, fn) {
           commands[id] = fn;
         },
       },
       // The packaged workspace test server already roots URLs at out/browser-web.
       Uri: {
+        parse: () => ({ scheme: "wlc", path: "/" }),
         joinPath: (_root, ...parts) =>
           _root?.scheme === "wlc"
             ? {
@@ -56,9 +70,11 @@ async function host(page) {
         dispose() {}
       },
       window: {
+        createStatusBarItem: () => (window.bar = { show() {} }),
         createOutputChannel: () => ({ appendLine() {} }),
         showErrorMessage: (message) => window.errors.push(message),
         createTerminal({ pty }) {
+          window.created++;
           window.output = "";
           window.pty = pty;
           pty.onDidWrite((s) => (window.output += s));
@@ -78,7 +94,20 @@ async function host(page) {
       if (id !== "vscode") throw Error("Unexpected import " + id);
       return vscode;
     });
-    api.activate({ subscriptions: [] });
+    window.activate = () =>
+      api.activate({
+        subscriptions: [],
+        globalState: {
+          get: (key) => records.get(key),
+          async update(key, value) {
+            if (value === undefined) records.delete(key);
+            else records.set(key, value);
+          },
+        },
+      });
+    window.activate();
+    window.enterDebian = () => commands["wasmLinuxContainers.openInDebian"]();
+    window.records = records;
     window.start = commands["wasmLinuxContainers.start"];
     window.stopGuest = commands["wasmLinuxContainers.stop"];
   }, code);
@@ -193,8 +222,19 @@ test("a silent worker cannot strand startup or Stop", async ({ page }) => {
       }),
     { times: 1 },
   );
-  await page.evaluate(() => window.start());
+  await page.evaluate(async () => {
+    await window.enterDebian();
+    await window.changeFolders();
+    await window.changeFolders();
+    if (
+      window.created !== 1 ||
+      window.records.size ||
+      !window.bar.text.endsWith("Starting")
+    )
+      throw Error("Same-host handoff failed");
+  });
   await page.clock.fastForward(151000);
+  expect(await page.evaluate(() => window.bar.text)).toContain("Failed");
   await page.route("**/vscode-worker.mjs", (route) =>
     route.fulfill({
       contentType: "text/javascript",
@@ -318,7 +358,21 @@ test("Explorer shares binary files and refuses stale writes", async ({
 }) => {
   test.setTimeout(180000);
   await host(page);
-  await page.evaluate(() => window.start());
+  await page.evaluate(async () => {
+    await Promise.all([window.enterDebian(), window.enterDebian()]);
+    if (window.records.size !== 1 || window.created)
+      throw Error("Expected a single handoff");
+    window.activate();
+    await window.enterDebian();
+    await window.enterDebian();
+    if (window.records.size || window.created !== 1)
+      throw Error("Duplicate start");
+  });
+  await page.waitForFunction(
+    () => window.bar.text.endsWith("Connected"),
+    null,
+    { timeout: 90000 },
+  );
   await page.waitForFunction(() => window.output.includes("$ "), null, {
     timeout: 90000,
   });

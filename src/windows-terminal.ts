@@ -20,7 +20,7 @@ export class WindowsTerminal implements v.Pseudoterminal {
     private readonly env: NodeJS.ProcessEnv,
     private readonly docker: boolean,
     private readonly log: v.OutputChannel,
-    private readonly connected?: () => void,
+    private readonly started?: () => void,
   ) {}
 
   open(size: v.TerminalDimensions | undefined) {
@@ -39,7 +39,7 @@ export class WindowsTerminal implements v.Pseudoterminal {
       });
       this.child = child;
       child.once("spawn", () => {
-        this.connected?.();
+        this.started?.();
         this.log.appendLine("Windows: Debian PID " + child.pid);
       });
       child.once("error", (error) => this.fail(error));

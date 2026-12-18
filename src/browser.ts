@@ -481,10 +481,11 @@ export function activate(context: v.ExtensionContext) {
     if (!hasRoot()) {
       const count = v.workspace.workspaceFolders?.length ?? 0;
       if (!count) {
-        // Adding the first folder replaces this extension host.
+        // Adding the first folder may replace this extension host.
         autoStart = false;
         await active?.close();
         await context.globalState.update(pending, Date.now() + 90000);
+        if (ticket === generation) autoStart = true;
       }
       if (
         ticket !== generation ||
@@ -514,15 +515,20 @@ export function activate(context: v.ExtensionContext) {
         opening = undefined;
       }));
   }
-  const expires = context.globalState.get<number>(pending);
-  if (expires)
-    void once(async () => {
-      const ticket = generation;
-      await context.globalState.update(pending, undefined);
-      if (expires > Date.now() && hasRoot() && v.workspace.isTrusted)
-        await connect(ticket);
-    });
+  // Some web workbenches keep this host and fire a folder change instead.
+  async function resume() {
+    const expires = context.globalState.get<number>(pending);
+    if (!expires || !hasRoot()) return;
+    const ticket = generation;
+    await context.globalState.update(pending, undefined);
+    if (expires > Date.now() && v.workspace.isTrusted) await connect(ticket);
+  }
+  if (hasRoot() && context.globalState.get(pending)) void once(resume);
   context.subscriptions.push(
+    v.workspace.onDidChangeWorkspaceFolders(async () => {
+      await opening;
+      await once(resume);
+    }),
     v.commands.registerCommand("wasmLinuxContainers.openInDebian", () =>
       once(() => open(generation)),
     ),

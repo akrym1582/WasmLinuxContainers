@@ -1,9 +1,16 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  rename,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
-import { reserve } from "../out/storage.js";
+import { permissionKey, reserve } from "../out/storage.js";
 
 async function workspace(t: TestContext) {
   const root = await mkdtemp(join(tmpdir(), "wlc-test-"));
@@ -57,4 +64,15 @@ test("the disk store cannot reside in the shared workspace", async (t) => {
     reserve(join(folder, "store"), folder),
     /storage inside share/,
   );
+});
+
+test("access follows only the exact folder identity, not a reused pathname", async (t) => {
+  const { root, folder } = await workspace(t);
+  const key = await permissionKey(folder, folder);
+  await writeFile(join(folder, "test"), "content");
+  assert.equal(await permissionKey(folder, folder), key);
+  await rename(folder, join(root, "old"));
+  await mkdir(folder);
+  assert.notEqual(await permissionKey(folder, folder), key);
+  await assert.rejects(permissionKey(folder, root));
 });

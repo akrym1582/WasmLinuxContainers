@@ -6,8 +6,11 @@ WebAssembly で Debian 13 ARM64 を起動します。WSL、Hyper-V、Docker Desk
 
 ## 最初の操作
 
-- **デスクトップ**ではローカルフォルダーを開き、コマンドパレットから **Wasm Linux Containers: Start Linux** を実行します。別のブラウザー画面で作業する場合は **Open Browser Workspace** を選びます。
-- **[vscode.dev](https://vscode.dev/)** では Chromium で拡張機能をインストールし、**Open Debian Folder** を実行します。Explorer と端末はブラウザー内のファイルを共有します。サイトデータを消す前に重要なファイルを退避してください。
+開発版ではコマンドパレットから **Wasm Linux Containers: Open in Debian** を実行します。公開版 v0.0.9 では従来の **Start Linux** と **Open Debian Folder** を使えます。
+
+- **デスクトップ**では信頼できるローカルフォルダーを 1 つ開きます。初回にパスを確認して **Open read-only**（既定）か **Allow writes** を選び、統合端末で `cd /work` を実行します。書き込みや削除は PC に直接反映されます。権限を変えるときは `sudo poweroff` で **Stopped** になるまで待って **Forget Debian Folder Permission** を実行します。別に保存される 4 GiB のゲストディスクは残ります。
+- **[vscode.dev](https://vscode.dev/)** では Chromium を使います。Explorer と端末はブラウザー内の `~/workspace` を共有します。PC のフォルダーは共有もコピーもしません。タブを閉じる前に保存して **Stop** を選び、サイトデータの消去前にバックアップしてください。
+- **再開**は同じフォルダー、または同じブラウザープロファイルとオリジンで **Open in Debian** を実行します。起動済みならその端末に戻ります。ステータスバーの **Debian** から再接続・停止・ログ表示を選べます。デスクトップの **Terminal started** は端末プロセスとの接続を示します。プロンプトを待って入力してください。異常終了時にはディスクがロックされたままになることがあります。対応する Dev Container は停止後に同じメニューで **Start Linux with Dev Container** を選びます。外部ブラウザーを使う場合は従来の **Open Browser Workspace** も利用できます。
 - **.NET 10** を使う場合は、**Manage Guest .NET** があるビルドで [C# の手順](#browser-members)に進みます。
 
 | 起点                                     | 対応状況         | 作業する場所                                                                     |
