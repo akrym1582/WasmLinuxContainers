@@ -115,24 +115,32 @@ export function activate(context: v.ExtensionContext) {
         const saved = context.globalState.get<unknown>(grant);
         if (typeof saved === "boolean") write = saved;
         else {
+          const readWrite = japanese ? "読み書きで開く" : "Open read/write";
+          const readOnly = japanese ? "読み取り専用で開く" : "Open read-only";
           const choice = await v.window.showWarningMessage(
-            "Remember how Debian can access /work?",
+            japanese
+              ? "Debian の /work で共有するフォルダーのアクセス権を選んでください。"
+              : "How should Debian access this folder at /work?",
             {
               modal: true,
               detail:
                 JSON.stringify(root) +
-                "\nAllowing writes lets Debian change or delete files on this PC. Forget this choice from the Debian status menu.\nThe guest is temporary. Files in /work stay on your PC. To keep installed tools between sessions, use Start Linux (Choose Options) and select persistent storage.",
+                (japanese
+                  ? "\n読み書きで開くと、Debian からこの PC の元ファイルを変更・削除できます。選択はフォルダーごとに保存され、Debian メニューから取り消せます。\nゲストは一時利用です。ツールを残すには Start Linux (Choose Options) で永続化を選んでください。"
+                  : "\nOpening read/write lets Debian change or delete the original files on this PC. Your choice is remembered for this folder. Forget it from the Debian menu.\nThe guest is temporary. To keep installed tools, select persistent storage in Start Linux (Choose Options)."),
             },
-            "Open read-only",
-            "Allow writes",
+            readWrite,
+            readOnly,
           );
-          if (!choice || cancelled) return;
+          if (cancelled || (choice !== readWrite && choice !== readOnly))
+            return;
           if (
             folder() !== original ||
             (await permissionKey(original, root)) !== grant
           )
             throw Error("changed");
-          write = choice === "Allow writes";
+          if (cancelled) return;
+          write = choice === readWrite;
           await context.globalState.update(grant, write);
         }
       }

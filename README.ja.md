@@ -8,7 +8,7 @@ WebAssembly で Debian 13 ARM64 を起動します。WSL、Hyper-V、Docker Desk
 
 v0.0.10 ではコマンドパレットから **Wasm Linux Containers: Open in Debian** を実行できます。従来の **Start Linux** と **Open Debian Folder** も引き続き使えます。
 
-- **デスクトップ**では信頼できるローカルフォルダーを 1 つ開きます。初回にパスを確認して **Open read-only**（既定）か **Allow writes** を選び、統合端末で `cd /work` を実行します。書き込みや削除は PC に直接反映されます。権限を変えるときは `sudo poweroff` で **Stopped** になるまで待って **Forget Debian Folder Permission** を実行します。ゲストは一時利用です。PC の共有ファイルと権限の選択は残りますが、ゲストの `/work` 以外の変更は消え、ツールは再インストールが必要です。環境を保存するには、インストール前に **Start Linux (Choose Options)** で永続化を選びます。**Open in Debian** は既存の永続ディスクを使いません。
+- **デスクトップ**では信頼できるローカルフォルダーを 1 つ開きます。初回にパスを確認します。主ボタンの **読み書きで開く** を選ぶと、Debian から PC の元ファイルを変更・削除できます。書き込みを防ぐには **読み取り専用で開く** を選びます。キャンセルまたは Esc では起動せず、選択も保存しません。起動後は統合端末で `cd /work` を実行します。権限を変えるときは `sudo poweroff` で **Stopped** になるまで待って **Forget Debian Folder Permission** を実行します。ゲストは一時利用です。PC の共有ファイルと権限の選択は残りますが、ゲストの `/work` 以外の変更は消え、ツールは再インストールが必要です。環境を保存するには、インストール前に **Start Linux (Choose Options)** で永続化を選びます。**Open in Debian** は既存の永続ディスクを使いません。
 - **[vscode.dev](https://vscode.dev/)** では Chromium を使います。Explorer と端末はブラウザー内の `~/workspace` を共有します。PC のフォルダーは共有もコピーもしません。タブを閉じる前に保存して **Stop** を選び、サイトデータの消去前にバックアップしてください。
 - **再開**は同じフォルダー、または同じブラウザープロファイルとオリジンで **Open in Debian** を実行します。起動済みならその端末に戻ります。ステータスバーの **Debian** から再接続・停止・ログ表示を選べます。デスクトップの **Terminal started** は端末プロセスとの接続を示します。プロンプトを待って入力してください。対応する Dev Container は停止後に同じメニューで **Start Linux with Dev Container** を選びます。外部ブラウザーを使う場合は従来の **Open Browser Workspace** も利用できます。
 - **.NET 10** を使う場合は、**Manage Guest .NET** があるビルドで [C# の手順](#browser-members)に進みます。
