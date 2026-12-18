@@ -107,7 +107,7 @@ export function activate(context: v.ExtensionContext) {
       const list = projectMode ? [] : ports(config.get("forwards", []));
       for (const pair of list) await checkPort(pair);
       let write = false;
-      let persistent = docker || mode === "open";
+      let persistent = docker;
       let grant: string | undefined;
       if (mode === "open") {
         stage = "Cannot verify the trusted /work folder.";
@@ -121,7 +121,7 @@ export function activate(context: v.ExtensionContext) {
               modal: true,
               detail:
                 JSON.stringify(root) +
-                "\nAllowing writes lets Debian change or delete files on this PC. Forget this choice from the Debian status menu.\nBoth choices use the separate persistent 4 GiB guest disk for this folder. Run sudo poweroff before closing. An interrupted shutdown can leave the disk locked.",
+                "\nAllowing writes lets Debian change or delete files on this PC. Forget this choice from the Debian status menu.\nThe guest is temporary. Files in /work stay on your PC. To keep installed tools between sessions, use Start Linux (Choose Options) and select persistent storage.",
             },
             "Open read-only",
             "Allow writes",
@@ -271,7 +271,13 @@ export function activate(context: v.ExtensionContext) {
         ? "Debian ARM64 · Dev Container"
         : docker
           ? "Debian ARM64 · Docker"
-          : "Debian ARM64 · " + (write ? "読み書き" : "読み取り専用");
+          : "Debian ARM64 · " +
+            (mode === "open"
+              ? japanese
+                ? "一時利用 · "
+                : "Temporary · "
+              : "") +
+            (write ? "読み書き" : "読み取り専用");
       const cwd = lease?.dir ?? context.extensionPath;
       const pty =
         bundled && process.platform === "win32"
@@ -347,7 +353,7 @@ export function activate(context: v.ExtensionContext) {
       context.subscriptions.push(close);
       log.appendLine("端末を作成。Debian のプロンプトを確認してください");
       term.show();
-      if (mode === "open")
+      if (mode === "options" && persistent)
         void v.window.showInformationMessage(
           japanese
             ? "ウィンドウを閉じる・再読み込みする前に Debian で sudo poweroff を実行し、Stopped を待ってください。中断するとディスクがロックされます。"

@@ -43,6 +43,9 @@ test("desktop command gates writes, cancels, reconnects and forgets access witho
     window: {
       createOutputChannel: () => ({ appendLine() {} }),
       createStatusBarItem: () => bar,
+      showQuickPick(items) {
+        return items.find((item) => item.startsWith("永続")) ?? items[0];
+      },
       showErrorMessage(_, options) {
         errors.push(options);
       },
@@ -113,8 +116,7 @@ test("desktop command gates writes, cancels, reconnects and forgets access witho
   assert.equal(terms.length, 1);
   assert.match(bar.text, /Terminal started/);
   assert.ok(terms[0].shellArgs.includes(root + ":/work"));
-  const disk = join(terms[0].cwd, "data.img");
-  await writeFile(disk, "sentinel");
+  assert.ok(!terms[0].shellArgs.includes("--data"));
   await onClose(terms[0]);
   vscode.workspace.isTrusted = false;
   await commands.openInDebian();
@@ -130,16 +132,28 @@ test("desktop command gates writes, cancels, reconnects and forgets access witho
   await commands.openInDebian();
   assert.equal(requests, 3);
   assert.ok(terms[2].shellArgs.includes(root + ":/work:ro"));
-  assert.ok(terms[2].shellArgs.includes(disk));
-  assert.equal(await readFile(disk, "utf8"), "sentinel");
-  assert.match(notices.at(-1), /sudo poweroff/);
-  terms[2].exitStatus = undefined;
+  assert.ok(!terms[2].shellArgs.includes("--data"));
   await onClose(terms[2]);
-  await commands.openInDebian();
-  assert.equal(terms.length, 3);
+  await commands.startWithOptions();
+  const disk = join(terms[3].cwd, "data.img");
+  assert.ok(terms[3].shellArgs.includes(disk));
+  await writeFile(disk, "sentinel");
+  assert.match(notices.at(-1), /sudo poweroff/);
+  terms[3].exitStatus = undefined;
+  await onClose(terms[3]);
+  await commands.startWithOptions();
+  assert.equal(terms.length, 4);
   assert.match(bar.text, /Failed/);
   assert.equal(errors.at(-1).modal, true);
-  assert.ok(errors.at(-1).detail.includes(terms[2].cwd));
+  assert.ok(errors.at(-1).detail.includes(terms[3].cwd));
   assert.match(errors.at(-1).detail, /Never delete data.img/);
+  await commands.openInDebian();
+  assert.equal(terms.length, 5);
+  assert.ok(!terms[4].shellArgs.includes("--data"));
+  assert.ok(terms[4].shellArgs.includes(root + ":/work:ro"));
+  await onClose(terms[4]);
+  await commands.startWithOptions();
+  assert.equal(terms.length, 5);
+  assert.match(bar.text, /Failed/);
   assert.equal(await readFile(disk, "utf8"), "sentinel");
 });
