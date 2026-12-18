@@ -1,3 +1,4 @@
+import { debianStatus } from "./debian-status";
 import * as v from "vscode";
 import { realpath } from "node:fs/promises";
 import { availableParallelism } from "node:os";
@@ -10,7 +11,12 @@ import {
   resources,
   runtime,
 } from "./launch";
-import { reserve, storageOutsideShare } from "./storage";
+import {
+  DiskBusy,
+  permissionKey,
+  reserve,
+  storageOutsideShare,
+} from "./storage";
 import { dockerLaunchArgs } from "./docker";
 import { WindowsTerminal } from "./windows-terminal";
 import { combinedDistro, offlineAssets } from "./offline";
@@ -19,6 +25,8 @@ export function activate(context: v.ExtensionContext) {
   const key = "wasmLinuxContainers";
   const log = v.window.createOutputChannel("Wasm Linux Containers");
   const state = new Session();
+  const status = debianStatus(context, true);
+  let cancelled = false;
   let windowsTerminal: WindowsTerminal | undefined;
   const register = (id: string, fn: () => unknown) =>
     v.commands.registerCommand(key + "." + id, fn);
@@ -35,7 +43,24 @@ export function activate(context: v.ExtensionContext) {
     return roots[0].uri.fsPath;
   };
 
-  async function start(mode: "default" | "options" | "docker" | "project") {
+  const japanese = v.env.language === "ja";
+  function locked(dir: string) {
+    const message = japanese
+      ? "Debian のディスクがロックされています。"
+      : "The Debian disk is locked.";
+    log.appendLine(message);
+    const help = japanese
+      ? "使用中の端末があれば sudo poweroff で停止してください。所有者が不明ならロックを残し、Start Linux で一時利用してください。全ウィンドウと該当プロセスの終了を確認し、data.img をバックアップした場合に限り、下記の空の active.lock ディレクトリだけを手動で取り除けます。data.img は削除しないでください。"
+      : "If another terminal owns this disk, run sudo poweroff there. If unsure, keep the lock and use Start Linux temporarily. Only after verifying all windows and guest processes have exited and backing up data.img, manually remove just the empty active.lock directory here. Never delete data.img.";
+    void v.window.showErrorMessage(message, {
+      modal: true,
+      detail: help + "\n\n" + dir,
+    });
+  }
+
+  async function start(
+    mode: "open" | "default" | "options" | "docker" | "project",
+  ) {
     const projectMode = mode === "project";
     const docker = mode === "docker" || projectMode;
     if (!state.begin()) {
@@ -46,6 +71,9 @@ export function activate(context: v.ExtensionContext) {
         );
       return;
     }
+    cancelled = false;
+    status("Starting");
+    let failed = false;
     let stage = "信頼済みのローカルフォルダーを1つ開いてください";
     let lease: Awaited<ReturnType<typeof reserve>> | undefined;
     try {
@@ -80,6 +108,34 @@ export function activate(context: v.ExtensionContext) {
       for (const pair of list) await checkPort(pair);
       let write = false;
       let persistent = docker;
+      let grant: string | undefined;
+      if (mode === "open") {
+        stage = "Cannot verify the trusted /work folder.";
+        grant = await permissionKey(original, root);
+        const saved = context.globalState.get<unknown>(grant);
+        if (typeof saved === "boolean") write = saved;
+        else {
+          const choice = await v.window.showWarningMessage(
+            "Remember how Debian can access /work?",
+            {
+              modal: true,
+              detail:
+                JSON.stringify(root) +
+                "\nAllowing writes lets Debian change or delete files on this PC. Forget this choice from the Debian status menu.\nThe guest is temporary. Files in /work stay on your PC. To keep installed tools between sessions, use Start Linux (Choose Options) and select persistent storage.",
+            },
+            "Open read-only",
+            "Allow writes",
+          );
+          if (!choice || cancelled) return;
+          if (
+            folder() !== original ||
+            (await permissionKey(original, root)) !== grant
+          )
+            throw Error("changed");
+          write = choice === "Allow writes";
+          await context.globalState.update(grant, write);
+        }
+      }
       let project: { config: string; write: boolean } | undefined;
       if (projectMode) {
         stage = "Dev Container: ワークスペース設定を確認できませんでした";
@@ -182,9 +238,15 @@ export function activate(context: v.ExtensionContext) {
       }
       stage =
         "共有パスまたは保存先を確認してください。永続ディスクが使用中または終了状態不明の場合は再利用できません";
+      if (cancelled) return;
       if (persistent)
         lease = await reserve(context.globalStorageUri.fsPath, root);
-      if (folder() !== original || (await realpath(original)) !== root)
+      if (
+        (await realpath(original)) !== root ||
+        (grant && (await permissionKey(original, root)) !== grant) ||
+        folder() !== original ||
+        cancelled
+      )
         throw Error("changed");
       const args =
         docker && lease
@@ -209,13 +271,29 @@ export function activate(context: v.ExtensionContext) {
         ? "Debian ARM64 · Dev Container"
         : docker
           ? "Debian ARM64 · Docker"
-          : "Debian ARM64 · " + (write ? "読み書き" : "読み取り専用");
+          : "Debian ARM64 · " +
+            (mode === "open"
+              ? japanese
+                ? "一時利用 · "
+                : "Temporary · "
+              : "") +
+            (write ? "読み書き" : "読み取り専用");
       const cwd = lease?.dir ?? context.extensionPath;
       const pty =
         bundled && process.platform === "win32"
-          ? new WindowsTerminal(node.path, args, cwd, bundled.env, docker, log)
+          ? new WindowsTerminal(
+              node.path,
+              args,
+              cwd,
+              bundled.env,
+              docker,
+              log,
+              () => {
+                if (state.terminal === term) status("Terminal started");
+              },
+            )
           : undefined;
-      const term = pty
+      const term: v.Terminal = pty
         ? v.window.createTerminal({ name, pty, isTransient: true })
         : v.window.createTerminal({
             name,
@@ -227,15 +305,26 @@ export function activate(context: v.ExtensionContext) {
           });
       windowsTerminal = pty;
       state.terminal = term;
+      if (!pty)
+        void term.processId.then(
+          (pid) => {
+            if (state.terminal === term)
+              status(pid ? "Terminal started" : "Failed");
+          },
+          () => {
+            if (state.terminal === term) status("Failed");
+          },
+        );
       const close = v.window.onDidCloseTerminal(async (closed) => {
         if (closed !== term) return;
         close.dispose();
         windowsTerminal = undefined;
         state.terminal = undefined;
-        const status = term.exitStatus;
-        log.appendLine("終了 " + (status?.code ?? "不明"));
+        const exit = term.exitStatus;
+        log.appendLine("終了 " + (exit?.code ?? "不明"));
         if (!lease) {
-          if (pty && status?.code)
+          status(exit?.code === 0 ? "Stopped" : "Failed");
+          if (pty && exit?.code)
             void v.window.showErrorMessage(
               "Debian が異常終了しました。Wasm Linux Containers の出力を確認してください。",
             );
@@ -244,26 +333,37 @@ export function activate(context: v.ExtensionContext) {
         if (
           pty
             ? pty.cleanExit
-            : status?.reason === v.TerminalExitReason.Process &&
-              status.code === 0
+            : exit?.reason === v.TerminalExitReason.Process && exit.code === 0
         ) {
           try {
+            state.starting = true;
+            status("Stopping");
             await lease.release();
+            status("Stopped");
+            state.starting = false;
             return;
           } catch {
             log.appendLine("永続ディスクのロック解除に失敗");
           }
         }
-        log.appendLine("永続ディスクのロックを保持");
-        void v.window.showWarningMessage(
-          "終了状態を確認できないため永続ディスクをロックしました。README を確認してください。",
-        );
+        state.starting = false;
+        status("Failed");
+        locked(lease.dir);
       });
       context.subscriptions.push(close);
       log.appendLine("端末を作成。Debian のプロンプトを確認してください");
       term.show();
+      if (mode === "options" && persistent)
+        void v.window.showInformationMessage(
+          japanese
+            ? "ウィンドウを閉じる・再読み込みする前に Debian で sudo poweroff を実行し、Stopped を待ってください。中断するとディスクがロックされます。"
+            : "Before closing or reloading this window, run sudo poweroff in Debian and wait for Stopped. Interrupting the guest can lock its disk.",
+        );
     } catch (error) {
       if (!state.terminal) await lease?.release().catch(() => {});
+      if (cancelled) return;
+      failed = true;
+      if (error instanceof DiskBusy) return locked(error.dir);
       const detail =
         (stage === "オフライン版の同梱ファイルを検証できませんでした" ||
           stage.startsWith("Dev Container:")) &&
@@ -273,11 +373,16 @@ export function activate(context: v.ExtensionContext) {
       log.appendLine(stage + detail);
       void v.window.showErrorMessage(stage + detail);
     } finally {
+      if (!state.terminal) status(failed ? "Failed" : "Stopped");
       state.starting = false;
     }
   }
   async function stop() {
     const term = state.terminal;
+    if (!term && state.starting) {
+      cancelled = true;
+      return;
+    }
     if (!term)
       return v.window.showInformationMessage(
         state.starting
@@ -349,6 +454,22 @@ export function activate(context: v.ExtensionContext) {
     },
     log,
     register("openBrowserWorkspace", openBrowserWorkspace),
+    register("openInDebian", () => start("open")),
+    register("forgetPermission", async () => {
+      if (state.starting || state.terminal)
+        return v.window.showWarningMessage(
+          "Stop Debian first. Existing sessions keep their mount until stopped.",
+        );
+      const original = folder();
+      const root = await realpath(original);
+      await context.globalState.update(
+        await permissionKey(original, root),
+        undefined,
+      );
+      void v.window.showInformationMessage(
+        "Forgot /work permission for " + JSON.stringify(root),
+      );
+    }),
     register("start", () => start("default")),
     register("startWithOptions", () => start("options")),
     register("startDocker", () => start("docker")),

@@ -6,9 +6,14 @@ Run Debian 13 ARM64 with WebAssembly in VS Code. You can use a Linux terminal wi
 
 ## Quick start
 
-- **On desktop**, open a local folder and run **Wasm Linux Containers: Start Linux** from the Command Palette. For a separate browser workspace, use **Open Browser Workspace** on desktop.
-- **In [vscode.dev](https://vscode.dev/)**, install the extension in Chromium and run **Open Debian Folder**. The Explorer and terminal share files in browser storage. Back up important work before clearing site data.
+In this development build, run **Wasm Linux Containers: Open in Debian** from the Command Palette. Released v0.0.9 users can still use **Start Linux** and **Open Debian Folder**.
+
+- **Desktop** — Open one trusted local folder. Check the exact path and choose **Open read-only** (default) or **Allow writes**. In the integrated terminal run `cd /work`. Writes and deletions there affect your PC immediately. To change your choice, run `sudo poweroff`, wait for **Stopped**, then choose **Forget Debian Folder Permission**. The guest is temporary. Your PC files and folder permission survive a restart. Files outside `/work` in Debian are discarded and you need to reinstall guest tools. To keep a guest environment, use **Start Linux (Choose Options)** and choose persistent storage before installing tools. **Open in Debian** leaves existing disks alone.
+- **[vscode.dev](https://vscode.dev/)** — Use Chromium. The Debian folder and terminal share `~/workspace` in browser storage. No PC folder is copied or mounted. Save and choose **Stop** before closing the tab. Back up files before clearing site data.
+- **Resume** — Run **Open in Debian** again in the same desktop folder or browser profile and origin. An existing terminal is brought forward. Click **Debian** in the status bar to reconnect, stop or view logs. On desktop, **Terminal started** means the terminal process is attached. Wait for the shell prompt. For a supported Dev Container, stop first and select **Start Linux with Dev Container** from that menu. **Open Browser Workspace** remains a separate desktop option.
 - **For a .NET 10 project**, see [C# editing and debugging](#browser-members). Check that your build includes **Manage Guest .NET**.
+
+**If using a persistent guest**, before closing or reloading the window, run `sudo poweroff` in the desktop Debian terminal and wait for **Stopped**. VS Code may close without asking. If a lock remains, stop the owning guest. If you cannot identify it, keep the lock and use temporary **Start Linux**. Only after all windows and guest processes have exited and you have backed up `data.img`, remove just the empty `active.lock` directory at the location shown. Never delete the disk image.
 
 | Where you start                    | Support                   | Where you work                                                                   |
 | ---------------------------------- | ------------------------- | -------------------------------------------------------------------------------- |
