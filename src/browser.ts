@@ -1,3 +1,4 @@
+import { debianStatus, type Phase } from "./debian-status";
 import * as v from "vscode";
 
 let active: DebianTerminal | undefined;
@@ -147,6 +148,7 @@ export class DebianTerminal implements v.Pseudoterminal {
   constructor(
     private url: string,
     private log: v.OutputChannel,
+    private status: (phase: Phase) => void,
   ) {}
 
   open(size?: v.TerminalDimensions) {
@@ -191,6 +193,7 @@ export class DebianTerminal implements v.Pseudoterminal {
         }
         if (data.running && !this.stopping) {
           this.running = true;
+          this.status("Connected");
           clearTimeout(this.deadline);
           for (const send of this.queue) send();
           this.queue.clear();
@@ -226,6 +229,7 @@ export class DebianTerminal implements v.Pseudoterminal {
   private beginShutdown() {
     if (this.stopping) return;
     this.stopping = true;
+    if (!this.failed) this.status("Stopping");
     // Allow the normal 4s sync and 8s poweroff windows before forcing cleanup.
     this.watch(
       20_000,
@@ -242,7 +246,10 @@ export class DebianTerminal implements v.Pseudoterminal {
     return this.done;
   }
 
+  private failed = false;
   private fail(error: string) {
+    this.failed = true;
+    this.status("Failed");
     const message = "Debian (Web) — " + error;
     this.log.appendLine(message);
     void v.window.showErrorMessage(message);
@@ -256,6 +263,7 @@ export class DebianTerminal implements v.Pseudoterminal {
     for (const done of this.listeners.values())
       done({ reason: "Guest stopped" });
     this.worker?.terminate();
+    if (!this.failed) this.status("Stopped");
     active = undefined;
     this.closed.fire();
     this.closed.dispose();
@@ -432,12 +440,14 @@ export function activate(context: v.ExtensionContext) {
     "browser-web",
     "vscode-worker.mjs",
   ).toString();
+  const status = debianStatus(context, false);
   let autoStart = true;
   const start = () => {
     if (!v.workspace.isTrusted) throw Error("Open a trusted workspace first.");
     if (!active) {
       autoStart = false;
-      active = new DebianTerminal(url, log);
+      status("Starting");
+      active = new DebianTerminal(url, log, status);
       active.terminal.show();
     }
     return active;
@@ -449,6 +459,74 @@ export function activate(context: v.ExtensionContext) {
       );
     return start();
   });
+  const pending = "openDebian." + v.env.sessionId;
+  const hasRoot = () =>
+    v.workspace.workspaceFolders?.some(
+      ({ uri }) => uri.scheme === "wlc" && uri.path === "/",
+    );
+  let opening: Promise<void> | undefined;
+  let generation = 0;
+  async function connect(ticket: number) {
+    if (active?.closing) await active.closing;
+    if (ticket !== generation) return;
+    if (active) active.terminal.show();
+    else start();
+    await v.commands.executeCommand("workbench.view.explorer");
+    await v.commands.executeCommand(
+      "workbench.files.action.refreshFilesExplorer",
+    );
+  }
+  async function open(ticket: number) {
+    if (!v.workspace.isTrusted) throw Error("Open a trusted workspace first.");
+    if (!hasRoot()) {
+      const count = v.workspace.workspaceFolders?.length ?? 0;
+      if (!count) {
+        // Adding the first folder replaces this extension host.
+        autoStart = false;
+        await active?.close();
+        await context.globalState.update(pending, Date.now() + 90000);
+      }
+      if (
+        ticket !== generation ||
+        !v.workspace.isTrusted ||
+        !v.workspace.updateWorkspaceFolders(count, 0, {
+          uri: v.Uri.parse("wlc:/"),
+          name: "Debian",
+        })
+      ) {
+        await context.globalState.update(pending, undefined);
+        if (ticket === generation)
+          throw Error("Cannot open Debian in this workspace");
+        return;
+      }
+      if (!count) return;
+    }
+    await connect(ticket);
+  }
+  function once(action: () => Promise<void>) {
+    return (opening ??= action()
+      .catch((error) => {
+        if (!active) status("Failed");
+        log.appendLine(String(error));
+        void v.window.showErrorMessage(String(error));
+      })
+      .finally(() => {
+        opening = undefined;
+      }));
+  }
+  const expires = context.globalState.get<number>(pending);
+  if (expires)
+    void once(async () => {
+      const ticket = generation;
+      await context.globalState.update(pending, undefined);
+      if (expires > Date.now() && hasRoot() && v.workspace.isTrusted)
+        await connect(ticket);
+    });
+  context.subscriptions.push(
+    v.commands.registerCommand("wasmLinuxContainers.openInDebian", () =>
+      once(() => open(generation)),
+    ),
+  );
   registerGit(context, fs, start);
   registerDevelopment(context, start, url);
   registerDotnet(context, start, archivePanel);
@@ -482,13 +560,16 @@ export function activate(context: v.ExtensionContext) {
       if (active?.closing) await active.closing;
       if (!v.workspace.isTrusted)
         throw Error("Open a trusted workspace first.");
-      autoStart = false;
-      active ??= new DebianTerminal(url, log);
-      active.terminal.show();
+      if (active) active.terminal.show();
+      else start();
     }),
-    v.commands.registerCommand("wasmLinuxContainers.stop", () =>
-      active?.close(),
-    ),
+    v.commands.registerCommand("wasmLinuxContainers.stop", async () => {
+      generation++;
+      autoStart = false;
+      const done = active?.close();
+      await context.globalState.update(pending, undefined);
+      await done;
+    }),
     v.commands.registerCommand("wasmLinuxContainers.showLog", () => log.show()),
   );
 }

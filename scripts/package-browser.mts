@@ -119,6 +119,7 @@ try {
   for (const command of manifest.contributes.commands) {
     if (
       ![
+        "wasmLinuxContainers.openInDebian",
         "wasmLinuxContainers.start",
         "wasmLinuxContainers.stop",
         "wasmLinuxContainers.showLog",

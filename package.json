@@ -86,6 +86,16 @@
   "contributes": {
     "commands": [
       {
+        "title": "Open in Debian",
+        "category": "Wasm Linux Containers",
+        "command": "wasmLinuxContainers.openInDebian"
+      },
+      {
+        "title": "Forget Debian Folder Permission",
+        "category": "Wasm Linux Containers",
+        "command": "wasmLinuxContainers.forgetPermission"
+      },
+      {
         "title": "Open Browser Workspace",
         "category": "Wasm Linux Containers",
         "command": "wasmLinuxContainers.openBrowserWorkspace"
