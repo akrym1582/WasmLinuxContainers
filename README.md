@@ -6,7 +6,7 @@ Run Debian 13 ARM64 with WebAssembly in VS Code. You can use a Linux terminal wi
 
 ## Quick start
 
-In this development build, run **Wasm Linux Containers: Open in Debian** from the Command Palette. Released v0.0.9 users can still use **Start Linux** and **Open Debian Folder**.
+New in v0.0.10 — Run **Wasm Linux Containers: Open in Debian** from the Command Palette. **Start Linux** and **Open Debian Folder** remain available.
 
 - **Desktop** — Open one trusted local folder. Check the exact path and choose **Open read-only** (default) or **Allow writes**. In the integrated terminal run `cd /work`. Writes and deletions there affect your PC immediately. To change your choice, run `sudo poweroff`, wait for **Stopped**, then choose **Forget Debian Folder Permission**. The guest is temporary. Your PC files and folder permission survive a restart. Files outside `/work` in Debian are discarded and you need to reinstall guest tools. To keep a guest environment, use **Start Linux (Choose Options)** and choose persistent storage before installing tools. **Open in Debian** leaves existing disks alone.
 - **[vscode.dev](https://vscode.dev/)** — Use Chromium. The Debian folder and terminal share `~/workspace` in browser storage. No PC folder is copied or mounted. Save and choose **Stop** before closing the tab. Back up files before clearing site data.
@@ -23,9 +23,9 @@ In this development build, run **Wasm Linux Containers: Open in Debian** from th
 
 ## Install
 
-Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) from the Marketplace in desktop VS Code 1.96 or later or in [vscode.dev](https://vscode.dev/). For manual installation, [download the v0.0.9 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-browser-0.0.9.vsix) and select **Extensions** → **…** → **Install from VSIX…**.
+Install **Wasm Linux Containers** (`ymknr1582.wasm-linux-containers`) from the Marketplace in desktop VS Code 1.96 or later or in [vscode.dev](https://vscode.dev/). For manual installation, [download the v0.0.10 VSIX](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.10/wasm-linux-containers-browser-0.0.10.vsix) and select **Extensions** → **…** → **Install from VSIX…**.
 
-**Corresponding source for v0.0.9** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-debian-sources-0.0.9.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.9/wasm-linux-containers-other-sources-0.0.9.tar.gz) without signing in. Check out [the v0.0.9 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.9) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.9) for the extension and bundled components.
+**Corresponding source for v0.0.10** — Download [Debian, Git and Docker sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.10/wasm-linux-containers-debian-sources-0.0.10.tar.gz) and [kernel, runtime and other sources](https://github.com/akrym1582/WasmLinuxContainers/releases/download/v0.0.10/wasm-linux-containers-other-sources-0.0.10.tar.gz) without signing in. Check out [the v0.0.10 source tag](https://github.com/akrym1582/WasmLinuxContainers/tree/v0.0.10) and follow the [build instructions](https://github.com/akrym1582/WasmLinuxContainers/releases/tag/v0.0.10) for the extension and bundled components.
 
 ### Working in vscode.dev (experimental)
 
@@ -39,7 +39,7 @@ The guest has no host filesystem access, default external relay or general LAN, 
 
 ### Desktop setup
 
-**Bundled Debian in v0.0.9.** Desktop and browser use the same single read-only Debian image in the VSIX. All four desktop launch commands use VS Code’s built-in Node.js by default and verify the image size and SHA-256 locally. They no longer need the external distribution list or a separate Debian download. If the image is missing or damaged, reinstall the extension. Keep existing disks and caches.
+**Bundled Debian in v0.0.10.** Desktop and browser use the same single read-only Debian image in the VSIX. Desktop launch commands use VS Code’s built-in Node.js by default and verify the image size and SHA-256 locally. They no longer need the external distribution list or a separate Debian download. If the image is missing or damaged, reinstall the extension. Keep existing disks and caches.
 
 Desktop disks and browser OPFS storage stay separate. The browser still fetches extension assets, and Docker images and project dependencies may require network access. If Windows **Start Linux** fails, open **Wasm Linux Containers: Show Log** and share only the diagnostic line and exit code. We tested ordinary startup on Windows Server 2025 x64. The reported Windows 11 environment and Windows Docker and Dev Container launches remain unverified. See [verification details](docs/verification.md#desktop-v008).
 
