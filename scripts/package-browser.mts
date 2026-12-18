@@ -120,6 +120,7 @@ try {
     if (
       ![
         "wasmLinuxContainers.openInDebian",
+        "wasmLinuxContainers.launchOptions",
         "wasmLinuxContainers.start",
         "wasmLinuxContainers.stop",
         "wasmLinuxContainers.showLog",
@@ -144,6 +145,15 @@ try {
       category: "Wasm Linux Containers",
       enablement: "isWeb",
     });
+  }
+  const palette = manifest.contributes.menus.commandPalette;
+  palette.push({ command: "wasmLinuxContainers.openFiles", when: "false" });
+  for (const { command, enablement } of manifest.contributes.commands) {
+    if (
+      enablement &&
+      !palette.some((entry: { command: string }) => entry.command === command)
+    )
+      palette.push({ command, when: enablement });
   }
   await writeFile(
     resolve(stage, "package.json"),

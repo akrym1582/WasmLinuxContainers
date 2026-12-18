@@ -455,7 +455,7 @@ export function activate(context: v.ExtensionContext) {
   const fs = new LinuxFiles(() => {
     if (!active && !autoStart)
       throw v.FileSystemError.Unavailable(
-        "Run Start Linux and refresh Explorer",
+        "Run Open in Debian and refresh Explorer",
       );
     return start();
   });

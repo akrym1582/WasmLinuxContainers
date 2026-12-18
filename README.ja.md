@@ -6,14 +6,16 @@ WebAssembly で Debian 13 ARM64 を起動します。WSL、Hyper-V、Docker Desk
 
 ## 最初の操作
 
-v0.0.10 ではコマンドパレットから **Wasm Linux Containers: Open in Debian** を実行できます。従来の **Start Linux** と **Open Debian Folder** も引き続き使えます。
+コマンドパレットで **Wasm Linux Containers: Open in Debian** を実行します。
 
-- **デスクトップ**では信頼できるローカルフォルダーを 1 つ開きます。初回にパスを確認して **Open read-only**（既定）か **Allow writes** を選び、統合端末で `cd /work` を実行します。書き込みや削除は PC に直接反映されます。権限を変えるときは `sudo poweroff` で **Stopped** になるまで待って **Forget Debian Folder Permission** を実行します。ゲストは一時利用です。PC の共有ファイルと権限の選択は残りますが、ゲストの `/work` 以外の変更は消え、ツールは再インストールが必要です。環境を保存するには、インストール前に **Start Linux (Choose Options)** で永続化を選びます。**Open in Debian** は既存の永続ディスクを使いません。
+開発版では、ほかの起動方法をステータスバーの **Debian → 起動オプション…** にまとめました。表示前はコマンドパレットで **Debian Launch Options** を検索してください。メニューを開くだけでは起動しません。従来のショートカットも使えます。公開版 v0.0.10 では従来の起動コマンドが直接表示され、読み取り専用が先に表示されます。
+
+- **デスクトップ**では信頼できるローカルフォルダーを 1 つ開きます。初回にパスを確認します。主ボタンの **読み書きで開く** を選ぶと、Debian から PC の元ファイルを変更・削除できます。書き込みを防ぐには **読み取り専用で開く** を選びます。キャンセルまたは Esc では起動せず、選択も保存しません。起動後は統合端末で `cd /work` を実行します。権限を変えるときは `sudo poweroff` で **Stopped** になるまで待って **Forget Debian Folder Permission** を実行します。ゲストは一時利用です。PC の共有ファイルと権限の選択は残りますが、ゲストの `/work` 以外の変更は消え、ツールは再インストールが必要です。環境を保存するには、インストール前に **起動オプション → Choose Options** で永続化を選びます。**Open in Debian** は既存の永続ディスクを使いません。
 - **[vscode.dev](https://vscode.dev/)** では Chromium を使います。Explorer と端末はブラウザー内の `~/workspace` を共有します。PC のフォルダーは共有もコピーもしません。タブを閉じる前に保存して **Stop** を選び、サイトデータの消去前にバックアップしてください。
-- **再開**は同じフォルダー、または同じブラウザープロファイルとオリジンで **Open in Debian** を実行します。起動済みならその端末に戻ります。ステータスバーの **Debian** から再接続・停止・ログ表示を選べます。デスクトップの **Terminal started** は端末プロセスとの接続を示します。プロンプトを待って入力してください。対応する Dev Container は停止後に同じメニューで **Start Linux with Dev Container** を選びます。外部ブラウザーを使う場合は従来の **Open Browser Workspace** も利用できます。
+- **再開**は同じフォルダー、または同じブラウザープロファイルとオリジンで **Open in Debian** を実行します。起動済みならその端末に戻ります。ステータスバーの **Debian** から再接続・停止・ログ表示を選べます。デスクトップの **Terminal started** は端末プロセスとの接続を示します。プロンプトを待って入力してください。対応する Dev Container は停止後に**Debian → 起動オプション → Start Linux with Dev Container** を選びます。外部ブラウザーを使う場合は従来の **Open Browser Workspace** も利用できます。
 - **.NET 10** を使う場合は、**Manage Guest .NET** があるビルドで [C# の手順](#browser-members)に進みます。
 
-**永続ゲストを使う場合**、ウィンドウを閉じる・再読み込みする前にデスクトップの Debian 端末で `sudo poweroff` を実行し、**Stopped** を待ってください。VS Code は確認なしで終了することがあります。ロックが残ったら使用中のゲストを停止します。所有者が不明ならロックを残して **Start Linux** で一時利用します。全ウィンドウと該当プロセスの終了を確認して `data.img` をバックアップした場合に限り、表示された場所の空の `active.lock` ディレクトリだけを手動で取り除いてください。ディスクイメージは削除しません。
+**永続ゲストを使う場合**、ウィンドウを閉じる・再読み込みする前にデスクトップの Debian 端末で `sudo poweroff` を実行し、**Stopped** を待ってください。VS Code は確認なしで終了することがあります。ロックが残ったら使用中のゲストを停止します。所有者が不明ならロックを残して **Debian Launch Options → 一時利用・読み取り専用** を選びます。全ウィンドウと該当プロセスの終了を確認して `data.img` をバックアップした場合に限り、表示された場所の空の `active.lock` ディレクトリだけを手動で取り除いてください。ディスクイメージは削除しません。
 
 | 起点                                     | 対応状況         | 作業する場所                                                                     |
 | ---------------------------------------- | ---------------- | -------------------------------------------------------------------------------- |
@@ -29,7 +31,7 @@ v0.0.10 ではコマンドパレットから **Wasm Linux Containers: Open in De
 
 ### vscode.dev での開発（試験提供）
 
-WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡張機能ホストの埋め込みストレージを許可します。信頼するワークスペースで **Open Debian Folder** を実行し、エクスプローラーで `/home/user/workspace` を編集します。端末は **Start Linux** で開きます。タブを閉じる前にファイルを保存し、**Stop** を実行してください。同じプロファイルとオリジンで開き直すと OPFS のファイルを利用できます。サイトデータの消去でファイルも失われる場合があります。
+WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡張機能ホストの埋め込みストレージを許可します。信頼するワークスペースで **Open in Debian** を実行し、エクスプローラーで `/home/user/workspace` を編集します。端末だけを使う場合は **Debian Launch Options → 端末のみ** を選びます。従来の **Open Debian Folder** も同じメニューにあります。タブを閉じる前にファイルを保存し、**Stop** を実行してください。同じプロファイルとオリジンで開き直すと OPFS のファイルを利用できます。サイトデータの消去でファイルも失われる場合があります。
 
 - Git はローカルで使えます。**Import Public GitHub Snapshot** で基点を作り、コミットした差分を確認してから **Publish Committed Snapshot Changes** を実行します。元のブランチ SHA を照合します。認証を伴う更新は未検証で、通常の Git コマンドによるリモート操作はできません。
 - 信頼するプロジェクトで **Restore Guest npm Dependencies** を実行すると、固定した ARM64 ツールとロックファイルの依存を取得します。**Run Guest Vite** と **Preview Guest Port** に同じポートを指定します。対応する React プロジェクトではホット更新を利用できます。
@@ -49,7 +51,7 @@ WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡
 
 ## 作業する場所を選ぶ
 
-- **自分のプロジェクトを使う → デスクトップ版 VS Code で Start Linux。** 開いているフォルダーが Debian から `/work` に見えます。ソースは VS Code で編集し、Linux のコマンドは統合ターミナルで実行します。既定では Debian 側から読み取り専用です。Debian のツールからファイルを書き換えるなら **Start Linux (Choose Options)** で書き込みを許可します。その場合、`/work` への変更は PC の元ファイルに反映されます。
+- **自分のプロジェクトを使う → デスクトップ版 VS Code で Open in Debian。** 共有するフォルダーと権限を確認し、VS Code で編集しながら統合端末の `/work` で実行します。
 - **ブラウザに独立した作業環境を開く → Wasm Linux Containers: Open Browser Workspace。** `http://127.0.0.1:41724/` に専用エディター・Debian ターミナル・プレビューが開きます。**Start Debian** を押すと、そのタブの中で Linux が動きます。起動しても VS Code のフォルダーはコピーされません。
 
 ### ブラウザでできること・制限
@@ -73,7 +75,7 @@ WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡
 
 ## vscode.dev での C# 編集とデバッグ（試験提供）
 
-1. **Open Debian Folder** で作業領域を開き、**Import Public GitHub Snapshot** などで手元の C# や ASP.NET Core のプロジェクトと参照先を取り込みます。MSBuild はゲスト内でコードを実行できるため、信頼できるプロジェクトだけを許可します。
+1. **Open in Debian** で作業領域を開き、**Import Public GitHub Snapshot** などで手元の C# や ASP.NET Core のプロジェクトと参照先を取り込みます。MSBuild はゲスト内でコードを実行できるため、信頼できるプロジェクトだけを許可します。
 2. **Manage Guest .NET** → **info** で確認し、必要なら ICU と Linux ARM64 用 .NET 10 SDK を取り込みます。**Select project** でアプリの `.csproj` と `net10.0` を選び、依存先を含む NuGet パッケージを準備して **restore** します。[ツールの版と準備手順](docs/usage.md#guest-dotnet)も参照してください。
 3. **Browser C# members (experimental)** を実行し、準備完了後に型や変数の後ろにドットを入力して Ctrl+Space を押します。この拡張の候補には **WLC Roslyn** と表示されます。該当するメンバーがなくても、VS Code が他の候補を表示することがあります。Debian が解決した参照とソース、エディターの未保存の C# 変更を使い、ブラウザーの Worker がメンバーを検索します。vscode.dev での一例では、依存関係を復元した状態でも Debian での初回準備と転送に約 3 分半かかりました。Worker の起動・参照読込後、最初の検索にはさらに約 1.6 秒かかりました。プロジェクト設定や依存関係を変えたとき、端末から変更したときは再実行してください。**Stop C#** で中止できます。
 4. 定義移動と診断には **Import LS** と **Start C#** でゲストの言語サーバーに切り替えます。初回応答には数十分かかる場合があります。デバッグは **Import DBG** 後、実行プロジェクトを選び、すべて保存してブレークポイントを置きます。Debian の C# ファイルで F5 を押し、**Build and debug** でビルドし直してゲスト内で実行します。
@@ -86,7 +88,7 @@ WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡
 
 ## デスクトップで同じ Dev Container と HTTP を試す
 
-自分のプロジェクトを直接起動するなら、信頼できるフォルダーを開き、**Wasm Linux Containers: Start Linux with Dev Container** を実行します。ブラウザと同じく、ARM64 イメージを指定する `.devcontainer/devcontainer.json` に対応します。VS Code 拡張自体がコンテナ内で動くわけではありません。[デスクトップでの起動手順](docs/usage.md#自分のプロジェクトを-dev-container-で開く)
+自分のプロジェクトを直接起動するなら、信頼できるフォルダーを開き、**Debian Launch Options → Start Linux with Dev Container** を実行します。ブラウザと同じく、ARM64 イメージを指定する `.devcontainer/devcontainer.json` に対応します。VS Code 拡張自体がコンテナ内で動くわけではありません。[デスクトップでの起動手順](docs/usage.md#自分のプロジェクトを-dev-container-で開く)
 
 標準の Dev Containers 拡張を使う場合は、次の別手順です。
 
@@ -98,23 +100,25 @@ WebAssembly JSPI と Web Locks に対応した Chromium 系ブラウザで、拡
 
 ローカルのフォルダーを VS Code で普段どおり編集し、そのまま Debian から `/work` として使いたい場合は、同じ VSIX のデスクトップ機能（Windows 11 x64 / Linux x64）を使います。
 
-![利用イメージ。VS Code のコマンドパレットで Start Linux を選ぶと、統合ターミナルで Debian が起動。uname -m は aarch64 を返し、/work にローカルフォルダーが見える。](docs/media/start-linux.png)
+![利用イメージ。従来の VS Code のコマンドパレットで Start Linux を選ぶと、統合ターミナルで Debian が起動。uname -m は aarch64 を返し、/work にローカルフォルダーが見える。](docs/media/start-linux.png)
 
 _デスクトップ拡張の利用イメージ（手順を示す再現図です。実画面のスクリーンショットではありません）。_
 
 ### VS Code で Linux を起動する
 
 1. **VSIX をインストール。** デスクトップ版 VS Code 1.96 以上の拡張機能ビューで「…」→「VSIX からのインストール」を選びます。VSIX の入手先は[インストール手順](#インストール)を参照してください。
-2. **信頼できるローカルフォルダーを1つ開く。** `Ctrl+Shift+P` でコマンドパレットを開き、**Start Linux** を選びます。ブラウザ同梱版では検証済みの同梱 Debian イメージを使います。デスクトップ専用の通常ビルドでは初回に Debian をダウンロードします。Docker・Dev Container・起動オプション付きも含む全ての **Start Linux** コマンドの既定の起動には、JSPI が動作する VS Code 内蔵 Node.js 24.20 以上が必要です。確認に失敗した場合は VS Code を更新してください。ホスト用 Node.js の自動取得や旧キャッシュの利用は行いません。ゲストの Docker パッケージや Vite 用の Linux ARM64 版 Node.js は必要に応じて別途取得します。[Node.js の指定方法](docs/usage.md#nodejs-の指定)も参照してください。
+2. **信頼できるローカルフォルダーを1つ開く。** `Ctrl+Shift+P` でコマンドパレットを開き、**Open in Debian** を選びます。ブラウザ同梱版では検証済みの同梱 Debian イメージを使います。デスクトップ専用の通常ビルドでは初回に Debian をダウンロードします。Docker・Dev Container・起動オプション付きも含む全ての **Start Linux** コマンドの既定の起動には、JSPI が動作する VS Code 内蔵 Node.js 24.20 以上が必要です。確認に失敗した場合は VS Code を更新してください。ホスト用 Node.js の自動取得や旧キャッシュの利用は行いません。ゲストの Docker パッケージや Vite 用の Linux ARM64 版 Node.js は必要に応じて別途取得します。[Node.js の指定方法](docs/usage.md#nodejs-の指定)も参照してください。
 3. **Debian が起動したら、ターミナルで確認。** `uname -m` は `aarch64` を返し、`ls /work` でホストと共有しているファイルが見えます。終了はゲスト側で `sudo poweroff`。ターミナルが閉じるまで待ってください。
 
-既定は **`/work` が読み取り専用の一時ゲスト**です。ホスト側では普段どおり編集できます。ゲスト内だけの変更は終了すると残りません。
+**Open in Debian** は一時ゲストで、`/work` の権限はフォルダーごとに選びます。ホスト側では普段どおり編集できます。ゲスト内だけの変更は終了すると残りません。
 
 ### 用途で選ぶ
 
-- **Linux コマンドを試す：Start Linux**。読み取り専用・一時利用です。
+起動方法を変えるには停止してから **Debian Launch Options** を開きます。
+
+- **Linux コマンドを試す：Start Linux**。保存済みの書き込み許可を使わず、読み取り専用・一時利用で開きます。
 - **ゲストから編集する／再起動後も状態を残す：Start Linux (Choose Options)**。読み書きと永続化は別々に選べます。
-- **Debian 内で Docker を使う：Wasm Linux Containers: Start Linux with Docker**。初回はオンラインで Docker Engine を導入し、ワークスペースの永続ディスクを再利用します。[Docker の使い方](docs/usage.md#docker-を使う)
+- **Debian 内で Docker を使う：Start Linux with Docker**。初回はオンラインで Docker Engine を導入し、ワークスペースの永続ディスクを再利用します。[Docker の使い方](docs/usage.md#docker-を使う)
 - **初回からネット接続なしで起動する：オフライン VSIX**。[手順](docs/usage.md#ローカル専用のオフライン-vsix)に沿って接続できるマシンで作り、対象 OS にインストールします。Docker と開発ツールは同梱しません。
 - **ゲストの Web アプリをホストで開く：ポート転送**。[設定手順](docs/usage.md#ポート転送)に沿って、ホストの `127.0.0.1` から接続します。
 
