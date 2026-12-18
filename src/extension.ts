@@ -11,7 +11,12 @@ import {
   resources,
   runtime,
 } from "./launch";
-import { permissionKey, reserve, storageOutsideShare } from "./storage";
+import {
+  DiskBusy,
+  permissionKey,
+  reserve,
+  storageOutsideShare,
+} from "./storage";
 import { dockerLaunchArgs } from "./docker";
 import { WindowsTerminal } from "./windows-terminal";
 import { combinedDistro, offlineAssets } from "./offline";
@@ -37,6 +42,21 @@ export function activate(context: v.ExtensionContext) {
       throw Error("workspace");
     return roots[0].uri.fsPath;
   };
+
+  const japanese = v.env.language === "ja";
+  function locked(dir: string) {
+    const message = japanese
+      ? "Debian のディスクがロックされています。"
+      : "The Debian disk is locked.";
+    log.appendLine(message);
+    const help = japanese
+      ? "使用中の端末があれば sudo poweroff で停止してください。所有者が不明ならロックを残し、Start Linux で一時利用してください。全ウィンドウと該当プロセスの終了を確認し、data.img をバックアップした場合に限り、下記の空の active.lock ディレクトリだけを手動で取り除けます。data.img は削除しないでください。"
+      : "If another terminal owns this disk, run sudo poweroff there. If unsure, keep the lock and use Start Linux temporarily. Only after verifying all windows and guest processes have exited and backing up data.img, manually remove just the empty active.lock directory here. Never delete data.img.";
+    void v.window.showErrorMessage(message, {
+      modal: true,
+      detail: help + "\n\n" + dir,
+    });
+  }
 
   async function start(
     mode: "open" | "default" | "options" | "docker" | "project",
@@ -322,18 +342,22 @@ export function activate(context: v.ExtensionContext) {
         }
         state.starting = false;
         status("Failed");
-        log.appendLine("永続ディスクのロックを保持");
-        void v.window.showWarningMessage(
-          "終了状態を確認できないため永続ディスクをロックしました。README を確認してください。",
-        );
+        locked(lease.dir);
       });
       context.subscriptions.push(close);
       log.appendLine("端末を作成。Debian のプロンプトを確認してください");
       term.show();
+      if (mode === "open")
+        void v.window.showInformationMessage(
+          japanese
+            ? "ウィンドウを閉じる・再読み込みする前に Debian で sudo poweroff を実行し、Stopped を待ってください。中断するとディスクがロックされます。"
+            : "Before closing or reloading this window, run sudo poweroff in Debian and wait for Stopped. Interrupting the guest can lock its disk.",
+        );
     } catch (error) {
       if (!state.terminal) await lease?.release().catch(() => {});
       if (cancelled) return;
       failed = true;
+      if (error instanceof DiskBusy) return locked(error.dir);
       const detail =
         (stage === "オフライン版の同梱ファイルを検証できませんでした" ||
           stage.startsWith("Dev Container:")) &&

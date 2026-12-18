@@ -11,13 +11,26 @@ export async function storageOutsideShare(base: string, folder: string) {
   return root;
 }
 
+export class DiskBusy extends Error {
+  readonly code = "EEXIST";
+  constructor(readonly dir: string) {
+    super("Persistent Debian disk is locked");
+  }
+}
+
 export async function reserve(base: string, folder: string) {
   const root = await storageOutsideShare(base, folder);
   const key = process.platform === "win32" ? root.toLowerCase() : root;
   const dir = join(base, createHash("sha256").update(key).digest("hex"));
   await mkdir(dir, { recursive: true });
   const lock = join(dir, "active.lock");
-  await mkdir(lock);
+  try {
+    await mkdir(lock);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST")
+      throw new DiskBusy(dir);
+    throw error;
+  }
   return { dir, disk: join(dir, "data.img"), release: () => rmdir(lock) };
 }
 

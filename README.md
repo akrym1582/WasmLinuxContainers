@@ -13,6 +13,8 @@ In this development build, run **Wasm Linux Containers: Open in Debian** from th
 - **Resume** — Run **Open in Debian** again in the same desktop folder or browser profile and origin. An existing terminal is brought forward. Click **Debian** in the status bar to reconnect, stop or view logs. On desktop, **Terminal started** means the terminal process is attached. Wait for the shell prompt. An unclean exit can leave the disk locked. For a supported Dev Container, stop first and select **Start Linux with Dev Container** from that menu. **Open Browser Workspace** remains a separate desktop option.
 - **For a .NET 10 project**, see [C# editing and debugging](#browser-members). Check that your build includes **Manage Guest .NET**.
 
+**Before Close Window or Reload Window**, run `sudo poweroff` in the desktop Debian terminal and wait for **Stopped**. VS Code may close without asking. If a lock remains, stop the owning guest. If you cannot identify it, keep the lock and use temporary **Start Linux**. Only after all windows and guest processes have exited and you have backed up `data.img`, remove just the empty `active.lock` directory at the location shown. Never delete the disk image.
+
 | Where you start                    | Support                   | Where you work                                                                   |
 | ---------------------------------- | ------------------------- | -------------------------------------------------------------------------------- |
 | Desktop VS Code                    | Included in the VSIX      | Edit a local folder in VS Code; run Debian in the integrated terminal.           |

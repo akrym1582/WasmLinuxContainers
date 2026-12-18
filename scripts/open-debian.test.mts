@@ -22,6 +22,8 @@ test("desktop command gates writes, cancels, reconnects and forgets access witho
   const commands = {},
     memory = new Map(),
     terms = [],
+    notices = [],
+    errors = [],
     bar = { show() {} };
   let onClose,
     choice,
@@ -41,8 +43,12 @@ test("desktop command gates writes, cancels, reconnects and forgets access witho
     window: {
       createOutputChannel: () => ({ appendLine() {} }),
       createStatusBarItem: () => bar,
-      showErrorMessage() {},
-      showInformationMessage() {},
+      showErrorMessage(_, options) {
+        errors.push(options);
+      },
+      showInformationMessage(message) {
+        notices.push(message);
+      },
       showWarningMessage(_, options, first) {
         assert.ok(options.detail.includes(JSON.stringify(root)));
         assert.equal(first, "Open read-only");
@@ -126,5 +132,14 @@ test("desktop command gates writes, cancels, reconnects and forgets access witho
   assert.ok(terms[2].shellArgs.includes(root + ":/work:ro"));
   assert.ok(terms[2].shellArgs.includes(disk));
   assert.equal(await readFile(disk, "utf8"), "sentinel");
+  assert.match(notices.at(-1), /sudo poweroff/);
+  terms[2].exitStatus = undefined;
   await onClose(terms[2]);
+  await commands.openInDebian();
+  assert.equal(terms.length, 3);
+  assert.match(bar.text, /Failed/);
+  assert.equal(errors.at(-1).modal, true);
+  assert.ok(errors.at(-1).detail.includes(terms[2].cwd));
+  assert.match(errors.at(-1).detail, /Never delete data.img/);
+  assert.equal(await readFile(disk, "utf8"), "sentinel");
 });
